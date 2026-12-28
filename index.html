@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bozkır Raconu</title>
+<meta name="claude:search" content="Tarayıcıda oynanan 3B açık dünya oyunu: Can Arslan beyaz Uno'suyla Şereflikoçhisar'a döner. Araba, balıkçı teknesi ve jet ski kullanır, evlere ve dükkânlara girer, kıyafet alır, tıraş olur, yarışır, dövüşür ve 12 bölümlük hikâyeyi bitirirsin. Tuz Gölü, Hirfanlı sahili, adalar, bozkır kasabası. Üçüncü şahıs sandbox. Klavye ve dokunmatik.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Passion+One:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="dun">
+<canvas id="c" aria-label="Oyun sahnesi"></canvas>
+<div id="hud" hidden>
+  <div id="stat"><div class="row"><b id="money">₺0</b><span id="clock">07:00</span><span id="stars" aria-label="Aranma seviyesi"></span></div>
+    <div class="bar hp"><i id="hp"></i></div><div class="bar en"><i id="en"></i></div></div>
+  <div id="task" hidden><b id="tN"></b><p id="tT"></p><small id="tD"></small></div>
+  <div id="mm"><canvas id="mini" width="340" height="340"></canvas><span id="zone">Şereflikoçhisar</span></div>
+  <div id="topb"><button id="bMenu" type="button">Menü</button><button id="bPhone" type="button">Telefon</button><button id="bSwap" type="button">Gökçe'ye geç</button></div>
+  <div id="needs" hidden><div role="img" aria-label="Susuzluk"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.500 4.600 6 7.700 6 11a6 6 0 0 1-12 0c0-3.300 2.500-6.400 6-11z"/></svg></span></div><div role="img" aria-label="Açlık"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 1.500 2V21h2v-9A2 2 0 0 0 12 10V3h-1.300v6H10V3H9v6h-.7V3zM15 3c2 1 3 3.500 3 6.500 0 2-.7 3.500-1.500 4V21h-2V3z"/></svg></span></div><div role="img" aria-label="Uyku"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg></span></div><div role="img" aria-label="Temizlik"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a5 5 0 1 1 0 10A5 5 0 0 1 9 9zm8-5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm1 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></span></div></div>
+  <div id="speed" hidden><canvas id="gauge" width="320" height="320"></canvas></div>
+  <div id="radio"></div>
+  <div id="cross" hidden></div>
+  <div id="toast" role="status"></div>
+  <div id="pop" aria-live="polite"></div>
+  <div id="big" aria-live="polite"></div>
+  <div id="bub"></div><div id="sub"></div>
+  <div id="prog" hidden><span id="pgT"></span><div><i id="pgB"></i></div></div>
+  <div id="pump" hidden><b>Bozkır Petrol</b><div><span id="puT">0,00</span><small>₺</small></div><div><span id="puL">0,00</span><small>litre</small></div></div>
+  <div id="whl" hidden></div>
+  <div id="prm" hidden></div>
+  <button id="act" type="button" hidden></button>
+  <div id="touch">
+    <div id="stick"><i></i></div>
+    <div id="yon"><button type="button" aria-label="Sola dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.500 8 12l7.500 7.500z"/></svg></button><button type="button" aria-label="Sağa dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4.500 16 12l-7.500 7.500z"/></svg></button></div>
+    <div id="btns"></div>
+    <button id="bAll" type="button" aria-label="Diğer tuşlar" aria-expanded="false" aria-controls="pan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,11H11V3H3M3,21H11V13H3M13,21H21V13H13M13,3V11H21V3"/></svg></button><div id="pan" hidden></div>
+  </div>
+</div>
+<div id="talk" hidden><i class="lb t"></i><i class="lb b"></i><div><b id="who"></b><p id="line"></p><small>Devam</small></div></div>
+<div id="card" aria-live="assertive"><b id="cT"></b><span id="cS"></span></div>
+<div id="dress" hidden><header><h2 id="drN"></h2><button id="drX" type="button">Bitti</button></header><nav id="drT"></nav><div id="drL"></div><button id="drO" type="button"></button></div>
+<div id="phone" hidden></div>
+<div id="photo" hidden><div class="fr"><i></i><i></i><i></i><i></i></div><div class="ctl"><label>Yakınlık<input id="phZ" type="range" min="20" max="75" value="50"></label><div id="phF"></div><div class="b"><button id="phX" type="button">Kapat</button><button id="phS" type="button" aria-label="Fotoğraf çek"></button><img id="phL" alt="Son fotoğraf" hidden></div></div></div>
+<div id="shop" class="pane" hidden><div class="card"><h2 id="shN"></h2><p id="shP"></p><div id="shL"></div><button id="shX" type="button">Kapat</button></div></div>
+<div id="menu" class="pane" hidden><div class="card wide">
+  <header><h2>Bozkır Raconu</h2><nav><button type="button" data-t="map">Harita</button><button type="button" data-t="job">Görevler</button><button type="button" data-t="set">Ayarlar</button><button type="button" data-t="key">Kontroller</button></nav><button id="mX" type="button">Oyuna dön</button></header>
+  <section data-s="map"><canvas id="map"></canvas><p class="tip">Haritaya dokun, yol çizilsin. Sürükle, yakınlaştır. <button id="wpX" type="button">İşareti sil</button></p></section>
+  <section data-s="job" hidden><div id="jobs"></div></section>
+  <section data-s="set" hidden>
+    <label>Görüntü kalitesi<select id="q"><option value="low">Düşük (eski telefon)</option><option value="mid">Orta (telefon)</option><option value="high">Yüksek (bilgisayar)</option></select></label>
+    <label>Ses<input id="vol" type="range" min="0" max="1" step=".05"></label><label>Radyo sesi<input id="mvol" type="range" min="0" max="1" step=".05"></label><label>Karakter sesleri<input id="cvol" type="range" min="0" max="1" step=".05"></label>
+    <div class="rw"><span>Ses gelmiyorsa telefonun sessiz anahtarını kapat, sonra dene.</span><button id="vtest" type="button">Sesi dene</button></div>
+    <label>Kamera hassasiyeti<input id="sens" type="range" min=".3" max="2.5" step=".1"></label>
+    <label>Zorluk<select id="diff"><option value="0">Rahat</option><option value="1">Normal</option><option value="2">Çetin</option></select></label><label class="dk">Arabada yön<select id="dir"><option value="tus">Sağ sol tuşları</option><option value="cubuk">Çubuk</option></select></label><label>Mini harita<select id="mmk"><option value="yuvarlak">Yuvarlak</option><option value="kare">Köşeli</option></select></label>
+    <label class="ck"><input id="need" type="checkbox">Gerçekçi mod: susama, acıkma, uyku, temizlik</label><label class="ck"><input id="subs" type="checkbox">Altyazıları göster</label><label class="ck"><input id="vib" type="checkbox">Titreşim (destekleyen telefonlarda)</label><label class="ck"><input id="voice" type="checkbox">Kaydı olmayan sözleri cihaz sesiyle oku</label><label class="ck"><input id="inv" type="checkbox">Kamerayı dikey ters çevir</label>
+    <button id="kaydet" type="button">Oyunu kaydet</button><button id="reset" type="button">Kaydı silip baştan başla</button></section>
+  <section data-s="key" hidden><div id="keys"></div></section>
+</div></div>
+<div id="title">
+  <div id="tt"><h1><span>Bozkır</span><span>Raconu</span></h1><p>Can Arslan, beyaz Uno'suyla Şereflikoçhisar'a dönüyor.</p><div id="plk" aria-hidden="true"><i>TR</i>06 CAN 70</div>
+    <div id="load"><i></i></div><span id="lt">Bozkır hazırlanıyor</span>
+    <div id="go" hidden><button id="play" type="button">Yola çık</button><button id="fresh" type="button" hidden>Baştan başla</button></div><small id="kyt" hidden></small><small id="tip" hidden>Ses için telefonunun sessiz anahtarını kapat.</small></div>
+  <svg id="kilim" viewBox="0 0 480 24" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="k" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#a3261b"/><path d="M0 12 12 0 24 12 12 24zM24 12 36 0 48 12 36 24z" fill="#f0e4cf"/><path d="M5 12 12 5 19 12 12 19z" fill="#17605a"/><path d="M29 12 36 5 43 12 36 19z" fill="#d6952b"/><path d="M9.500 12 12 9.500 14.500 12 12 14.500zM33.500 12 36 9.500 38.500 12 36 14.500z" fill="#f0e4cf"/></pattern></defs><rect width="480" height="24" fill="url(#k)"/></svg>
+</div>
+<div id="err" hidden></div>
+</div>
+<div id="yanh" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="15" y="5" width="18" height="38" rx="4"/><path d="M22 38h4"/></svg><span>Telefonu yan çevir</span></div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

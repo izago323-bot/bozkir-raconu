@@ -1,0 +1,183 @@
+// Karakterler: model yükleme, kafa takma, iskelet animasyonu
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import * as SK from 'three/addons/utils/SkeletonUtils.js';
+import {patch,clamp,lerp,damp,sm} from './util.js';
+const lib={};let AN=null,B=null,IX={};
+const X=new T.Vector3(1,0,0),NX=new T.Vector3(-1,0,0),DN=new T.Vector3(0,-1,0);
+const PAR={Spine:'Hips',Spine1:'Spine',Spine2:'Spine1',Neck:'Spine2',Head:'Neck'};for(const s of['Left','Right'])Object.assign(PAR,{[s+'Shoulder']:'Spine2',[s+'Arm']:s+'Shoulder',[s+'ForeArm']:s+'Arm',[s+'Hand']:s+'ForeArm',[s+'UpLeg']:'Hips',[s+'Leg']:s+'UpLeg',[s+'Foot']:s+'Leg',[s+'ToeBase']:s+'Foot'});
+export async function loadPeople(base,onBytes){
+  const G=new GLTFLoader(),get=async(f)=>{const r=await fetch(base+f);if(!r.ok)throw Error(f+' '+r.status);const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onBytes(value.length)}const o=new Uint8Array(n);let p=0;for(const c of ch){o.set(c,p);p+=c.length}return o};
+  const glb=async f=>(await G.parseAsync((await get(f)).buffer,'')).scene;
+  const [an,can,gok,kad,hd]=await Promise.all([get('anim.json').then(b=>JSON.parse(new TextDecoder().decode(b))),glb('can.glb'),glb('gokce.glb'),glb('kadin.glb'),glb('heads.glb')]);
+  B=an.bones;B.forEach((b,i)=>IX[b]=i);AN=an.clips;for(const c of Object.values(AN)){const s=atob(c.q),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);c.q=new Int16Array(u.buffer)}
+  for(const s of[can,gok,kad,hd])s.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material,n=o.name;if(!m.userData.p){m.userData.p=1;
+    if(/hair|brow|lash|beard/.test(n)){m.side=T.DoubleSide;m.envMapIntensity=.7;if(m.alphaTest)m.alphaTest=.3}
+    if(/lash|brow|eye|beard/.test(n))o.castShadow=false;patch(m)}else if(/lash|brow|eye|beard/.test(n))o.castShadow=false});
+  lib.can=can;lib.gokce=gok;lib.kadin=kad;lib.heads={};for(const h of[...hd.children]){lib.heads[h.name]=h;handMorph(h);faceMorph(h)}
+}
+// Yüz biçimleri çalışma anında üretilir: [0] göz kapanışı, [1] ağız açılışı
+// Parmak kemiği olmayan modellere yumruk biçimi: parmaklar boğumdan avuca sarılır, başparmak üstüne kapanır. Biçim 0 sol, 1 sağ el
+function handMorph(m){m.updateMatrixWorld(true);let q;m.traverse(o=>{if(o.isSkinnedMesh&&/_body$/.test(o.name))q=o});if(!q)return;const g=q.geometry,p=g.attributes.position,no=g.attributes.normal,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,Bn=q.skeleton.bones,V=()=>new T.Vector3,MP=[],MN=[];
+  for(const yan of['Left','Right']){const D=new Float32Array(p.count*3),E=new Float32Array(p.count*3);MP.push(new T.BufferAttribute(D,3));MN.push(new T.BufferAttribute(E,3));const h=Bn.findIndex(b=>new RegExp('^'+yan+'Hand(_|$)').test(b.name));if(h<0)continue;const W=V();Bn[h].getWorldPosition(W);const L=[];
+    for(let i=0;i<p.count;i++){let c=0;for(let j=0;j<4;j++)if(si.getComponent(i,j)==h)c+=sw.getComponent(i,j);if(c>.5){const v=V();q.getVertexPosition(i,v);L.push([i,c,v.applyMatrix4(q.matrixWorld).sub(W)])}}if(L.length<100)continue;
+    const A=V();[...L].sort((a,b)=>b[2].lengthSq()-a[2].lengthSq()).slice(0,30).forEach(e=>A.add(e[2]));A.normalize();const S=V().set(0,0,1);S.addScaledVector(A,-S.dot(A)).normalize();const N=V().crossVectors(A,S).normalize();if(N.y>0)N.negate();
+    let U=0;for(const e of L){e[3]=[e[2].dot(A),e[2].dot(S),e[2].dot(N)];U=Math.max(U,e[3][0])}const k=U/2.01;
+    // parmakların orta çizgisi (dinlenirken hafif bükük)
+    const bn=Array.from({length:12},()=>[0,0]);for(const e of L){const[t,s_,n]=e[3];if(t>.7*k&&s_<.5*k){const b=bn[Math.min(11,(t/U*12)|0)];b[0]+=n;b[1]++}}const mid=t=>{const x=clamp(t/U*12-.5,7,11),i=Math.floor(x),a=bn[i],b=bn[Math.min(11,i+1)];return lerp(a[1]?a[0]/a[1]:0,b[1]?b[0]/b[1]:0,x-i)};
+    const lin=new T.Matrix4().multiplyMatrices(q.matrixWorld,q.bindMatrixInverse).multiply(Bn[h].matrixWorld).multiply(q.skeleton.boneInverses[h]).multiply(q.bindMatrix),iv=new T.Matrix3().setFromMatrix4(lin).invert(),nr=new T.Matrix3().setFromMatrix4(lin);
+    const d0=V().set(.83,.56,0).normalize(),d1=V().set(.44,-.2,.62).normalize(),Q=new T.Quaternion().setFromUnitVectors(d0,d1),QI=new T.Quaternion(),qq=new T.Quaternion(),tb=V().set(.42*k,.42*k,.06*k),a=V(),b=V(),nn=V();
+    for(const[i,c,,[t,s_,n]]of L){a.set(t,s_,n);nn.fromBufferAttribute(no,i).applyMatrix3(nr).normalize();b.set(nn.dot(A),nn.dot(S),nn.dot(N));const th=s_>(t<.9*k?.4:.53)*k&&t<1.18*k;
+      if(th){const u=a.clone().sub(tb).dot(d0),w=sm(-.05*k,.3*k,u);qq.copy(QI).slerp(Q,w);a.sub(tb).applyQuaternion(qq).add(tb);b.applyQuaternion(qq)}
+      else{const t0=(.9+.16*Math.min(0,s_/k))*k,R=.25*k;if(t>t0){const n0=mid(t),f=(t-t0)/R,o=n-n0,b0=mid(t0),x=R-o,cs=Math.cos(f),sn=Math.sin(f);a.set(t0+x*sn,lerp(s_,s_*.8-.01,sm(0,.6,f)),b0+R-x*cs);const bt=b.x,bz=b.z;b.x=bt*cs-bz*sn;b.z=bt*sn+bz*cs}else continue}
+      const dv=V().addScaledVector(A,a.x-t).addScaledVector(S,a.y-s_).addScaledVector(N,a.z-n).multiplyScalar(c).applyMatrix3(iv),n2=V().addScaledVector(A,b.x).addScaledVector(S,b.y).addScaledVector(N,b.z).sub(nn).applyMatrix3(iv).multiplyScalar(Math.cbrt(Math.abs(nr.determinant())));
+      D.set([dv.x,dv.y,dv.z],i*3);E.set([n2.x,n2.y,n2.z],i*3)}}
+  g.morphAttributes.position=MP;g.morphAttributes.normal=MN;g.morphTargetsRelative=true;q.morphTargetInfluences=[0,0];q.morphTargetDictionary={sol:0,sag:1}}
+function faceMorph(h){h.updateMatrixWorld(true);const inv=h.matrixWorld.clone().invert(),V=new T.Vector3;const pts=m=>{const p=m.geometry.attributes.position,o=[],mm=inv.clone().multiply(m.matrixWorld);for(let i=0;i<p.count;i++){V.fromBufferAttribute(p,i);if(m.isSkinnedMesh)m.applyBoneTransform(i,V);V.applyMatrix4(mm);o.push([V.x,V.y,V.z])}return o};
+  let skin,eye,brow;const extra=[];h.traverse(o=>{if(!o.isMesh)return;const n=o.name;if(/_skin/.test(n))skin=o;else if(/_eye/.test(n))eye=o;else if(/_brow/.test(n))brow=o;else if(/_(lash|beard)/.test(n))extra.push(o)});if(!skin||!eye)return;
+  const E=pts(eye),ey=[1,-1].map(sd=>{const a=E.filter(p=>p[0]*sd>0),mn=[9e9,9e9,9e9],mx=[-9e9,-9e9,-9e9];for(const p of a)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p[k]);mx[k]=Math.max(mx[k],p[k])}return{c:mn.map((v,k)=>(v+mx[k])/2),r:(mx[0]-mn[0])/2}});
+  const S=pts(skin),r0=ey[0].r,cx=ey[0].c,sp=Math.abs(cx[0])*2;
+  // çatık kaşı yumuşat (Tilki hariç)
+  if(brow&&h.name!='tilki'){const Q=pts(brow),A=brow.geometry.attributes.position,mx=Math.max(...Q.map(p=>Math.abs(p[0]))),i1=Q.reduce((b,p,i)=>Math.abs(p[0]-Q[0][0])>Math.abs(Q[b][0]-Q[0][0])?i:b,0),k=Math.abs((A.getX(i1)-A.getX(0))/(Q[i1][0]-Q[0][0]));const f=new Float32Array(A.count*3);for(let i=0;i<A.count;i++){const u=Math.abs(Q[i][0])/mx;f.set([A.getX(i),A.getY(i)+(sm(.75,.15,u)*.13-sm(.6,1,u)*.05)*sp*k,A.getZ(i)+sm(.75,.15,u)*.01*sp*k],i*3)}brow.geometry.setAttribute('position',new T.BufferAttribute(f,3))}
+  // ağız çizgisi: burnun altında, ön yüzde, dudak içi normallerinden
+  const N=skin.geometry.attributes.normal,fr=S.map((p,i)=>i).filter(i=>Math.abs(S[i][0])<sp*.16&&S[i][1]<cx[1]-sp*.8&&S[i][1]>cx[1]-sp*1.6);const zf=Math.max(...fr.map(i=>S[i][2]));let up=[],dn=[];for(const i of fr){if(S[i][2]<zf-sp*.32)continue;V.fromBufferAttribute(N,i).normalize();if(V.y<-.55)up.push(S[i][1]);if(V.y>.55)dn.push(S[i][1])}
+  up.sort((a,b)=>a-b);dn.sort((a,b)=>a-b);const my=dn.length&&up.length?(up[up.length>>1]+dn[dn.length>>1])/2:cx[1]-sp*1.15;h.userData.my=my;h.userData.dbg={r:r0,sp,my,cy:cx[1],up:up.length,dn:dn.length};
+  const hy=cx[1]-sp*.42,hz=cx[2]-sp*1.35; // çene ekseni
+  for(const m of[skin,...extra]){const P0=m==skin?S:pts(m),n=P0.length,b=new Float32Array(n*3),j=new Float32Array(n*3),sl=new Float32Array(n*3),A=m.geometry.attributes.position,Nn=m.geometry.attributes.normal;let k=1;{let a=0,c=1,bd=0;for(let i=1;i<n;i++){const d=Math.hypot(P0[i][0]-P0[0][0],P0[i][1]-P0[0][1],P0[i][2]-P0[0][2]);if(d>bd){bd=d;c=i}}k=Math.hypot(A.getX(c)-A.getX(0),A.getY(c)-A.getY(0),A.getZ(c)-A.getZ(0))/bd}
+    const lash=/_lash/.test(m.name);
+    for(let i=0;i<n;i++){const p=P0[i];for(const e of ey){const x=p[0]-e.c[0],y=p[1]-e.c[1],z=p[2]-e.c[2],d=Math.hypot(x,y,z);if(d>e.r*2.3||z<0)continue;const el=Math.atan2(y,Math.hypot(z,x*.3)),az=Math.atan2(x,z);const wa=1-sm(.75,1.25,Math.abs(az)),wd=1-sm(1.32,1.75,d/e.r);let w=el>-.06?(1-sm(.4,.95,el)):0;let da=-w*.5*wa*wd*Math.min(1,(el+.3)/.45);if(el<=-.06)da=(1-sm(.1,.7,-el))*.1*wa*wd;const a=el+da,q=Math.hypot(z,y),rr=lash?q*1.02:q;b[i*3+1]+=(Math.sin(a)*rr-Math.sin(el)*q)*k;b[i*3+2]+=(Math.cos(a)*rr-Math.cos(el)*q)*k}
+      // gülümseme: ağız köşeleri yukarı-dışa, yanak hafif
+      if(p[2]>hz+sp*.6)for(const sd of[1,-1]){const x=p[0]*sd-sp*.36,y=p[1]-my,q=Math.exp(-(x*x+y*y*1.6)/(sp*sp*.045));sl[i*3]+=sd*q*sp*.05*k;sl[i*3+1]+=q*sp*.085*k;sl[i*3+2]-=q*sp*.03*k}
+      // çene
+      const f=sm(hz+sp*.35,hz+sp*1.5,p[2]);if(f>0&&p[1]<my+sp*.06){V.fromBufferAttribute(Nn,i).normalize();let low=p[1]<my-sp*.045?1:V.y>.1?1:V.y<-.25?0:p[1]<my?1:0;const cn=1-sm(sp*.32,sp*.62,Math.abs(p[0]));if(p[1]>my-sp*.05)low*=1-sm(sp*.2,sp*.34,Math.abs(p[0]));const nk=sm(cx[1]-sp*2.35,cx[1]-sp*1.75,p[1]);const w=low*f*nk*lerp(.55,1,cn),an=.1*w,y=p[1]-hy,z=p[2]-hz;j[i*3+1]+=(-Math.sin(an)*z+Math.cos(an)*y-y)*k;j[i*3+2]+=(Math.cos(an)*z+Math.sin(an)*y-z)*k}}
+    const g=m.geometry;g.morphAttributes.position=[new T.BufferAttribute(b,3),new T.BufferAttribute(j,3),new T.BufferAttribute(sl,3)];g.morphTargetsRelative=true;m.updateMorphTargets()}}
+const HEADED={gokce:{b:'gokce',h:'gokce',ey:1.672,z:-.066,s:.105,k:.95,tn:[.86,.74,.66]},ayla:{b:'kadin',look:'kiz1_kot',h:'ayla',ey:1.588,z:-.07,s:.1,k:.97,tn:[.74,.62,.55]},defne:{b:'kadin',look:'kiz1_yesil',h:'defne',ey:1.588,z:-.07,s:.1,k:.96,tn:[.78,.65,.57]},melis:{b:'kadin',look:'kiz1_siyah',h:'melis',ey:1.588,z:-.07,s:.1,k:.98,tn:[.74,.62,.55]},selda:{b:'kadin',look:'kiz1_kirmizi',h:'melis',ey:1.588,z:-.07,s:.1,k:.97,tn:[.74,.62,.55]}};
+// Fular: iki kıvrımlı, dokuma yüzeyli
+const SCARF={gokce:'#7d1f22',ayla:'#b98a3c',defne:'#1f6d66',melis:'#e8dfcf',selda:'#5b3a6b'};let scG;
+function scarf(c){if(!scG){scG=new T.TorusGeometry(.064,.021,14,48);const p=scG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(y,x),k=1+Math.sin(a*3+z*90)*.05+Math.sin(a*9+z*160)*.025;p.setXYZ(i,x*k*1.02,z*1.25+(y<0?y*.22:0)+Math.sin(a*5)*.004,-y*k*.98)}scG.computeVertexNormals()}
+  const g=new T.Group(),m=patch(new T.MeshStandardMaterial({color:c||'#a3211b',roughness:.95,side:T.DoubleSide}));for(const[y,r,s]of[[-.02,.25,1.08],[.01,2.1,.94]]){const o=new T.Mesh(scG,m);o.position.y=y;o.rotation.y=(r-.25)*.12;o.scale.setScalar(s);o.castShadow=o.receiveShadow=true;g.add(o)}return g}
+export const lib_=()=>lib;
+export function makePerson(kind,look){
+  const g=new T.Group();let m;let H=HEADED[kind];if(kind=='gokce'&&look?.body)H={...HEADED.selda,look:look.body,h:'gokce',k:1,tn:HEADED.gokce.tn};
+  if(kind=='can')m=SK.clone(lib.can); // Can: kullanıcı modeli, olduğu gibi
+  else if(H){m=SK.clone(lib[H.b]);if(H.look)m.traverse(o=>{if(/^kiz1_/.test(o.name)&&o.isMesh)o.visible=o.name.startsWith(H.look)});
+    m.updateMatrixWorld(true);let hb;m.traverse(o=>{if(o.isBone&&o.name=='Head')hb=o});
+    const h=lib.heads[H.h].clone(),e=h.userData.eye;h.scale.setScalar(H.s);h.position.set(-e[0]*0,H.ey-e[1]*H.s,H.z+.0);h.updateMatrixWorld(true);
+    h.traverse(o=>{if(o.isMesh&&/_skin/.test(o.name)){o.material=patch(o.material.clone());o.material.color.setRGB(...H.tn)}});
+    g.add(m);m.add(h);m.updateMatrixWorld(true);hb.attach(h);let nk;m.traverse(o=>{if(o.isBone&&o.name=='Neck')nk=o});const sc=scarf(look?.scarf||SCARF[kind]);nk.getWorldPosition(sc.position);sc.position.y+=H.look?.004:.022;sc.position.z+=.012;if(H.look)sc.scale.set(1.3,1.25,1.28);m.add(sc);sc.updateMatrixWorld(true);nk.attach(sc);m.scale.setScalar(H.k)}
+  else{m=SK.clone(lib.heads[kind]);const f=m.userData.foot;m.scale.setScalar(.1);m.position.y=-f*.1;}
+  g.add(m);const rig=new Rig(g,m,kind);
+  return rig}
+
+const P0=new T.Vector3,P1=new T.Vector3,P2=new T.Vector3,P3=new T.Vector3,P4=new T.Vector3,P5=new T.Vector3;const q1=new T.Quaternion,q2=new T.Quaternion,q3=new T.Quaternion,v1=new T.Vector3,e1=new T.Euler;
+function sample(c,t,out){const n=c.n-1;let f=((t/c.dur)%1+1)%1*n;const i=Math.floor(f),u=f-i,a=i*22*4,b=((i+1)%c.n)*22*4,q=c.q;
+  for(let k=0;k<88;k+=4){let s=0;for(let j=0;j<4;j++)s+=q[a+k+j]*q[b+k+j];const g=s<0?-1:1;let l=0;for(let j=0;j<4;j++){const v=q[a+k+j]*(1-u)+q[b+k+j]*u*g;out[k+j]=v;l+=v*v}l=1/Math.sqrt(l);for(let j=0;j<4;j++)out[k+j]*=l}
+  return lerp(c.hy[i],c.hy[(i+1)%c.n],u)}
+function mix(d,s,w,lo=0,hi=22){for(let k=lo*4;k<hi*4;k+=4){let o=0;for(let j=0;j<4;j++)o+=d[k+j]*s[k+j];const g=o<0?-1:1;let l=0;for(let j=0;j<4;j++){const v=d[k+j]*(1-w)+s[k+j]*w*g;d[k+j]=v;l+=v*v}l=1/Math.sqrt(l);for(let j=0;j<4;j++)d[k+j]*=l}}
+// Poz: uzuv yönleri karakter uzayında verilir (+Z ileri, +X sol)
+const L=(x,y,z)=>new T.Vector3(x,y,z).normalize();
+export function mkPose(p){const o=new Float32Array(88),W={};const set=(b,q)=>{W[b]=q.clone();o.set([q.x,q.y,q.z,q.w],IX[b]*4)};const E=a=>new T.Quaternion().setFromEuler(e1.set(...(a||[0,0,0]),'YXZ'));
+  const hip=E(p.hip);set('Hips',hip);const third=(p.sp||[0,0,0]).map(v=>v/3);let c=hip.clone();for(const b of['Spine','Spine1','Spine2']){c.multiply(E(third));set(b,c)}set('Neck',c.clone().multiply(E((p.hd||[0,0,0]).map(v=>v/2))));set('Head',c.clone().multiply(E(p.hd)));
+  const ar=(s,a,f,ax)=>{set(s+'Shoulder',c);const d1=a.clone().applyQuaternion(hip),d2=f.clone().applyQuaternion(hip);set(s+'Arm',q1.setFromUnitVectors(ax,d1));set(s+'ForeArm',q2.setFromUnitVectors(d1,d2).multiply(W[s+'Arm']));set(s+'Hand',W[s+'ForeArm'])};
+  ar('Left',p.LA||L(.25,-1,.02),p.LF||L(.15,-1,.15),X);ar('Right',p.RA||L(-.25,-1,.02),p.RF||L(-.15,-1,.15),NX);
+  const lg=(s,u,l,ft)=>{const a=u.clone().applyQuaternion(hip),b=l.clone().applyQuaternion(hip);set(s+'UpLeg',q1.setFromUnitVectors(DN,a));set(s+'Leg',q2.setFromUnitVectors(DN,b));const f=E(ft||p.hip);set(s+'Foot',f);set(s+'ToeBase',f)};
+  lg('Left',p.LU||L(.08,-1,0),p.LL||L(.04,-1,-.04),p.LT);lg('Right',p.RU||L(-.08,-1,0),p.RL||L(-.04,-1,-.04),p.RT);
+  return{d:o,hy:p.hy??1}}
+let P=null;const EK={};export const addPose=(k,p)=>{EK[k]=p;if(P)P[k]=mkPose(p)};
+function poses(){if(P)return P;P={
+  drive:mkPose({hy:.98,sp:[-.12,0,0],LA:L(.28,-.42,.75),LF:L(-.18,.28,1),RA:L(-.28,-.42,.75),RF:L(.18,.28,1),LU:L(.2,-.12,1),LL:L(.05,-.75,.62),RU:L(-.18,-.12,1),RL:L(-.02,-.75,.62)}),
+  sit:mkPose({hy:.98,sp:[.12,0,0],LA:L(.22,-.9,.3),LF:L(-.1,-.35,1),RA:L(-.22,-.9,.3),RF:L(.1,-.35,1),LU:L(.22,-.05,1),LL:L(.03,-1,.02),RU:L(-.22,-.05,1),RL:L(-.03,-1,.02)}),
+  saz:mkPose({hy:.98,sp:[.18,.1,0],hd:[.15,.25,0],LA:L(.75,-.6,.35),LF:L(.25,.42,.8),RA:L(-.5,-.75,.1),RF:L(.65,-.12,.75),LU:L(.22,-.05,1),LL:L(.03,-1,.02),RU:L(-.22,.0,1),RL:L(-.03,-1,.02)}),
+  guard:mkPose({hy:.95,hip:[0,-.45,0],sp:[.18,0,0],hd:[-.04,.42,0],LA:L(.22,-.72,.62),LF:L(-.3,.78,.62),RA:L(-.3,-.92,.2),RF:L(.42,.86,.52),LU:L(.18,-1,.3),LL:L(.05,-1,-.2),RU:L(-.22,-1,-.05),RL:L(-.05,-1,-.35)}),
+  jabL:mkPose({hy:.95,hip:[0,-.75,0],sp:[.2,-.15,0],hd:[-.1,.8,0],LA:L(.75,.02,.8),LF:L(.55,.05,.85),RA:L(-.45,-.8,.25),RF:L(.25,.75,.55),LU:L(.18,-1,.4),LL:L(.05,-1,-.15),RU:L(-.2,-1,-.2),RL:L(-.05,-1,-.45)}),
+  jabR:mkPose({hy:.94,hip:[0,.55,0],sp:[.22,.25,0],hd:[-.1,-.6,0],LA:L(.45,-.75,.35),LF:L(-.2,.75,.5),RA:L(-.45,.0,.9),RF:L(-.35,.06,.95),LU:L(.18,-1,.35),LL:L(.05,-1,-.1),RU:L(-.2,-1,-.35),RL:L(-.05,-.9,-.6)}),
+  kick:mkPose({hy:.98,sp:[-.3,0,0],LA:L(.8,-.6,.1),LF:L(.4,.4,.6),RA:L(-.8,-.6,-.1),RF:L(-.4,.4,.5),LU:L(.1,-1,.0),LL:L(.03,-1,-.1),RU:L(-.1,.0,1),RL:L(-.05,.12,1),RT:[-.9,0,0]}),
+  hit:mkPose({hy:.93,sp:[-.45,.3,.1],hd:[-.4,.3,0],LA:L(.7,-.5,.5),LF:L(.4,.3,.7),RA:L(-.8,-.5,.3),RF:L(-.4,.3,.7),LU:L(.2,-1,.35),LL:L(.05,-1,-.1),RU:L(-.2,-1,-.25),RL:L(-.05,-1,-.4)}),
+  down:mkPose({hy:.13,hip:[-1.5,0,0],LA:L(1,-.25,.0),LF:L(.8,.4,.1),RA:L(-1,-.5,.0),RF:L(-.9,.2,.1),LU:L(.25,-1,.12),LL:L(.05,-1,-.1),RU:L(-.3,-1,.05),RL:L(-.1,-1,-.05),LT:[-1.2,.3,0],RT:[-1.2,-.4,0]}),
+  aim:mkPose({hy:.98,hip:[0,-.25,0],sp:[.05,.1,0],hd:[0,.15,0],LA:L(.12,-.08,.95),LF:L(-.42,.05,.9),RA:L(-.22,-.02,1),RF:L(.05,.04,1),LU:L(.15,-1,.18),LL:L(.04,-1,-.1),RU:L(-.18,-1,-.1),RL:L(-.05,-1,-.2)}),
+  jump:mkPose({hy:1.02,sp:[.15,0,0],LA:L(.8,-.5,.25),LF:L(.6,.1,.8),RA:L(-.8,-.5,-.1),RF:L(-.6,.0,.7),LU:L(.12,-.75,.75),LL:L(.03,-1,-.5),RU:L(-.12,-1,-.1),RL:L(-.03,-.75,-.8),RT:[.6,0,0]}),
+  tea:mkPose({hy:.98,sp:[.05,0,0],hd:[-.05,0,0],LA:L(.22,-.9,.3),LF:L(-.1,-.35,1),RA:L(-.4,-.55,.6),RF:L(.42,.75,.45),LU:L(.22,-.05,1),LL:L(.03,-1,.02),RU:L(-.22,-.05,1),RL:L(-.03,-1,.02)}),
+  wave:mkPose({hy:1,sp:[0,0,.05],RA:L(-.75,.45,.2),RF:L(-.25,1,.15)}),
+  talk:mkPose({hy:1,hd:[.05,0,.04],LA:L(.3,-1,.1),LF:L(-.05,-.2,1),RA:L(-.28,-1,.15),RF:L(-.12,.18,1)}),
+  couch:mkPose({hy:.98,hip:[-.16,0,0],sp:[-.05,0,0],hd:[.12,0,0],LA:L(.5,-.75,.15),LF:L(.12,-.3,1),RA:L(-.5,-.75,.15),RF:L(-.12,-.3,1),LU:L(.24,.1,1),LL:L(.02,-1,.28),RU:L(-.2,.1,1),RL:L(.02,-1,.36)}),
+  downF:mkPose({hy:.13,hip:[1.5,0,.03],sp:[-.04,0,0],hd:[-.12,.75,0],LA:L(.9,.5,.02),LF:L(.25,1,.0),RA:L(-.8,-.6,.0),RF:L(-.35,-1,.02),LU:L(.22,-1,.02),LL:L(.02,-1,-.06),RU:L(-.12,-1,.0),RL:L(-.12,-1,-.04),LT:[2.35,.25,0],RT:[2.35,-.25,0]}),
+  diz:mkPose({hy:.5,hip:[.12,0,0],sp:[.35,.1,0],hd:[.35,.1,0],LA:L(.3,-.9,.25),LF:L(-.1,-.75,.6),RA:L(-.3,-.95,.1),RF:L(.05,-.8,.5),LU:L(.14,-.93,.34),LL:L(.03,-.12,-1),RU:L(-.16,-.95,.26),RL:L(-.03,-.1,-1),LT:[1.35,0,0],RT:[1.35,0,0]}),
+  hitL:mkPose({hy:.95,hip:[0,.2,0],sp:[-.12,.5,.14],hd:[-.12,.65,.16],LA:L(.6,-.75,.25),LF:L(.1,.35,.9),RA:L(-.6,-.7,.3),RF:L(.1,.4,.8),LU:L(.2,-1,.2),LL:L(.05,-1,-.2),RU:L(-.22,-1,-.25),RL:L(-.05,-1,-.4)}),
+  hitR:mkPose({hy:.95,hip:[0,-.2,0],sp:[-.12,-.5,-.14],hd:[-.12,-.65,-.16],LA:L(.6,-.7,.3),LF:L(-.1,.4,.8),RA:L(-.6,-.75,.25),RF:L(-.1,.35,.9),LU:L(.22,-1,-.2),LL:L(.05,-1,-.4),RU:L(-.2,-1,.25),RL:L(-.05,-1,-.2)}),
+  hitB:mkPose({hy:.88,hip:[.12,0,0],sp:[.7,0,0],hd:[.1,0,0],LA:L(.35,-.85,.35),LF:L(-.75,-.1,.6),RA:L(-.35,-.85,.35),RF:L(.75,-.1,.6),LU:L(.2,-1,.42),LL:L(.05,-1,-.45),RU:L(-.22,-1,.1),RL:L(-.05,-1,-.62)}),
+  lie:mkPose({hy:.14,hip:[-1.5,0,0],hd:[.1,0,0],LA:L(.35,-1,.05),LF:L(-.5,-.5,.55),RA:L(-.3,-1,.0),RF:L(-.1,-1,.06),LU:L(.1,-1,.03),LL:L(.03,-1,-.02),RU:L(-.1,-1,.05),RL:L(-.05,-1,-.05),LT:[-1.2,.2,0],RT:[-1.2,-.2,0]}),
+  crouch:mkPose({hy:.6,sp:[.55,0,0],hd:[-.35,0,0],LA:L(.3,-.85,.5),LF:L(-.1,-.35,1),RA:L(-.3,-.85,.5),RF:L(.1,-.35,1),LU:L(.2,-.12,1),LL:L(.0,-.86,-.5),RU:L(-.22,-.45,.8),RL:L(-.02,-.62,-.8),RT:[.5,0,0]}),
+  pet:mkPose({hy:.56,sp:[.6,0,0],hd:[-.2,0,0],LA:L(.3,-.85,.5),LF:L(-.1,-.35,1),RA:L(-.25,-.55,.85),RF:L(.0,-.35,1),LU:L(.2,-.05,1),LL:L(.0,-.9,-.42),RU:L(-.2,-.5,.8),RL:L(-.02,-.55,-.85),RT:[.6,0,0]}),
+  dua:mkPose({hy:1,hd:[.22,0,0],LA:L(.3,-.9,.35),LF:L(-.12,.5,.85),RA:L(-.3,-.9,.35),RF:L(.12,.5,.85)}),
+  bend:mkPose({hy:.97,sp:[.55,0,0],hd:[-.1,0,0],LA:L(.2,-.8,.6),LF:L(-.05,-.3,1),RA:L(-.2,-.8,.6),RF:L(.05,-.3,1),LU:L(.1,-1,.05),LL:L(.03,-1,-.06),RU:L(-.12,-1,-.05),RL:L(-.03,-1,-.1)}),
+  dA:mkPose({hy:.95,hip:[0,.22,.03],sp:[.04,.12,-.1],hd:[0,-.2,.08],LA:L(.95,.42,.25),LF:L(.1,1,.25),RA:L(-.95,.1,.3),RF:L(-.25,1,.45),LU:L(.16,-.72,.75),LL:L(.03,-1,-.35),RU:L(-.1,-1,.12),RL:L(-.04,-1,-.25),LT:[.35,0,0]}),
+  dB:mkPose({hy:.95,hip:[0,-.22,-.03],sp:[.04,-.12,.1],hd:[0,.2,-.08],LA:L(.95,.1,.3),LF:L(.25,1,.45),RA:L(-.95,.42,.25),RF:L(-.1,1,.25),LU:L(.1,-1,.12),LL:L(.04,-1,-.25),RU:L(-.16,-.72,.75),RL:L(-.03,-1,-.35),RT:[.35,0,0]}),
+  dC:mkPose({hy:.8,hip:[0,.1,0],sp:[.16,0,.1],LA:L(1,.12,.35),LF:L(.45,.9,.5),RA:L(-1,.12,.35),RF:L(-.45,.9,.5),LU:L(.35,-.72,.72),LL:L(.02,-1,-.62),RU:L(-.35,-.72,.72),RL:L(-.02,-1,-.62)}),
+  fA:mkPose({hy:.98,hip:[0,.14,.05],sp:[0,.06,-.09],hd:[0,-.12,.08],LA:L(.8,.55,.35),LF:L(-.15,1,.2),RA:L(-.7,-.35,.5),RF:L(-.5,.5,.8),LU:L(.1,-1,.18),LL:L(.03,-1,-.22),RU:L(-.08,-1,-.02),RL:L(-.03,-1,-.05)}),
+  fB:mkPose({hy:.98,hip:[0,-.14,-.05],sp:[0,-.06,.09],hd:[0,.12,-.08],LA:L(.7,-.35,.5),LF:L(.5,.5,.8),RA:L(-.8,.55,.35),RF:L(.15,1,.2),LU:L(.08,-1,-.02),LL:L(.03,-1,-.05),RU:L(-.1,-1,.18),RL:L(-.03,-1,-.22)}),
+  clapA:mkPose({hy:1,LA:L(.35,-.75,.6),LF:L(-.32,.45,.85),RA:L(-.35,-.75,.6),RF:L(.32,.45,.85)}),
+  clapB:mkPose({hy:1,LA:L(.5,-.75,.5),LF:L(.05,.45,.85),RA:L(-.5,-.75,.5),RF:L(-.05,.45,.85)}),
+  cheer:mkPose({hy:1.01,sp:[-.08,0,0],hd:[-.15,0,0],LA:L(.5,.8,.2),LF:L(.1,1,.15),RA:L(-.5,.8,.2),RF:L(-.1,1,.15)}),
+  sing:mkPose({hy:.99,sp:[-.04,.08,.03],hd:[-.12,.1,0],LA:L(.65,-.55,.45),LF:L(.75,.25,.65),RA:L(-.35,-.85,.4),RF:L(.42,.8,.45)}),
+  swA:mkPose({hy:.92,hip:[1.3,0,.12],hd:[-.7,0,0],LA:L(.25,1,.05),LF:L(.05,1,.05),RA:L(-.4,-.9,-.1),RF:L(-.2,-1,.05),LU:L(.1,-1,.1),LL:L(.03,-1,-.2),RU:L(-.1,-1,-.16),RL:L(-.03,-1,-.05),LT:[2.1,0,0],RT:[2.1,0,0]}),
+  swB:mkPose({hy:.92,hip:[1.3,0,-.12],hd:[-.7,0,0],LA:L(.4,-.9,-.1),LF:L(.2,-1,.05),RA:L(-.25,1,.05),RF:L(-.05,1,.05),LU:L(.1,-1,-.16),LL:L(.03,-1,-.05),RU:L(-.1,-1,.1),RL:L(-.03,-1,-.2),LT:[2.1,0,0],RT:[2.1,0,0]}),
+  yawn:mkPose({hy:1.01,sp:[-.14,0,0],hd:[-.2,0,0],LA:L(.75,.7,.0),LF:L(-.35,.8,-.2),RA:L(-.75,.7,0),RF:L(.35,.8,-.2)}),
+  tel:mkPose({hy:1,hd:[.08,-.12,-.06],LA:L(.22,-1,.05),LF:L(.05,-1,.2),RA:L(-.42,-.85,.3),RF:L(.12,1,.1)}),
+  tut:mkPose({hy:1,sp:[.03,0,0],LA:L(.22,-1,.04),LF:L(.1,-1,.18),RA:L(-.25,-.85,.35),RF:L(.08,.1,1)}),
+  tufek:mkPose({hy:.98,hip:[0,-.5,0],sp:[.08,.1,0],hd:[.05,.4,-.05],LA:L(.35,-.45,.85),LF:L(-.35,.3,.9),RA:L(-.75,-.45,.35),RF:L(.45,.5,.75),LU:L(.15,-1,.25),LL:L(.04,-1,-.12),RU:L(-.2,-1,-.15),RL:L(-.05,-1,-.25)}),
+  sopaA:mkPose({hy:.97,hip:[0,-.5,0],sp:[.0,-.25,0],hd:[0,.6,0],LA:L(-.1,.2,.9),LF:L(-.7,.6,.2),RA:L(-.8,.35,-.1),RF:L(.1,1,-.1),LU:L(.18,-1,.3),LL:L(.05,-1,-.15),RU:L(-.2,-1,-.15),RL:L(-.05,-1,-.3)}),
+  sopaB:mkPose({hy:.94,hip:[0,.45,0],sp:[.25,.35,0],hd:[-.1,-.6,0],LA:L(.5,-.35,.7),LF:L(.6,-.1,.7),RA:L(.1,-.25,.95),RF:L(.55,-.1,.8),LU:L(.18,-1,.35),LL:L(.05,-1,-.1),RU:L(-.2,-1,-.3),RL:L(-.05,-.95,-.5)}),
+  arrest:mkPose({hy:1,LA:L(.75,.55,.1),LF:L(-.2,1,.05),RA:L(-.75,.55,.1),RF:L(.2,1,.05)})};for(const k in EK)P[k]=mkPose(EK[k]);return P}
+// Ritimli pozlar: [[poz, süre], ...] döner
+const DYN={dance:[['dA',.48],['dB',.48],['dA',.48],['dB',.48],['dC',.48],['dA',.48],['dC',.48],['dB',.48]],dansF:[['fA',.6],['fB',.6]],clap:[['clapA',.24],['clapB',.24]],swim:[['swA',.62],['swB',.62]]};
+export class Rig{
+  constructor(root,model,kind){this.root=root;this.model=model;this.kind=kind;this.fem=['gokce','ayla','defne','melis','selda','sevda'].includes(kind);
+    root.updateMatrixWorld(true);const inv=model.matrixWorld.clone().invert();this.b=[];this.rw=[];this.pr=[];this.fg=[];this.mo=[];this.grip=[.3,.3];this.gr=[.3,.3];this.ik=[null,null];this.roll=[0,0];this.ikw=[0,0];this.ikt=[new T.Vector3,new T.Vector3];this.smile=0;this.bl=2+Math.random()*4;const mm=new T.Matrix4;
+    const all={};model.traverse(o=>{if(o.isBone||B.includes(o.name.replace(/_\d+$/,'')))all[o.name.replace(/_\d+$/,'')]??=o;
+      const fm=o.isBone&&/^(Left|Right)Hand(Index|Middle|Ring|Pinky)([123])$/.exec(o.name.replace(/_\d+$/,''));if(fm){this.fg.push([o,o.rotation.x,fm[1]=='Left'?0:1,+fm[3]]);o.rotation.x+=.32}if(o.morphTargetInfluences&&o.morphTargetInfluences.length==3){o.morphTargetInfluences=[0,0,0];this.mo.push(o)}if(o.morphTargetInfluences?.length==2){o.morphTargetInfluences=[.16,.16];this.el=o}});
+    const wq=o=>{const q=new T.Quaternion;mm.multiplyMatrices(inv,o.matrixWorld).decompose(v1,q,new T.Vector3);return q};
+    B.forEach((n,i)=>{const o=all[n];this.b[i]=o;this.rw[i]=wq(o);this.pr[i]=PAR[n]?IX[PAR[n]]:-1});this.pw=wq(this.b[0].parent);
+    this.hp=this.b[0].position.clone();this.fl=this.b[0].parent.worldToLocal(root.getWorldPosition(new T.Vector3)).y;this.cw=this.b.map(()=>new T.Quaternion);this.D=new Float32Array(88);this.S=new Float32Array(88);
+    this.t=Math.random()*9;this.ph=Math.random();this.v=0;this.pose=null;this.pw_=0;this.poseW=0;this.poseLast=null;this.act=null;this.look=0;this.lookP=0;this.lean=0;const wp=n=>all[n].getWorldPosition(new T.Vector3);this.al=[0,1].map(i=>{const q=i?'Right':'Left',a=wp(q+'Arm'),b=wp(q+'ForeArm'),c=wp(q+'Hand');return[a.distanceTo(b),b.distanceTo(c)]});this.talk=0;this.crouch=0}
+  // Tek seferlik hareket: [[poz,süre],...]
+  play(seq,up=false){this.act={seq,t:0,up}}
+  setPose(n){if(n!==this.pose){this.pose=n;if(n)this.poseLast=n}}
+  update(dt,v=0){
+    const Q=poses();this.t+=dt;this.v=damp(this.v,v,9,dt);const f=this.fem,s=this.v;let hy=sample(AN[f?'idleF':'idleX'],this.t,this.D);
+    const wW=clamp(s/1.1),rW=sm(2.1,4.4,s);
+    if(wW>.01){const W=AN[f?'walkF':'walkM'],R=AN[f?'runF':'runM'];const cyc=lerp(s/(f?1.45:1.6)/W.dur,clamp(s/5.4,.75,1.35)/R.dur,rW);this.ph=(this.ph+dt*cyc)%1;
+      if(rW<1){const h=sample(W,this.ph*W.dur,this.S);mix(this.D,this.S,wW);hy=lerp(hy,h,wW)}if(rW>0){const h=sample(R,this.ph*R.dur,this.S);mix(this.D,this.S,rW);hy=lerp(hy,h,rW)}}
+    this.poseW=damp(this.poseW,this.pose?1:0,this.pose?10:7,dt);
+    let pn=this.poseLast;const dy=DYN[pn];if(dy){const tot=dy.reduce((a,b)=>a+b[1],0);let tt=(this.t*(this.beat||1))%tot,i=0;while(tt>dy[i][1])tt-=dy[i++][1];pn=dy[i][0]}
+    if(pn&&this.poseW>.01){const p=Q[pn];if(this.cur!==pn){this.cur=pn;this.cp??={d:p.d.slice(),hy:p.hy}}const pk=dy?7.5:/^down/.test(pn)?7:12;mix(this.cp.d,p.d,1-Math.exp(-pk*dt));this.cp.hy=damp(this.cp.hy,p.hy,pk,dt);const up=/^(aim|guard|nis)/.test(this.poseLast)&&s>.6;mix(this.D,this.cp.d,this.poseW,up?1:0,up?14:22);if(!up)hy=lerp(hy,this.cp.hy,this.poseW)}else this.cp=this.cur=null;
+    if(this.talk>0){this.talk-=dt;const w=Math.min(1,this.talk*2)*(.55+.45*Math.sin(this.t*2.3))*.75;mix(this.D,Q.talk.d,w,6,14)}
+    const a=this.act;if(a){a.t+=dt;let t=a.t,i=0;while(i<a.seq.length&&t>a.seq[i][1])t-=a.seq[i++][1];if(i>=a.seq.length)this.act=null;else{const p=Q[a.seq[i][0]],u=sm(0,1,t/a.seq[i][1]);a.d??=this.D.slice();const from=i?Q[a.seq[i-1][0]].d:null;const tmp=this.S;tmp.set(from||this.D);if(p)mix(tmp,p.d,Math.min(1,u*1.6));else mix(tmp,this.D,u);const lo=a.up||s>1?1:0,hi=a.up||s>1?14:22;mix(this.D,tmp,1,lo,hi);if(!lo){const h0=i?Q[a.seq[i-1][0]]?.hy??hy:hy;hy=p?lerp(h0,p.hy,u):lerp(h0,hy,u)}}}
+    this.apply(hy);this.face(dt);this.elOn?.(dt);
+    for(let i=0;i<2;i++){const on=this.ik[i];this.ikw[i]=damp(this.ikw[i],on?1:0,on?9:7,dt);if(on)this.ikt[i].lerp(on,this.ikw[i]<.15?1:1-Math.exp(-16*dt));if(this.ikw[i]>.02)this.reach(i,this.ikt[i],this.ikw[i])}
+    for(let i=0;i<2;i++){const g=this.gr[i]=damp(this.gr[i],this.grip[i],9,dt);if(Math.abs(g-(this.gl?.[i]??-1))>.004){(this.gl??=[])[i]=g;for(const[o,r,s,n]of this.fg)if(s==i)o.rotation.x=r+g*(n==1?1.05:1.3);if(this.el)this.el.morphTargetInfluences[i]=Math.max(.16,sm(.6,1.1,g))}}this.elSon?.(dt)}
+  // Göz kırpma, konuşma, gülümseme (yalnız biçimi olan yüzlerde)
+  face(dt){if(!this.mo.length)return;this.bl-=dt;if(this.bl<-.16)this.bl=1.6+Math.random()*4.5;const b=this.shut?1:this.bl<0?Math.sin(clamp(-this.bl/.16)*Math.PI):0;const tk=this.talk>.1?clamp(.3+.34*Math.sin(this.t*17)+.26*Math.sin(this.t*29.3+1)):this.cig>0?clamp(.17+.17*Math.sin(this.t*9)):0;this.mt=damp(this.mt||0,tk*.8,22,dt);this.sm=damp(this.sm||0,this.smile,3,dt);for(const m of this.mo){const q=m.morphTargetInfluences;q[0]=b;q[1]=this.mt;q[2]=this.sm}}
+  // İki kemikli kol çözümü: hedef karakter uzayında (+Z ileri, +X sol)
+  reach(i,t,w){const S=i?'Right':'Left',k0=IX[S+'Arm'],k1=k0+1,k2=k0+2,[a,c]=this.al[i],ax=i?NX:X;this.b[k0].updateWorldMatrix(true,false);const s=this.root.worldToLocal(P0.setFromMatrixPosition(this.b[k0].matrixWorld));
+    P1.subVectors(t,s);const d=clamp(P1.length(),.12,a+c-.004);P1.normalize();const x=(a*a-c*c+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-x*x));P2.set(i?-.55:.55,-1,-.35).addScaledVector(P1,-P2.dot(P1)).normalize();P3.copy(P1).multiplyScalar(x).addScaledVector(P2,h);const d1=P4.copy(P3).normalize(),d2=P5.copy(P1).multiplyScalar(d).sub(P3).normalize();
+    q1.setFromUnitVectors(ax,d1);q2.setFromUnitVectors(d1,d2);const qa=q1.clone(),qf=q2.clone().multiply(qa),rl=this.roll[i]*(i?1:-1)*Math.PI/2;if(rl){qf.premultiply(q3.setFromAxisAngle(d2,rl*.5))}const qh=qf.clone();if(rl)qh.premultiply(q3.setFromAxisAngle(d2,rl*.5));
+    for(const[k,q]of[[k0,qa],[k1,qf],[k2,qh]]){q3.set(this.D[k*4],this.D[k*4+1],this.D[k*4+2],this.D[k*4+3]);q3.slerp(q,w);const W=this.cw[k].multiplyQuaternions(q3,this.rw[k]);q2.copy(this.cw[this.pr[k]]).invert();this.b[k].quaternion.copy(q2.multiply(W))}}
+  // Avuç içi (dünya)
+  palm(i,o=new T.Vector3){const k=IX[(i?'Right':'Left')+'Hand'];this.b[k].updateWorldMatrix(true,false);this.b[k-1].updateWorldMatrix(true,false);o.setFromMatrixPosition(this.b[k].matrixWorld);P0.setFromMatrixPosition(this.b[k-1].matrixWorld);P1.subVectors(o,P0).normalize();return o.addScaledVector(P1,.085)}
+  bone(n,o=new T.Vector3){const b=this.b[IX[n]];b.updateWorldMatrix(true,false);return o.setFromMatrixPosition(b.matrixWorld)}
+  apply(hy){const D=this.D;
+    for(let i=0;i<22;i++){const k=i*4;q1.set(D[k],D[k+1],D[k+2],D[k+3]);
+      if(i==5||i==4){if(this.look||this.lookP){q3.setFromEuler(e1.set(this.lookP*(i==5?1:.5),this.look*(i==5?1:.45),0,'YXZ'));q1.premultiply(q3)}}
+      const w=this.cw[i].multiplyQuaternions(q1,this.rw[i]);q2.copy(this.pr[i]<0?this.pw:this.parentQ(i)).invert();this.b[i].quaternion.copy(q2.multiply(w))}
+    const H=this.hp;this.b[0].position.set(H.x,this.fl+(H.y-this.fl)*hy,H.z)}
+  parentQ(i){return this.cw[this.pr[i]]}
+  dispose(){this.root.removeFromParent()}
+}
+// Vücut kemiğine nesne tak (silah, saz, bardak)
+export function hold(rig,obj,bone,pos,rot){const b=rig.b[IX[bone]];const s=new T.Vector3;b.updateWorldMatrix(true,false);b.getWorldScale(s);obj.scale.multiplyScalar(1/s.x);obj.position.set(...pos).multiplyScalar(1/s.x);obj.rotation.set(...rot);b.add(obj);return obj}
+
+// Skinned kişiyi tek, köşe renkli sabit geometriye pişirir (trafik sürücüleri)
+export function bakePerson(kind,pose){const g=makePerson(kind);g.setPose(pose);for(let i=0;i<50;i++)g.update(.05,0);g.root.updateMatrixWorld(true);const P=[],N=[],C=[],V=new T.Vector3,cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d',{willReadFrequently:true});
+  g.root.traverse(m=>{if(!m.isSkinnedMesh||!m.visible||/_(lash|eye|shoes)/.test(m.name))return;m.skeleton.update();const G=m.geometry,p=G.attributes.position,u=G.attributes.uv,ix=G.index;let px=null;const mp=m.material.map,co=m.material.color;if(mp?.image&&u){try{x.clearRect(0,0,256,256);x.drawImage(mp.image,0,0,256,256);px=x.getImageData(0,0,256,256).data}catch{}}
+    const W=[];for(let i=0;i<p.count;i++){V.fromBufferAttribute(p,i);m.applyBoneTransform(i,V);V.applyMatrix4(m.matrixWorld);W.push(V.clone())}const c=new T.Color;const n=ix?ix.count:p.count;for(let t=0;t<n;t+=3){const a=[0,1,2].map(k=>ix?ix.getX(t+k):t+k);const e=W[a[1]].clone().sub(W[a[0]]).cross(W[a[2]].clone().sub(W[a[0]])).normalize();for(const i of a){P.push(W[i].x,W[i].y,W[i].z);N.push(e.x,e.y,e.z);if(px){const X=((u.getX(i)%1+1)%1*255)|0,Y=((u.getY(i)%1+1)%1*255)|0,q=(Y*256+X)*4;if(px[q+3]<60){c.copy(co).multiplyScalar(.3)}else c.setRGB(px[q]/255,px[q+1]/255,px[q+2]/255,T.SRGBColorSpace).multiply(co)}else c.copy(co);C.push(c.r,c.g,c.b)}}});
+  // köşe kümeleme: ~2,2 cm ızgara
+  const M=new Map,vp=[],vc=[],cn=[],ix=[],key=i=>Math.round(P[i*3]/.022)+','+Math.round(P[i*3+1]/.022)+','+Math.round(P[i*3+2]/.022);const id=[];for(let i=0;i<P.length/3;i++){const k=key(i);let v=M.get(k);if(v===undefined){v=cn.length;M.set(k,v);cn.push(0);vp.push(0,0,0);vc.push(0,0,0)}cn[v]++;for(let q=0;q<3;q++){vp[v*3+q]+=P[i*3+q];vc[v*3+q]+=C[i*3+q]}id.push(v)}for(let v=0;v<cn.length;v++)for(let q=0;q<3;q++){vp[v*3+q]/=cn[v];vc[v*3+q]/=cn[v]}for(let i=0;i<id.length;i+=3)if(id[i]!=id[i+1]&&id[i+1]!=id[i+2]&&id[i]!=id[i+2])ix.push(id[i],id[i+1],id[i+2]);
+  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(vp,3));G.setAttribute('color',new T.Float32BufferAttribute(vc,3));G.setIndex(ix);G.computeVertexNormals();return G}

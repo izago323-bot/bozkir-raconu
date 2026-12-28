@@ -1,0 +1,37 @@
+// Ortak matematik, gürültü, prosedürel doku ve malzeme yardımcıları
+import * as T from 'three';
+export const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, sm=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+export const damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
+export const TAU=Math.PI*2, adiff=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
+export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const P=new Uint8Array(512);{const r=rng(1998);for(let i=0;i<256;i++)P[i]=i;for(let i=255;i>0;i--){const j=r()*(i+1)|0;[P[i],P[j]]=[P[j],P[i]]}for(let i=0;i<256;i++)P[i+256]=P[i]}
+// per: döşenebilir gürültü için periyot
+export function noise(x,y,per=256){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const m=n=>((n%per)+per)%per;const h=(a,b)=>P[P[m(a)&255]+(m(b)&255)]/255;return lerp(lerp(h(xi,yi),h(xi+1,yi),u),lerp(h(xi,yi+1),h(xi+1,yi+1),u),v)}
+export function fbm(x,y,o=4,per=256){let a=.5,s=0,n=0;for(let i=0;i<o;i++){s+=a*noise(x,y,per);n+=a;a*=.5;x*=2;y*=2;per*=2}return s/n}
+
+// Tüm malzemelerin paylaştığı uniform'lar
+export const U={uTime:{value:0},uSun:{value:new T.Vector3(0,1,0)},uGlow:{value:new T.Color()},uNight:{value:0},uWet:{value:0},uCam:{value:new T.Vector3()},uPl:{value:new T.Vector3()}};
+// Malzemeyi güneş saçılmalı sis + isteğe bağlı eklerle yamalar
+export function patch(m,o={}){
+  m.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,U,o.u||{});
+    s.fragmentShader=s.fragmentShader.replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\nuniform vec3 uSun,uGlow,uCam;uniform float uNight,uTime,uWet;\n'+(o.fp||''))
+      .replace('#include <fog_fragment>',`{float fd=vFogDepth*fogDensity;float ff=1.-exp(-fd*fd);
+        vec3 vd=normalize(-vViewPosition);float sa=pow(max(dot(vd,normalize((viewMatrix*vec4(uSun,0.)).xyz)),0.),5.);
+        gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uGlow,sa*.75),ff);}`);
+    if(o.vp!==undefined)s.vertexShader='uniform float uTime,uNight;uniform vec3 uCam,uPl;\n'+o.vp+'\n'+s.vertexShader;
+    for(const [k,v] of Object.entries(o.v||{}))s.vertexShader=s.vertexShader.replace(k,v);
+    for(const [k,v] of Object.entries(o.f||{}))s.fragmentShader=s.fragmentShader.replace(k,v);
+  };
+  const key=o.key||'p';m.customProgramCacheKey=()=>key;return m}
+
+// fn(u,v) -> [r,g,b (0-255), yükseklik] ; renk + normal haritası üretir
+export function pbr(size,fn,str=2,rep=1){
+  const c=new Uint8Array(size*size*4),h=new Float32Array(size*size),n=new Uint8Array(size*size*4);
+  for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i++){const p=fn(x/size,y/size);c[i*4]=clamp(p[0],0,255);c[i*4+1]=clamp(p[1],0,255);c[i*4+2]=clamp(p[2],0,255);c[i*4+3]=255;h[i]=p[3]}
+  const k=str*size/256;
+  for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i++){const l=h[y*size+(x+size-1)%size],r=h[y*size+(x+1)%size],u=h[((y+size-1)%size)*size+x],d=h[((y+1)%size)*size+x];let nx=(l-r)*k,ny=(u-d)*k;const q=1/Math.hypot(nx,ny,1);n[i*4]=nx*q*127+128;n[i*4+1]=ny*q*127+128;n[i*4+2]=q*127+128;n[i*4+3]=255}
+  const mk=(a,srgb)=>{const t=new T.DataTexture(a,size,size);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;t.repeat.set(rep,rep);t.needsUpdate=true;return t};
+  return{map:mk(c,true),normalMap:mk(n,false)}}
+export function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
