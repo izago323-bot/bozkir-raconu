@@ -82,7 +82,7 @@ export function kasa(k,s,o){
     // kabin içi yan döşeme (dış sac tek yüzlü)
     {const z0=dz1+.06,z1=A4[0]-.02;T0.push(col(grid(6,2,(i,j)=>[sd*(wm-.072),j?s.belt+.012:gl+.05,lerp(z0,z1,i/5)],[sd*9,.6,-.5]).pick(),o.IC[3]))}
     // kapı kolu: çukur + çubuk; kilit göbeği
-    const hy=s.belt-.115,dh=(z,A)=>{const q=stS(z,sd),p=wP(q,hy);A.push(rnd(.15,.045,.012,'#0a0a0b',.015,.003).rotateY(sd*Math.PI/2).translate(p[0],hy,z),rnd(.125,.022,.018,trimC,.01,.005).rotateY(sd*Math.PI/2).translate(p[0]+sd*.016,hy+.006,z),disc(.009,.008,CH,10).rotateY(Math.PI/2).translate(p[0]+sd*.004,hy-.036,z-.035))};dh(dz1+.13,L);if(k!='uno'&&s.pil.length>2){const z2=s.wb[1]+ar+.05;dh(z2+.12,T0)}
+    const hy=s.belt-.115,dh=(z,A)=>{const q=stS(z,sd),p=wP(q,hy);A.push(rnd(.15,.045,.012,'#0a0a0b',.015,.003).rotateY(sd*Math.PI/2).translate(p[0],hy,z),rnd(.125,.022,.018,trimC,.01,.005).rotateY(sd*Math.PI/2).translate(p[0]+sd*.016,hy+.006,z),disc(.009,.008,CH,10).rotateY(Math.PI/2).translate(p[0]+sd*.004,hy-.036,z-.035))};dh(dz1+.13,L);if(s.pil.length>2){const z2=s.wb[1]+ar+.05;dh(z2+.12,T0)}
     // yan çıta + marşpiyel
     const[mh,mw]=m.mould,run=(z0,z1,A,y,h,d,c)=>{const n=6,sec=[[0,-h/2],[d*.8,-h/2],[d,-h*.3],[d,h*.3],[d*.8,h/2],[0,h/2]];A.push(col(ni(toCreasedNormals(grid(n+1,6,(i,j)=>wP(stS(lerp(z0,z1,i/n),sd),y+sec[j][1],sec[j][0]-.001),[sd*(wm-.1),y,0]).pick(),.6)),c))},my=gl+mh-.02,fa=s.wb[0]-ar-.035,ra=s.wb[1]+ar+.035;
     run(dz0+.006,fa,T0,my,mw,.014,m.krom?CH:BK);run(dz1+.006,dz0-.006,L,my,mw,.014,m.krom?CH:BK);run(ra,dz1-.006,T0,my,mw,.014,m.krom?CH:BK);run(ra+.02,fa-.02,T0,gl+.02,.055,.012,BK);

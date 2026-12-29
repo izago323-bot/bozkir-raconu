@@ -12,7 +12,7 @@ export function unoSus(c){if(c.sus)return;c.sus=1;const s=c.s,B=c.body,[A1,A2,A3
   cik(1,-.07,.07,.1,.24,128,96,tac);cik(1,.66,.8,.1,.24,128,96,tac);
   // yazı kabartmaları
   const yaz=(t,w,h,x,y,z,a,f)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),patch(new T.MeshStandardMaterial({transparent:true,roughness:.35,metalness:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,map:canvasTex(256,80,g=>{g.clearRect(0,0,256,80);g.fillStyle='#4a78b8';g.font=f;g.textAlign='center';g.fillText(t,128,60)})})));m.position.set(x,y,z);m.rotation.y=a;B.add(m)};
-  yaz('Uno SX',.2,.062,-.4,s.belt-.085,b-.026,PI,'italic 800 62px Arial');
+  yaz('Uno SX',.17,.053,-.355,s.belt-.085,b-.026,PI,'italic 800 62px Arial');
   // koyu stop kapakları
   const k=new T.MeshPhysicalMaterial({color:'#0a0506',transparent:true,opacity:.7,roughness:.08,clearcoat:1,envMapIntensity:1.5,depthWrite:false});patch(k);const G=[];for(const q of[-1,1]){const g=new T.BoxGeometry(.185,.3,.02);g.rotateY(q*-.16);g.translate(q*W*.415,s.belt-.155,b-.012);G.push(g)}c.stopM=new T.Mesh(mergeGeometries(G),k);c.stopM.renderOrder=3;B.add(c.stopM);
   kabin(c)}
