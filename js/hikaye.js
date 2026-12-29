@@ -80,7 +80,7 @@ export const MISSIONS=[
  {id:'cay',n:'Çay soğumasın',at:'gokce',pay:800,saat:[8,17,15.5],steps:[
   {t:'talk',who:'gokce',x:'Gökçe\'yle konuş',l:[[G_,'Tilki savcıya bülbül gibi öttü. Haber yarın birinci sayfada.'],[C,'Osman\'ın adı?'],[G_,'Tek belge yok. Avukatı üç dilde inkâr ediyor.'],[C,'Bugün konuşmayalım onu. Bir çay borcun vardı.'],[G_,'Göle gidelim. Termos bende.']],end:G=>G.yoldas?.al('gokce',G.npc.gokce)},
   {t:'final',p:[-346,0],r:8,x:'Gün batımında Tuz Gölü iskelesine git'},
-  {t:'talk',who:'gokce',x:'Gökçe\'nin yanına git',l:[[G_,'Bak, göl pembe. Her akşam bu kadar güzel mi?'],[C,'Bazı akşamlar daha güzel.'],[G_,'Osman burayı çitle çevirse, bu kıyıya bilet keser.'],[C,'O çit dikilmeyecek Gökçe.']]}]},
+  {t:'talk',who:'gokce',x:'Gökçe\'nin yanına git',l:[[G_,'Bak, göl pembe. Her akşam bu kadar güzel mi?'],[C,'Çocukluğumdan beri böyle.'],[G_,'Osman burayı çitle çevirse, bu kıyıya bilet keser.'],[C,'O çit dikilmeyecek Gökçe.']]}]},
  // ---- 3. perde: göl ----
  {id:'koyun',n:'Kayıp koyunlar',at:'riza',pay:1800,saat:[7,18,9],steps:[
   {t:'talk',who:'riza',x:'Sahildeki iskelede Kaptan Rıza\'yla konuş',l:[[K,'Vay, Tilki\'yi deviren sen misin? Gel hele, rüzgâr alma.'],[C,'Devirdim sayılır kaptan. Biraz da kendi düştü.'],[K,'Gece Mera Adası\'na lüks bir tekne yanaşmış, Çoban Hasan\'ın ağıl kapısını açık bırakmışlar. Koyunlar dağılmış.'],[C,'Hasan adayı satmadı diye mi?'],[K,'Koyunsuz çoban ne yapsın adada, giderdi. Tekne senin, hadi rastgele.']]},

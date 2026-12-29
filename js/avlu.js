@@ -62,8 +62,9 @@ const S2=sp(1,18,12),KN={};function ordekG(e){return KN[e]??=(()=>{const b=new K
 const vak=o=>{const d=Math.hypot(o.x-G.P.x,o.z-G.P.z);if(d<45)AU.fx.vak?.(clamp(1-d/48,.12,1))};
 let OM=null;function ordekM(e){OM??=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.75}));const[b,k]=ordekG(e),g=new T.Group(),m=new T.Mesh(b,OM);m.castShadow=true;g.add(m);g.kn=[1,-1].map(s=>{const q=new T.Group(),e=new T.Mesh(k,OMc(s));q.position.set(s*.075,.135,.02);e.scale.x=s;q.add(e);g.add(q);return q});return g}
 let OI=null;const OMc=s=>s>0?OM:OI??=(()=>{const m=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.75,side:T.DoubleSide}));return m})();
-const AD=ISL[0],su=()=>LAKE.y;let OR=null;
-function suYer(){for(let i=0;i<40;i++){const a=R()*TAU,r=AD.r+3+R()*17,x=AD.x+Math.cos(a)*r,z=AD.z+Math.sin(a)*r;if(height(x,z)<su()-.35)return[x,z]}return[AD.x+AD.r+12,AD.z]}
+// av yerleri: Huzur Adası çevresi ve sahilin kuzeyindeki sazlık (arabayla gidilir)
+const AVY=[ISL[0],{x:384,z:-318,r:0,saz:1}];let AD=AVY[0];const su=()=>LAKE.y;let OR=null;
+function suYer(){for(let i=0;i<40;i++){const a=R()*TAU,r=AD.r+(AD.saz?22:17)*R()+3,x=AD.x+Math.cos(a)*r,z=AD.z+Math.sin(a)*r;if(height(x,z)<su()-.35)return[x,z]}return AD.saz?[AD.x+8,AD.z]:[AD.x+AD.r+12,AD.z]}
 class Ordek{constructor(i,s){this.e=i%3==1?1:0;this.g=ordekM(this.e);G.scene.add(this.g);this.av=1;this.s=s;this.koy()}
   koy(){const[x,z]=this.s.p;Object.assign(this,{x:x+(R()-.5)*6,z:z+(R()-.5)*6,y:su(),a:R()*TAU,d:'yuz',t:R()*4,f:R()*9,vy:0,hp:20,v:.3});this.g.rotation.set(0,0,0);this.g.visible=true}
   vur(){if(this.d=='dus'||this.d=='olu')return;this.d='dus';this.vy=this.y>su()+1?0:1.6;this.t=0;G.stat.ordek=(G.stat.ordek||0)+1;for(let i=0;i<16;i++)G.fx.add(this.x,this.y+.15,this.z,(R()-.5)*2.4,R()*1.6,(R()-.5)*2.4,1.5,.045,.03,pick([[.5,.42,.34],[.9,.88,.84]]),.95,1.1)}
@@ -77,7 +78,7 @@ class Ordek{constructor(i,s){this.e=i%3==1?1:0;this.g=ordekM(this.e);G.scene.add
     else if(this.d=='olu'){const P=G.P;if(height(this.x,this.z)<Y-.03){const dx=P.x-this.x,dz=P.z-this.z,D=Math.hypot(dx,dz)||1;if(D>1){this.x+=dx/D*dt*1.1;this.z+=dz/D*dt*1.1}this.y=Y-.02+Math.sin(this.f*1.7)*.015}else this.y=height(this.x,this.z)+.08;g.rotation.set(PI*.93,this.a,.15);g.kn.forEach((k,i)=>k.rotation.set(0,0,(i?-1:1)*-.5));if(this.t<0)this.koy()}
     g.position.set(this.x,this.d=='olu'?this.y+.16:this.y,this.z)}}
 const al=o=>{G.inv['Ördek']=(G.inv['Ördek']||0)+1;o.s.p=suYer();const s=o;s.d='bek';s.t=60;s.g.visible=false;snd('kumas');G.P.car||G.P.sw?.on||G.P.rig.play([['crouch',.5],[null,.3]]);H.toast('Ördek çantada. Mangalın yanındaki tezgâhta ayıkla',3.4);G.save()};
-let atT=0;function ordekTick(dt){const P=G.P,D=Math.hypot(P.x-AD.x,P.z-AD.z);if(G.room||D>210){if(OR&&OR[0].g.parent){for(const o of OR)o.g.removeFromParent();G.avlar=null}return}
+let atT=0,OI_=0;function ordekTick(dt){const P=G.P,uz=a=>Math.hypot(P.x-a.x,P.z-a.z),en=uz(AVY[1])<uz(AVY[0])?AVY[1]:AVY[0];if(en!==AD){AD=en;if(OR){const s=new Set(OR.map(o=>o.s));for(const q of s){q.p=suYer();q.tz=0}for(const o of OR)o.koy()}}const D=uz(AD);if(!G.room&&D<95&&!G.stat.ordek&&!OI_){OI_=1;H.toast('Ördekler burada. Silahını çek, suya ya da havaya nişan al',4200)}if(G.room||D>210){if(OR&&OR[0].g.parent){for(const o of OR)o.g.removeFromParent();G.avlar=null}return}
   if(!OR){const s=[0,1,2].map(i=>({p:suYer(),yon:i%2?1:-1,tz:0}));OR=Array.from({length:9},(_,i)=>new Ordek(i,s[i%3]))}if(!OR[0].g.parent)for(const o of OR)G.scene.add(o.g);G.avlar=OR.filter(o=>o.d=='yuz'||o.d=='uc');const ates=G.atisT>atT;if(ates)atT=G.atisT;
   for(const o of OR){if(o.d=='bek'){if((o.t-=dt)<0)o.koy();continue}const d=Math.hypot(P.x-o.x,P.z-o.z);if(ates&&d<75)G.after(()=>o.urk(P.x,P.z),R()*260);else if(d<(P.car?11:P.cr?2.5:4.5+P.v*.7))o.urk(P.x,P.z);o.tick(dt)}}
 const olu=(P,r)=>OR?.filter(o=>o.d=='olu').map(o=>[Math.hypot(o.x-P.x,o.z-P.z),o]).filter(q=>q[0]<r).sort((a,b)=>a[0]-b[0])[0]?.[1];

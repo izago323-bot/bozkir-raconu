@@ -1,6 +1,6 @@
 // Karakterler: model yükleme, kafa takma, iskelet animasyonu
 import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {AYAR,patch as yamala,clamp,lerp,damp,sm} from './util.js';const patch=(m,o={})=>yamala(m,{...o,karsiz:1});
+import {AYAR,canvasTex,patch as yamala,clamp,lerp,damp,sm} from './util.js';const patch=(m,o={})=>yamala(m,{...o,karsiz:1});
 const lib={};let AN=null,B=null,IX={};
 const X=new T.Vector3(1,0,0),NX=new T.Vector3(-1,0,0),DN=new T.Vector3(0,-1,0);
 const PAR={Spine:'Hips',Spine1:'Spine',Spine2:'Spine1',Neck:'Spine2',Head:'Neck'};for(const s of['Left','Right'])Object.assign(PAR,{[s+'Shoulder']:'Spine2',[s+'Arm']:s+'Shoulder',[s+'ForeArm']:s+'Arm',[s+'Hand']:s+'ForeArm',[s+'UpLeg']:'Hips',[s+'Leg']:s+'UpLeg',[s+'Foot']:s+'Leg',[s+'ToeBase']:s+'Foot'});
@@ -9,14 +9,14 @@ export async function loadPeople(base,onBytes){
   // küçük paket: .gz.glb (tarayıcı açamıyorsa düz dosya)
   const ac=async f=>{if(typeof DecompressionStream=='undefined')return get(f);const u=await get(f.replace('.glb','.gz.glb'));if(u[0]!=0x1f)return u;return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
   const glb=async f=>(await G.parseAsync((f=='can.glb'?await get(f):await ac(f)).buffer,'')).scene;
-  const [an,can,kz,hd,gk]=await Promise.all([get('anim.json').then(b=>JSON.parse(new TextDecoder().decode(b))),glb('can.glb'),glb('kizlar.glb'),glb('heads.glb'),glb('gokce.glb')]);
+  const [an,can,kz,hd,gk,yk]=await Promise.all([get('anim.json').then(b=>JSON.parse(new TextDecoder().decode(b))),glb('can.glb'),glb('kizlar.glb'),glb('heads.glb'),glb('gokce.glb'),glb('kadin.glb')]);
   B=an.bones;B.forEach((b,i)=>IX[b]=i);AN=an.clips;for(const c of Object.values(AN)){const s=atob(c.q),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);c.q=new Int16Array(u.buffer)}
-  if(AYAR.hafif){const y=new Set;for(const s of[kz,hd,gk])s.traverse(o=>{const m=o.material;if(m)for(const k of['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){const t=m[k],i=t?.image;if(!i||y.has(t)||i.width<1000)continue;y.add(t);const c=document.createElement('canvas');c.width=i.width/2;c.height=i.height/2;c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.source=new T.Source(c);i.close?.();t.needsUpdate=true}})}
-  for(const s of[can,kz,hd,gk])s.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material,n=o.name;if(!m.userData.p){m.userData.p=1;
+  if(AYAR.hafif){const y=new Set;for(const s of[kz,hd,gk,yk])s.traverse(o=>{const m=o.material;if(m)for(const k of['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){const t=m[k],i=t?.image;if(!i||y.has(t)||i.width<1000)continue;y.add(t);const c=document.createElement('canvas');c.width=i.width/2;c.height=i.height/2;c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.source=new T.Source(c);i.close?.();t.needsUpdate=true}})}
+  for(const s of[can,kz,hd,gk,yk])s.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material,n=o.name;if(!m.userData.p){m.userData.p=1;
     if(/hair|brow|lash|beard/.test(n)){m.side=T.DoubleSide;m.envMapIntensity=.7;if(m.alphaTest)m.alphaTest=.3}
     if(/lash|brow|eye|beard/.test(n))o.castShadow=false;patch(m)}else if(/lash|brow|eye|beard/.test(n))o.castShadow=false});
   kz.traverse?.(o=>{if(o.isMesh&&/_c_female_0$/.test(o.name))cocukGovde(o)});
-  lib.can=can;lib.heads={};for(const h of[...hd.children]){lib.heads[h.name]=h;handMorph(h);faceMorph(h)}kizKur(kz,gk)
+  lib.can=can;lib.heads={};for(const h of[...hd.children]){lib.heads[h.name]=h;handMorph(h);faceMorph(h)}kizKur(kz,gk);YK=yk.getObjectByName('isk_y')
 }
 // Yüz biçimleri çalışma anında üretilir: [0] göz kapanışı, [1] ağız açılışı
 // Parmak kemiği olmayan modellere yumruk biçimi: parmaklar boğumdan avuca sarılır, başparmak üstüne kapanır. Biçim 0 sol, 1 sağ el
@@ -69,11 +69,26 @@ function gkBas(c,k,sac){const sk=(()=>{let q;c.traverse(o=>{if(o.isSkinnedMesh&&
   const s=k!='gokce'?k:KZ.gk[sac+'_hair']?sac:GKSAC[sac]||'gs_uzun';for(const[a,n]of[...['_skin','_eye','_lash'].map(e=>[k+e,k+e]),[s+'_hair',k+'_hair']]){const e=KZ.gk[a],m=new T.SkinnedMesh(e.geometry,e.material);m.name=n;m.castShadow=!/_(lash|eye)$/.test(a);m.receiveShadow=true;m.frustumCulled=false;c.add(m);m.bind(S,new T.Matrix4());if(a!=s+'_hair')m.updateMorphTargets();if(e.geometry.morphAttributes.position?.length==3)m.morphTargetInfluences=[0,0,0]}}
 // saç boyası: saç dokusu boyanır, kafa derisi köşe renginden uyar
 function gkBoya(m,c){const r=new T.Color(c);m.traverse(o=>{if(!o.isMesh)return;if(o.name=='gokce_hair')o.material=kRenk(o.material,c,2.1);if(o.name=='gokce_skin'){const g0=o.geometry,k='gb'+c;o.geometry=KM[k]??=(()=>{const g=g0.clone(),a=g0.attributes._sac,n=a.count,f=new Float32Array(n*3),t=[r.r*6.5,r.g*9.5,r.b*12].map(v=>clamp(v,.25,7));for(let i=0;i<n;i++){const w=a.getX(i);for(let j=0;j<3;j++)f[i*3+j]=lerp(1,t[j],w)}g.setAttribute('color',new T.BufferAttribute(f,3));return g})();o.material=KM.gbm??=(()=>{const q=patch(o.material.clone());q.vertexColors=true;return q})()}})}
+// Yetişkin kadın gövdesi: kol, el, bel ve baldır kemik eksenine doğru inceltilir (yüz, saç ve çocuklar hariç)
+const KINCE={Arm:.85,ForeArm:.86,Hand:.9,Leg:.93,Spine:.93,Spine1:.95};
+function kadinGovde(o,etek){const g0=o.geometry;if(g0.userData.kg)return g0.userData.kg;const g=g0.clone(),p=g.attributes.position.clone(),si=g.attributes.skinIndex,sw=g.attributes.skinWeight,B=o.skeleton.bones,A=[],iv=o.bindMatrix.clone().invert(),bas=i=>new T.Vector3().setFromMatrixPosition(o.skeleton.boneInverses[i].clone().invert()).applyMatrix4(iv);
+  const f=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){f[i*3]=p.getX(i);f[i*3+1]=p.getY(i);f[i*3+2]=p.getZ(i)}
+  B.forEach((b,i)=>{const n=b.name.replace(/^(mixamorig:?)?(Left|Right)?/,'').replace(/_\d+$/,''),k=KINCE[n];if(!k||etek&&n=='Leg')return;const a=bas(i),c=b.children.find(q=>q.isBone&&B.includes(q)),e=c?bas(B.indexOf(c)):n=='Hand'&&B.includes(b.parent)?a.clone().multiplyScalar(2).sub(bas(B.indexOf(b.parent))):null;if(e&&e.distanceTo(a)>1e-4)A[i]={a,d:e.sub(a).normalize(),k,h:n=='Hand',s:/^Spine/.test(n)}});
+  const v=new T.Vector3,q=new T.Vector3,t=new T.Vector3;for(let i=0;i<p.count;i++){t.set(0,0,0);v.fromArray(f,i*3);for(let j=0;j<4;j++){const r=A[si.getComponent(i,j)],w=sw.getComponent(i,j);if(!r||!w)continue;q.copy(v).sub(r.a);if(!r.h)q.addScaledVector(r.d,-q.dot(r.d));if(r.s)q.z=0;t.addScaledVector(q,(r.k-1)*w)}f[i*3]+=t.x;f[i*3+1]+=t.y;f[i*3+2]+=t.z}
+  g.setAttribute('position',new T.BufferAttribute(f,3));g.userData={...g0.userData};return g0.userData.kg=g}
+// Kumaş dokuması ve cilt gözeneği: ince kabartma
+const KDOKU={};function kDoku(ten){return KDOKU[ten]??=(()=>{const t=canvasTex(256,256,q=>{const d=q.createImageData(256,256);let h=7;const r=()=>(h=(h*16807)%2147483647)/2147483647;for(let y=0;y<256;y++)for(let x=0;x<256;x++){const v=ten?150+r()*70:128+((x>>1)+(y>>1)&1?38:-38)+Math.sin(x*Math.PI/4)*22+(r()-.5)*34,i=(y*256+x)*4;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}q.putImageData(d,0,0)});t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;const n=ten?9:14;t.repeat.set(n,n);t.anisotropy=4;t.needsUpdate=true;return t})()}
+function kadinDoku(m){if(!m||m.bumpMap||m.normalMap)return m;const ten=/^ten_/.test(m.name),a=ten||/^outfit/.test(m.name);if(!a)return m;m.bumpMap=kDoku(ten?1:0);m.bumpScale=ten?.5:1.1;m.needsUpdate=true;return m}
+// Tek parça gerçekçi kadınlar (Rocketbox, MIT): baş, boyun ve gövde aynı modelden; parmaklar kemikli
+let YK=null;const YP={},YKISI=(k,l)=>/^mayo/.test(l?.body||'')?YK.getObjectByName('p_'+k+'_body')&&'p_'+k:/^(alev|leyla)$/.test(k)?(l?.body=='forma'?'h'+k:l?.body=='ev'?'e'+k:k):null;
+function yeniKiz(kind,ad){const p=YP[ad]??=(()=>{const c=SK.clone(YK),rm=[];c.traverse(o=>{if(o.isMesh&&!o.name.startsWith(ad+'_'))rm.push(o)});rm.forEach(o=>o.removeFromParent());c.traverse(o=>{if(o.isSkinnedMesh)o.name=o.name.replace(ad+'_',kind+'_')});c.userData={eye:[.297,7.636,1.12],hc:KZ.X.kafa[kind].hc,foot:YK.userData.foot,full:1,duz:1,k:kind,sex:'female',tek:1};return c})();
+  const m=SK.clone(p);m.traverse(o=>{if(o.isMesh&&o.geometry.morphAttributes.position?.length==3)o.morphTargetInfluences=[0,0,0]});return m}
 const GKDOGAL='#5e4334';
 function proto(k,kiy,sac){const X=KZ.X,t=X.kafa[k].t,ko=X.kiy[kiy+'_'+t]?kiy+'_'+t:t=='o'?'ofis_o':t=='c'?'kot_c':'kot_g',id=k+ko+sac;if(KP[id])return KP[id];const src=KZ[t],c=SK.clone(src),rm=[];c.traverse(o=>{if(!o.isMesh)return;const n=o.name;const ok=GKTEN[k]&&(n.startsWith(k+'_')||/_hair$/.test(n))?false:/_hair$/.test(n)?n==sac+'_hair':n.startsWith(k+'_')||n.startsWith(ko+'_');if(!ok)rm.push(o)});
   if(GKTEN[k]){}else if(sac!=k){const f=KZ[X.kafa[sac].t].getObjectByName(sac+'_hair');if(X.kafa[sac].t!=t){const h=c.getObjectByName(k+'_hair')||null;rm.splice(rm.findIndex(o=>o.name==k+'_hair'),1)}}
   rm.forEach(o=>o.removeFromParent());if(GKTEN[k])gkBas(c,k,sac);c.userData={eye:X.kafa[k].eye,hc:X.kafa[k].hc,foot:src.userData.foot,full:1,duz:1,k,sex:'female'};if(GKTEN[k])c.userData.eye=[.297,7.636,1.12];
   c.traverse(o=>{if(o.isMesh&&/_body$/.test(o.name)){o.name=k+'_body';o.material=KM['t'+k]??=(()=>{const m=patch(o.material.clone());m.color.setRGB(...(GKTEN[k]||X.kafa[k].ten));return m})()}});
+  if(k!='umay'&&t!='c')c.traverse(o=>{if(!o.isSkinnedMesh||!/_body$|_female_\d$/.test(o.name))return;o.geometry=kadinGovde(o,/_female_/.test(o.name)&&!/^(kot|takim)/.test(o.name));kadinDoku(o.material)});
   let q;c.traverse(o=>{if(o.isMesh&&/_body$/.test(o.name))q=o});if(q){if(!q.geometry.morphAttributes.position?.length)handMorph(c);q.morphTargetInfluences=[0,0];q.morphTargetDictionary={sol:0,sag:1}}
   c.traverse(o=>{if(o.isMesh&&o.geometry.morphAttributes.position?.length==3)o.morphTargetInfluences=[0,0,0]});return KP[id]=c}
 const kRenk=(m,c,carp=1)=>KM[m.name+c]??=(()=>{const a=patch(m.clone());a.side=T.DoubleSide;if(Array.isArray(c))a.color.setRGB(...c);else a.color.set(c);a.color.multiplyScalar(carp);return a})();
@@ -92,7 +107,7 @@ export function makePerson(kind,look){
   const g=new T.Group();let m;
   if(kind=='can')m=SK.clone(lib.can); // Can: kullanıcı modeli, olduğu gibi
   else if(OZEL[kind])m=OZEL[kind](look);
-  else if(KDEF[kind]){m=kiz(kind,look);const k=.1*KBOY[kind];m.scale.setScalar(k);m.position.y=-m.userData.foot*k;
+  else if(KDEF[kind]){const yn=YKISI(kind,look);m=yn?yeniKiz(kind,yn):kiz(kind,look);const k=.1*KBOY[kind];m.scale.setScalar(k);m.position.y=-m.userData.foot*k;
     if(look?.scarf){g.add(m);m.updateMatrixWorld(true);let nk;m.traverse(o=>{if(o.isBone&&/^Neck/.test(o.name))nk=o});const sc=scarf(look.scarf);nk.getWorldPosition(sc.position);sc.position.y+=.012;sc.position.z+=.012;sc.scale.set(1.12,1.1,1.12);g.add(sc);sc.updateMatrixWorld(true);nk.attach(sc)}}
   else{m=SK.clone(lib.heads[kind]||lib.heads.sivil);const f=m.userData.foot;m.scale.setScalar(.1);m.position.y=-f*.1;}
   g.add(m);const rig=new Rig(g,m,kind);

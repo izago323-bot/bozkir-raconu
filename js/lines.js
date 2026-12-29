@@ -1,11 +1,14 @@
 // Konuşma metinleri: yaya lafları, tepkiler, ad -> ses eşlemesi, radyo anonsları. gen.py bu dosyayı okuyup sesleri üretir.
 // Ad ya da anahtar -> ses. Listede olmayan kişi için vo(model,ad) genel sese düşer.
-export const SPK={Can:'can','Gökçe':'gokce',Ramazan:'ramazan',Sevda:'sevda',Berkay:'berkay','Tilki Cemal':'tilki','Fırıncı Hasan':'hasan','Çiftçi Yusuf':'yusuf','Murat Usta':'pompaci','Bakkal Ali':'bakkal','Berber Ali':'berberali','Kuaför Nermin':'nermin','Tezgâhtar Aylin':'aylin','Avcı Nuri':'nuri','Kaptan Rıza':'riza','Osman Bey':'osman',Cankurtaran:'cankurtaran',Garson:'garson','Barmen Suat':'garson','Çaycı Rıfat':'garson',Sazcı:'berkay','Assolist Selda':'nermin',Polis:'polis',Leyla:'aylin',Alev:'f3',Umay:'f1',Eymen:'eymen','Hemşire Selin':'f2',Kemal:'m3',Kalfa:'m2','Fırıncı':'hasan','Usta Yusuf':'m5','İmam efendi':'m5',Radyo:'dj'};
-export const KEYS=['can','gokce','ramazan','sevda','berkay','hasan','yusuf','pompaci','bakkal','tilki','berberali','nermin','aylin','nuri','riza','osman','cankurtaran','garson','polis','m1','m2','m3','m4','m5','m6','f1','f2','f3','f4','dj','djk'];
+export const SPK={Can:'can','Gökçe':'gokce',Ramazan:'ramazan',Sevda:'sevda',Berkay:'berkay','Tilki Cemal':'tilki','Fırıncı Hasan':'hasan','Çiftçi Yusuf':'yusuf','Murat Usta':'pompaci','Bakkal Ali':'bakkal','Berber Ali':'berberali','Kuaför Nermin':'nermin','Tezgâhtar Aylin':'aylin','Avcı Nuri':'nuri','Kaptan Rıza':'riza','Osman Bey':'osman',Cankurtaran:'cankurtaran',Garson:'garson','Barmen Suat':'garson','Çaycı Rıfat':'garson',Sazcı:'berkay','Assolist Selda':'nermin',Polis:'polis',Leyla:'aylin',Alev:'f3',Umay:'f1',Eymen:'eymen','Hemşire Selin':'f2',Kemal:'kemal','Öğretmen Kemal':'kemal','Hemşire Leyla':'aylin','Hemşire Alev':'f3','Assolist Selda':'nermin',Kalfa:'m2','Fırıncı':'hasan','Usta Yusuf':'m5','İmam efendi':'m5',Radyo:'dj'};
+export const KEYS=['can','gokce','ramazan','sevda','berkay','hasan','yusuf','pompaci','bakkal','tilki','berberali','nermin','aylin','nuri','riza','osman','cankurtaran','garson','polis','kemal','m1','m2','m3','m4','m5','m6','f1','f2','f3','f4','dj','djk'];
 const FEM=/^(ayla|defne|melis|selda|sevda|gokce|leyla|alev)/,hs=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
 export const fem=k=>FEM.test(k);
-export const vo=(kind,seed='')=>FEM.test(kind)?'f'+(hs(kind+seed)%4+1):'m'+(hs(kind+seed)%6+1);
+export const vo=(kind,seed='')=>FEM.test(kind)?'f'+(hs(kind+seed)%3+2):'m'+(hs(kind+seed)%6+1);
 // Kişinin sesi: {k:model, name, id}
+// Listede olmayan adlar: kadın mı, erkek mi
+const KAD=/(^|\s)(Buse|Seher|Nesrin|Hatice|Gül|Elif|Döndü|Zeynep|Yaren|Melisa|Deniz|Selin|Danışma|Leyla|Alev|Sevda|Selda|Gönül|Sevgi|Serpil|Ece|Merve|Gülşen|Nermin|Hüsniye|Papatya|Nil|Buket|Fatma|Ayşe|Emine|Teyze|teyze|Abla|abla|Hanım|hanım|Gelin|Anne)(\s|$)/;
+export const adSes=n=>SPK[n]||(KAD.test(n)?'f':'m')+(hs(n)%3+2);
 export const voiceOf=(kind,name,seed)=>SPK[name]||(KEYS.includes(kind)&&!seed?kind:0)||vo(kind,seed??name??'');
 export const BARK={
  selam:['Selamün aleyküm.','Kolay gelsin.','Ne haber hemşerim?','Hayırlı günler olsun.','Nasılsın, iyi misin?','Hoş geldin, sefa geldin.'],
@@ -53,7 +56,7 @@ export const OZEL={
 export const KIS={sakin:{laf:.08,kavga:.15,kacis:.45,polis:.4,sabir:4,w:4},sinirli:{laf:.3,kavga:.85,kacis:.05,polis:.1,sabir:1.5,w:2.5},sakaci:{laf:.5,kavga:.35,kacis:.35,polis:.3,sabir:3,w:2.5},korkak:{laf:.03,kavga:.03,kacis:.9,polis:.6,sabir:2,w:2}};
 export const kisilik=(r=Math.random())=>{const K=Object.entries(KIS),t=K.reduce((a,[,v])=>a+v.w,0);r*=t;for(const[k,v]of K)if((r-=v.w)<0)return k;return'sakin'};
 // i. satırı hangi genel sesler söyler (gen.py aynı işlevi kullanır): biri erkek, biri kadın; altı satırdan kısa listede sesler sarar
-export const bv=(cat,i)=>{const o=hs(cat);return['m'+((i+o)%6+1),'f'+((i+o)%4+1)]};
+export const bv=(cat,i)=>{const o=hs(cat);return['m'+((i+o)%6+1),'f'+((i+o)%3+2)]};
 const last={};
 // Satır seç: sese uygun kayıtlı satırlar öncelikli, art arda aynı satırdan kaçınır
 export function bark(cat,voice,kis){let L=OZEL[voice]?.[cat],r=1;if(!L){const B=BARK[cat];if(!B)L=OZEL[voice]?.tepki||BARK.selam;else if(/^[mf]\d$/.test(voice)){L=B.filter((_,i)=>bv(cat,i).includes(voice));if(!L.length)L=B}else L=OZEL[voice]?.tepki||B}
