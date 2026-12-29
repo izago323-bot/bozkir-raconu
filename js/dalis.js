@@ -1,0 +1,31 @@
+// Su altı: batık tekne, balık sürüleri, dipten toplanan eşya, su altı görüntüsü
+import * as T from 'three';import {U,clamp,lerp,rng,patch} from './util.js';import {height,LAKE,ISL} from './world.js';import * as AU from './audio.js';
+let G,H,sc,K=[],B=[],su,wreck,arka,ust,kb=0;const M4=new T.Matrix4,Q=new T.Quaternion,E=new T.Euler,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+const ES=[['Tatlı su midyesi',35,'#5a5148'],['Eski bakır para',90,'#c98a3c'],['Paslı çapa',120,'#7a5040'],['Kayıp kol saati',240,'#d8c27a'],['Toprak testi',310,'#b8683c'],['Gümüş kolye',420,'#dfe6ea']];
+const mt=(c,o={})=>patch(new T.MeshStandardMaterial({color:c,roughness:.7,...o}));
+export function initDalis(g,ctx){G=g;H=ctx.H;sc=ctx.scene;const r=rng(77),der=(x,z)=>LAKE.y-height(x,z);
+  // batık: iskelenin açığında, yan yatmış
+  const g0=new T.Group(),w=mt('#4a3a2c',{side:T.DoubleSide}),w2=mt('#2f3d38');const pr=(x,y,z,a,b,c,m,rx=0,rz=0)=>{const o=new T.Mesh(new T.BoxGeometry(a,b,c),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);g0.add(o)};
+  const hull=new T.Mesh(new T.CylinderGeometry(1.25,.9,7,14,6,true,0,Math.PI),w);hull.rotation.set(Math.PI/2,0,0);hull.rotation.z=Math.PI/2;hull.scale.set(1,1,1.1);g0.add(hull);
+  for(let i=-3;i<=3;i++)pr(0,-.1,i,2.3,.1,.12,w);pr(0,.35,-1.6,1.5,1.1,1.5,w2);pr(.1,1.4,.6,.1,2.6,.1,w,.5,.2);pr(0,-.2,3.6,.14,1.5,.2,w,-.5);
+  let bx=440,bz=-470,bd=0;for(let i=0;i<120;i++){const x=405+r()*70,z=-500+r()*110,d=der(x,z);if(d>bd&&d<6.4&&ISL.every(q=>Math.hypot(x-q.x,z-q.z)>q.r+14)){bd=d;bx=x;bz=z}}
+  g0.position.set(bx,height(bx,bz)+.75,bz);g0.rotation.set(.12,.8,.42);sc.add(g0);wreck=g0;g0.visible=false;G.batik={x:bx,z:bz,y:g0.position.y};
+  // eşyalar: yarısı batığın çevresinde
+  const geo=[new T.SphereGeometry(.13,8,5),new T.CylinderGeometry(.1,.1,.025,14),new T.TorusGeometry(.2,.045,6,14,4),new T.TorusGeometry(.07,.02,6,14),new T.LatheGeometry([[0,0],[.1,0],[.17,.14],[.13,.28],[.06,.33],[.08,.4]].map(p=>new T.Vector2(...p)),12),new T.TorusGeometry(.1,.012,5,18)];
+  for(let i=0;i<22;i++){let x,z,t=0;do{if(i<8){const a=r()*7,d=2+r()*7;x=bx+Math.cos(a)*d;z=bz+Math.sin(a)*d}else{x=392+r()*150;z=-530+r()*200}}while((der(x,z)<1.9||ISL.some(q=>Math.hypot(x-q.x,z-q.z)<q.r-4))&&++t<60);if(der(x,z)<1.6)continue;const k=i<8?2+(i%4):i%5==0?3:i%2;const m=new T.Mesh(geo[k],mt(ES[k][2],{metalness:k==1||k==3||k==5?.8:0,emissive:ES[k][2],emissiveIntensity:.35}));m.position.set(x,height(x,z)+.14,z);m.rotation.set(r(),r()*6,r()*.6);m.visible=false;sc.add(m);K.push({m,k,t:0})}
+  // sürüler
+  const fg=new T.SphereGeometry(1,8,6);fg.scale(.035,.075,.17);const tail=new T.ConeGeometry(.06,.12,4);tail.scale(.25,1,1);tail.rotateX(Math.PI/2);tail.translate(0,0,-.2);
+  const birles=(a,b)=>{const g=new T.BufferGeometry(),A=a.toNonIndexed(),C=b.toNonIndexed();for(const n of['position','normal']){const p=A.attributes[n].array,q=C.attributes[n].array,f=new Float32Array(p.length+q.length);f.set(p);f.set(q,p.length);g.setAttribute(n,new T.BufferAttribute(f,3))}return g};const f2=birles(fg,tail);
+  for(const[c,n,s]of[['#a9bcc4',26,1],['#8a7a45',14,1.9],['#c98a54',9,2.6]]){const m=new T.InstancedMesh(f2,mt(c,{metalness:.35,roughness:.35}),n);m.frustumCulled=false;m.visible=false;sc.add(m);B.push({m,n,s,c:V(bx+r()*14-7,0,bz+r()*14-7),f:Array.from({length:n},()=>[r()*7,1.2+r()*2.4,r()*1.4,.7+r()*.6])})}
+  arka=new T.Mesh(new T.SphereGeometry(70,20,12),new T.MeshBasicMaterial({color:'#0c4450',side:T.BackSide,fog:false,depthWrite:false}));arka.renderOrder=-5;arka.visible=false;sc.add(arka);
+  const cv2=document.createElement('canvas');cv2.width=cv2.height=256;const q=cv2.getContext('2d');q.fillStyle='#4fb4bc';q.fillRect(0,0,256,256);q.lineWidth=3;for(let i=0;i<70;i++){q.strokeStyle='rgba(225,255,250,'+(.15+r()*.4)+')';const x=r()*256,y=r()*256,a=8+r()*22,b=6+r()*14;for(const X of[x-256,x,x+256])for(const Y of[y-256,y,y+256]){q.beginPath();q.ellipse(X,Y,a,b,r()*.01+i,0,7);q.stroke()}}
+  const tx=new T.CanvasTexture(cv2);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(26,26);tx.colorSpace=T.SRGBColorSpace;ust=new T.Mesh(new T.PlaneGeometry(130,130).rotateX(Math.PI/2),new T.MeshBasicMaterial({map:tx}));ust.visible=false;sc.add(ust);
+  su=document.createElement('div');su.id='sualt';const cv=document.getElementById('c');cv.after(su)}
+// her kare; döner: su altında mı
+export function dalisTick(dt,cam,P){if(!sc)return false;const alt=cam.position.y<LAKE.y-.02&&cam.position.x<2000&&!G.room,yak=Math.hypot(P.x-LAKE.x,P.z-LAKE.z)<LAKE.r+20&&P.sw?.on;
+  if(su.a!==alt){su.a=alt;su.className=alt?'on':'';AU.fx?.suAlti?.(alt)}
+  if(alt){const n=U.uNight.value;sc.fog.color.setRGB(.05*(1-n*.8),.27*(1-n*.8),.33*(1-n*.75));sc.fog.density=.075;arka.material.color.copy(sc.fog.color);arka.position.copy(cam.position);const e=1-n*.8;ust.material.color.setRGB(e,e,e);ust.position.set(Math.round(cam.position.x/5)*5,LAKE.y,Math.round(cam.position.z/5)*5);ust.material.map.offset.set(Math.sin(U.uTime.value*.13)*.3,U.uTime.value*.02)}arka.visible=ust.visible=alt;
+  wreck.visible=!!yak;for(const k of K){if(k.t>0)k.t-=dt;k.m.visible=!!yak&&k.t<=0;if(k.m.visible&&P.sw.u>.4&&Math.hypot(k.m.position.x-P.x,k.m.position.z-P.z)<1.5&&P.sw.gy-k.m.position.y<1.5){k.t=900;const[n,p]=ES[k.k];G.money+=p;AU.fx.ok?.();G.phone?.log?.('Dalış: '+n,p);H.toast(n+' buldun, +₺'+p);if(G.stat)G.stat.dal=(G.stat.dal||0)+1}}
+  const t=U.uTime.value;for(const b of B){b.m.visible=!!yak;if(!yak)continue;const dx=P.x-b.c.x,dz=P.z-b.c.z,d=Math.hypot(dx,dz);if(d>34){const a=Math.random()*7,x=P.x+Math.cos(a)*16,z=P.z+Math.sin(a)*16;if(LAKE.y-height(x,z)>2){b.c.x=x;b.c.z=z}}else if(d<3.5){b.c.x-=dx/d*dt*2.4;b.c.z-=dz/d*dt*2.4}const gy=height(b.c.x,b.c.z);b.f.forEach((f,i)=>{const a=f[0]+t*.32*f[3],x=b.c.x+Math.cos(a)*f[1],z=b.c.z+Math.sin(a)*f[1],y=clamp(gy+.7+f[2]+Math.sin(t*.7+f[0])*.2,gy+.3,LAKE.y-.35);Q.setFromEuler(E.set(0,-a+Math.sin(t*9+f[0])*.16,0));M4.compose(V(x,y,z),Q,V(b.s,b.s,b.s));b.m.setMatrixAt(i,M4)});b.m.instanceMatrix.needsUpdate=true}
+  if(P.sw?.on&&P.sw.u>.5&&G.fx&&(kb-=dt)<0){kb=.5+Math.random();for(let i=0;i<3;i++)G.fx.add(P.x+Math.sin(P.a)*.8,P.sw.gy+.2,P.z+Math.cos(P.a)*.8,(Math.random()-.5)*.2,.9,(Math.random()-.5)*.2,1.1,.03,.06,[.8,.95,1],.55,0)}
+  return alt}

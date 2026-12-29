@@ -1,8 +1,8 @@
 // Görünüm: gardırop, berber, kuaför. Can'ın dosyası değişmez; "orijinal" seçiliyken hiçbir katman çalışmaz.
 import * as T from 'three';import {patch,U,clamp,sm,noise} from './util.js';import {lib_} from './people.js';
 // [ad, renk, desen, fiyat] desen: 0 düz, 1 yatay çizgi, 2 kareli, 3 ince dikey çizgi, 4 örgü
-export const TOPS=[['Orijinal siyah kazak',null,0,0],['Beyaz tişört rengi','#e9e6df',0,150],['Bayrak kırmızısı kazak','#8d1a1e',4,220],['Lacivert çizgili','#1f3350',1,240],['Oduncu kareli','#8a2a22',2,280],['Haki','#5a6040',0,200],['Hardal örgü','#b98a2c',4,260],['Gri melanj','#7d8186',4,210]];
-export const PANTS=[['Orijinal siyah kot',null,0,0],['Mavi kot','#3d5f8c',0,240],['Açık mavi kot','#7f9cbc',0,260],['Bej pantolon','#b39a72',0,220],['Gri kumaş, ince çizgi','#55585e',3,300],['Haki kargo','#565b3c',0,240]];
+export const TOPS=[['Orijinal siyah kazak',null,0,0],['Beyaz tişört rengi','#e9e6df',0,150],['Bayrak kırmızısı kazak','#8d1a1e',4,220],['Lacivert çizgili','#1f3350',1,240],['Oduncu kareli','#8a2a22',2,280],['Haki','#5a6040',0,200],['Hardal örgü','#b98a2c',4,260],['Gri melanj','#7d8186',4,210],['Dalgıç üstü','#14181c',0,320]];
+export const PANTS=[['Orijinal siyah kot',null,0,0],['Mavi kot','#3d5f8c',0,240],['Açık mavi kot','#7f9cbc',0,260],['Bej pantolon','#b39a72',0,220],['Gri kumaş, ince çizgi','#55585e',3,300],['Haki kargo','#565b3c',0,240],['Turuncu deniz şortu','#e0702a',0,180],['Dalgıç altı','#14181c',0,320]];
 export const SHOES=[['Orijinal beyaz spor',null,0,0],['Siyah','#26262a',0,300],['Kahverengi','#6a4426',0,320],['Kırmızı','#a5221f',0,340]];
 export const OUTER=[['Yok',null,0,0],['Siyah deri ceket','#1a1a1c',1,1200],['Kahverengi deri ceket','#4f2f1c',1,1300],['Kot ceket','#3d5a80',0,700],['Lacivert takım ceketi','#1c2740',2,1500],['Şişme yelek','#7a1f1c',3,650]];
 export const HATS=[['Yok',null,0],['Kasket','kasket',180],['Fötr şapka','fotr',350],['Spor şapka','spor',160]];
@@ -10,9 +10,9 @@ export const GLASS=[['Yok',null,0],['Güneş gözlüğü','gunes',250],['Numaral
 export const HAIR=[['Orijinal saç',null,0],['Yanlar sıfır, üst kısa','kisa',90],['Üç numara','uc',70]];
 export const BEARD=[['Orijinal sakal',null,0],['Kirli sakal','kirli',50],['Sinekkaydı','sifir',60]];
 export const HAIRC=[['Doğal renk',null,0],['Kestane','#5a2f1a',220],['Kumral','#8a6238',240],['Sarı','#c79a52',280],['Kızıl','#8c2f16',260],['Kır','#9a9a9c',200]];
-export const GBODY=[['Orijinal','',0],['Kırmızı elbise','kiz1_kirmizi',900],['Siyah elbise','kiz1_siyah',950],['Kot kombin','kiz1_kot',700],['Yeşil takım','kiz1_yesil',850]];
-export const GHAIR=[['Orijinal uzun saç','gokce',0],['At kuyruğu','ayla',180],['Asimetrik kesim','defne',220],['Dalgalı','melis',240],['Küt kesim','sevda',200]];
-export const SCARVES=[['Bordo','#7d1f22'],['Hardal','#b98a3c'],['Çam yeşili','#1f6d66'],['Krem','#e8dfcf'],['Mor','#5b3a6b']];
+export const GBODY=[['Krem tişört, kot','kot:#efe9df',0],['Kırmızı elbise','midi:#8a1a26',900],['Siyah abiye','abiye:#17171b',1400],['Haki mont, kot','mont',700],['Yeşil takım','takim:#2e5a44',850],['Çiçekli elbise','cicek',800],['Gömlek ve etek','ofis',650],['Bordo abiye','abiye:#6a1024',1500],['Hardal tişört, kot','kot:#c08a3a',350],['Lacivert elbise','midi:#1f3350',900]];
+export const GHAIR=[['Dalgalı uzun','gokce',0],['At kuyruğu','ayla',180],['Düz uzun','defne',220],['Kâküllü küt','melis',240],['Yandan ayrık','selda',200]];
+export const SCARVES=[['Fular yok',''],['Bordo','#7d1f22'],['Hardal','#b98a3c'],['Çam yeşili','#1f6d66'],['Krem','#e8dfcf'],['Mor','#5b3a6b']];
 // --- Can: köşe bölgeleri (üst, alt, ayakkabı, baş) kemik ağırlığından ---
 function zones(m){const G=m.geometry;if(G.attributes.zn)return;const si=G.attributes.skinIndex,sw=G.attributes.skinWeight,n=si.count,z=new Float32Array(n*4),bn=m.skeleton.bones.map(b=>/Head|Neck/.test(b.name)?3:/Foot|Toe/.test(b.name)?2:/UpLeg|Leg/.test(b.name)?1:/Hips/.test(b.name)?4:0);const p=G.attributes.position;for(let i=0;i<n;i++){for(let k=0;k<4;k++){const w=sw.getComponent(i,k);let q=bn[si.getComponent(i,k)];if(q==4)q=p.getY(i)>.97?0:1;z[i*4+q]+=w}}G.setAttribute('zn',new T.BufferAttribute(z,4))}
 const GL=`varying vec4 zN;varying vec3 bP;uniform vec4 cT,cP,cS,cH;uniform vec4 fP;uniform vec3 fH;
@@ -56,7 +56,6 @@ export function measureCan(rig){let sk;rig.root.traverse(o=>{if(o.isSkinnedMesh)
   // baş kemiğine göre yerleşim
   const hb=headBox(rig).b,i=sk.skeleton.bones.indexOf(hb),inv=sk.skeleton.boneInverses[i];const P=new T.Vector3(0,ey,0).applyMatrix4(sk.bindMatrix).applyMatrix4(inv),Q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(inv));rig.hd={p:P,q:Q,ez:zf,w,top:top-ey};return rig.canH=[0,ey,zf,top]}
 // --- Gökçe: başka saç ve renk ---
-export function lookGokce(rig,L){const li=lib_();const hs=GHAIR[L.gh||0][1];let H,old;rig.root.traverse(o=>{if(o.userData?.eye&&o.name=='gokce')H=o});if(!H)return;H.traverse(o=>{if(/_hair/.test(o.name))old=o});if(old&&(hs!='gokce'||L.hc)){let src;const from=li.heads[hs];from.traverse(o=>{if(/_hair/.test(o.name))src=o});const a=from.userData.eye,b=H.userData.eye;
-    let m;if(src.isSkinnedMesh){from.updateMatrixWorld(true);const g=src.geometry.clone(),p=src.geometry.attributes.position,v=new T.Vector3,q=new Float32Array(p.count*3),iv=from.matrixWorld.clone().invert();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);src.applyBoneTransform(i,v);v.applyMatrix4(src.matrixWorld).applyMatrix4(iv);q.set([v.x,v.y,v.z],i*3)}g.setAttribute('position',new T.BufferAttribute(q,3));g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');g.computeVertexNormals();m=new T.Mesh(g,src.material)}else m=src.clone();
-    const ks={ayla:1.07,sevda:1.06,melis:1.03,defne:1.02}[hs]||1,cz=a[2]-.95,cy=a[1]+.2;m.scale.multiplyScalar(ks);m.position.set(m.position.x*ks,(m.position.y-cy)*ks+cy+b[1]-a[1],(m.position.z-cz)*ks+cz+b[2]-a[2]);if(L.hc){m.material=patch(m.material.clone());m.material.side=T.DoubleSide;const c=new T.Color(HAIRC[L.hc][1]);m.material.color.set(c).multiplyScalar(2.1)}m.castShadow=true;m.frustumCulled=false;m.name='yeni_hair';const p=old.parent;old.removeFromParent();p.add(m)}
+export const gkLook=L=>({body:GBODY[L.body||0]?.[1]||GBODY[0][1],sac:GHAIR[L.gh||0][1],sacr:L.hc?HAIRC[L.hc][1]:0,scarf:L.scarf||''});
+export function lookGokce(rig,L){const H=rig.model;
   const hb=headBox(rig).b;if(hb&&L.g){rig.root.updateMatrixWorld(true);const e=new T.Vector3(...H.userData.eye);e.x=0;H.localToWorld(e);const P=hb.worldToLocal(e.clone()),Q=hb.getWorldQuaternion(new T.Quaternion).invert().multiply(rig.root.getWorldQuaternion(new T.Quaternion));rig.hd={p:P,q:Q,ez:.014,w:.066,top:.11};acc(rig,{g:L.g})}}

@@ -64,7 +64,7 @@ export class Sky{
     const mo=night>.75;const L=mo?this.u.moon.value:dir;
     this.sun.color.copy(this.u.sunC.value);this.sun.intensity=lerp(A.si,B.si,t)*(1-ov*.75);
     this.exposure=lerp(A.x,B.x,t);
-    this.hemi.color.copy(this.zen).lerp(this.hor,.55);this.hemi.groundColor.set('#a48a66').multiplyScalar(lerp(1,.3,night));this.hemi.intensity=lerp(A.hi,B.hi,t)*.9;
+    this.hemi.color.copy(this.zen).lerp(this.hor,.55);this.hemi.groundColor.set('#a48a66').multiplyScalar(lerp(1,.3,night));this.hemi.intensity=lerp(A.hi,B.hi,t)*.9*(1+night*1.1);
     if(this.in){const d=this.in.dark;this.hemi.intensity=d?2.3:this.hemi.intensity*.42;if(d)this.hemi.color.set('#a29ab4');this.exposure=d?1.35:this.exposure*lerp(1.45,.9,night);this.hemi.groundColor.set(d?'#8a7078':'#a08a70')}this.scene.fog.color.copy(this.hor);this.scene.fog.density=lerp(.00115,.0034,Math.max(ov*.55,this.rain*.7));if(this.in)this.scene.fog.density=0;
     // Gölge kamerası: titremesin diye doku adımına yasla
     const d=this.sun,ld=new T.Vector3(L.x,Math.max(L.y,.16),L.z).normalize(),st=this.R*2/d.shadow.mapSize.x*4;

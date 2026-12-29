@@ -1,8 +1,8 @@
 // Konuşma metinleri: yaya lafları, tepkiler, ad -> ses eşlemesi, radyo anonsları. gen.py bu dosyayı okuyup sesleri üretir.
 // Ad ya da anahtar -> ses. Listede olmayan kişi için vo(model,ad) genel sese düşer.
-export const SPK={Can:'can','Gökçe':'gokce',Ramazan:'ramazan',Sevda:'sevda',Berkay:'berkay','Tilki Cemal':'tilki','Fırıncı Hasan':'hasan','Çiftçi Yusuf':'yusuf','Murat Usta':'pompaci','Bakkal Ali':'bakkal','Berber Ali':'berberali','Kuaför Nermin':'nermin','Tezgâhtar Aylin':'aylin','Avcı Nuri':'nuri','Kaptan Rıza':'riza','Osman Bey':'osman',Cankurtaran:'cankurtaran',Garson:'garson','Barmen Suat':'garson','Çaycı Rıfat':'garson',Sazcı:'berkay','Assolist Selda':'nermin',Polis:'polis',Leyla:'aylin',Kemal:'m3',Kalfa:'m2','Fırıncı':'hasan','Usta Yusuf':'m5','İmam efendi':'m5',Radyo:'dj'};
+export const SPK={Can:'can','Gökçe':'gokce',Ramazan:'ramazan',Sevda:'sevda',Berkay:'berkay','Tilki Cemal':'tilki','Fırıncı Hasan':'hasan','Çiftçi Yusuf':'yusuf','Murat Usta':'pompaci','Bakkal Ali':'bakkal','Berber Ali':'berberali','Kuaför Nermin':'nermin','Tezgâhtar Aylin':'aylin','Avcı Nuri':'nuri','Kaptan Rıza':'riza','Osman Bey':'osman',Cankurtaran:'cankurtaran',Garson:'garson','Barmen Suat':'garson','Çaycı Rıfat':'garson',Sazcı:'berkay','Assolist Selda':'nermin',Polis:'polis',Leyla:'aylin',Alev:'f3',Umay:'f1','Hemşire Selin':'f2',Kemal:'m3',Kalfa:'m2','Fırıncı':'hasan','Usta Yusuf':'m5','İmam efendi':'m5',Radyo:'dj'};
 export const KEYS=['can','gokce','ramazan','sevda','berkay','hasan','yusuf','pompaci','bakkal','tilki','berberali','nermin','aylin','nuri','riza','osman','cankurtaran','garson','polis','m1','m2','m3','m4','m5','m6','f1','f2','f3','f4','dj','djk'];
-const FEM=/^(ayla|defne|melis|selda|sevda|gokce|leyla)/,hs=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
+const FEM=/^(ayla|defne|melis|selda|sevda|gokce|leyla|alev)/,hs=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
 export const fem=k=>FEM.test(k);
 export const vo=(kind,seed='')=>FEM.test(kind)?'f'+(hs(kind+seed)%4+1):'m'+(hs(kind+seed)%6+1);
 // Kişinin sesi: {k:model, name, id}

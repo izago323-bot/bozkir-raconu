@@ -111,7 +111,7 @@ label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;
 .touch:has(#mm.sq) #task{top:calc(66px + var(--st))}
 .touch #speed{bottom:auto;top:calc(6px + var(--st));right:calc(176px + var(--sr));width:92px}
 .touch #needs{bottom:auto;left:auto;top:calc(64px + var(--st));right:calc(130px + var(--sr));flex-direction:column;gap:5px}.touch #needs div{width:30px;height:30px}.touch #needs span{width:24px;height:24px}.touch #needs svg{width:15px;height:15px}.touch #needs .hi{display:none}
-.touch #pop{bottom:auto;top:calc(134px + var(--st));right:calc(16px + var(--sr));font-size:23px}.touch #pop small{font-size:16px;margin-top:1px}
+.touch #pop{bottom:auto;top:calc(152px + var(--st));right:calc(16px + var(--sr));font-size:23px}.touch #pop small{font-size:16px;margin-top:1px}
 .touch #prm,.touch #act{left:calc(158px + var(--sl));right:calc(210px + var(--sr));bottom:calc(14px + var(--sb));translate:none;max-width:none}.touch #prm{flex-flow:row wrap-reverse;justify-content:center;gap:6px}.touch #prm button{min-height:44px;font-size:17px;padding:0 15px;max-width:100%;border-radius:22px}.touch[data-set=car] #prm,.touch[data-set=boat] #prm{right:calc(228px + var(--sr))}
 .touch #sub{bottom:calc(66px + var(--sb));max-width:46cqw;font-size:18px}.touch #prog{bottom:calc(112px + var(--sb));width:240px}
 .touch #whl{top:auto;bottom:calc(66px + var(--sb));translate:-50% 0;width:min(520px,56cqw);gap:6px}.touch #whl button{min-width:84px;min-height:56px;padding:5px 10px;font-size:17px;border-radius:8px}
@@ -130,7 +130,7 @@ body:not(.touch) .dk{display:none}
 .touch #pan{grid-template-columns:repeat(5,72px)}.touch:has(#pan:not([hidden])) #ntf,body:has(#phone:not([hidden])) #ntf{opacity:0;pointer-events:none}
 .touch:has(#prm:not([hidden])) #sub{bottom:calc(68px + var(--sb))}.touch:has(#prm button:nth-child(2)) #sub{bottom:calc(76px + var(--sb))}
 @container (max-width:720px){.touch #sub{max-width:42cqw;font-size:16px}.touch:has(#prm button:nth-child(2)) #sub{bottom:calc(118px + var(--sb))}.touch #radio small{display:none}}
-@container (max-height:360px){.touch #ntf{top:calc(108px + var(--st));padding:6px 10px;font-size:14px}}
+@container (max-height:360px){.touch #ntf{top:calc(130px + var(--st));padding:6px 10px;font-size:14px}}
 
 /* silah: şerit resmi, dürbün, nişangâh */
 #whl img{height:26px;max-width:84px;object-fit:contain;filter:brightness(1.6)}
@@ -140,3 +140,15 @@ body:not(.touch) .dk{display:none}
 #cross.vur{box-shadow:0 0 0 4px #fff}
 #cross.vur.ol{box-shadow:0 0 0 5px var(--red)}
 #cross.gizli{opacity:0}
+
+#sualt{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(120% 90% at 50% 0,rgba(120,215,225,.26),rgba(8,60,80,.34) 60%,rgba(2,22,34,.62))}#sualt.on{opacity:1}
+
+#prog.nfs{top:9%;bottom:auto}
+
+.buy #ntf{opacity:0!important}
+.sah #toast{top:calc(12px + var(--st))}.sah #radio,.sah #pop{display:none}
+.sah.atl #prog{left:calc(18px + var(--sl));translate:none;bottom:calc(20px + var(--sb));width:150px;font-size:15px}.sah.atl #stick{opacity:0}
+.sah #sub{bottom:calc(14px + var(--sb))!important}.sah:has(#prm:not([hidden])) #sub{bottom:calc(68px + var(--sb))!important}
+
+[data-set=sofor] #stick{display:none}
+#shop .krt{background:#1f4f7a!important}body:has(#shop:not([hidden])) #ntf{opacity:0;pointer-events:none}

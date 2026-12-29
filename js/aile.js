@@ -1,0 +1,50 @@
+// Ev hali: akşam herkes evine girer, yatağında uyur, sabah kapıdan çıkar. Sokaktaki insanlar da evlerine girip çıkar.
+import * as T from 'three';import {U,patch} from './util.js';import {doors} from './world.js';import {Ped} from './npc.js';import {sofraVar} from './sofra.js';import {kemalYok} from './sofor.js';import * as AU from './audio.js';
+const R=Math.random,PI=Math.PI,pick=a=>a[R()*a.length|0],gece=(a,b)=>{const h=G.sky.hour;return h>=a||h<b};let G,C,H,sh=null,tp=1,t1=0,t2=0,t3=12;
+// kim, hangi kapı, eve giriş ve çıkış saati
+const EV={sevda:['can',20,6.8],ramazan:['can',20,6.8],gokce:['gkev',21.5,7.5],berkay:['koy',23,8],hasan:['daire',22,5],yusuf:['koy',22,6]};
+const kapisi=(k,n)=>doors.filter(d=>d.k==k).sort((a,b)=>Math.hypot(a.x-n.x,a.z-n.z)-Math.hypot(b.x-n.x,b.z-n.z))[0];
+export const lazim=k=>{const s=G.story;return s?.step?(s.m?.steps||[]).some(q=>q.who==k||q.with==k):false};
+function sakla(n,d){n.evde=1;n.cmd=null;n.rig.root.visible=false;const i=G.peds.indexOf(n);if(i>=0)G.peds.splice(i,1);if(d){n.x=d.x;n.z=d.z}}
+function cikar(n,d){n.evde=0;n.cmd=null;if(d){n.x=d.x;n.z=d.z;n.a=d.a}n.v=0;n.so=undefined;if(!G.peds.includes(n))G.peds.push(n);n.rig.root.visible=true;if(n.sit&&d){n.up=1;n.rig.setPose(null)}n.place()}
+// kapıya yürü, içeri gir
+function git(n,d,son){let t=0;const Y=n.sit;if(n.sit){n.up=1;n.rig.setPose(null)}n.wp=null;n.cmd=dt=>{t+=dt;const q=n.move(dt,d.x,d.z,1.45);if(q<1.1||t>45||t>9&&n.dist>45){if(n.dist<30)AU.fx.kapi?.();son()}}}
+function halk(dt,ani){for(const k in EV){const n=G.npc[k];if(!n||n.hp<=0||n===G.P||n.esl||n.arb)continue;const[ek,a,b]=EV[k],yat=gece(a,b)&&!lazim(k)&&!(n.uyan>G.time)&&!n.foe&&!n.talking;
+    if(yat&&!n.evde){const d=n.kp=kapisi(ek,n);if(!d)continue;const u=Math.hypot(n.x-d.x,n.z-d.z);if(ani||n.dist>70||u>90)sakla(n,u<400?d:null);else if(!n.cmd)git(n,d,()=>sakla(n,d))}
+    else if(!yat&&n.evde){n.saz&&(n.saz.visible=true);if(ani||lazim(k)||n.dist>70){cikar(n);n.x=n.hx;n.z=n.hz;n.a=n.ha;n.up=0;if(n.pose)n.rig.setPose(n.pose);n.place()}else cikar(n,n.kp)}
+    else if(!yat&&n.cmd&&n.kp&&!n.evde){n.cmd=null;n.kp=null}}
+  // oturanlar, pazarcılar: gece dağılır
+  const g=gece(23,6.5);for(const n of G.gececi){if(n.foe||n.hp<=0)continue;if(g&&!n.evde){if(ani||n.dist>60)sakla(n);else if(!n.cmd){const d=['koy','daire'].map(k=>kapisi(k,n)).filter(Boolean).sort((a,b)=>Math.hypot(a.x-n.x,a.z-n.z)-Math.hypot(b.x-n.x,b.z-n.z))[0];git(n,d,()=>sakla(n))}}else if(!g&&n.evde&&(ani||Math.hypot(n.hx-G.P.x,n.hz-G.P.z)>40)){cikar(n);n.x=n.hx;n.z=n.hz;n.a=n.ha;n.up=0;if(n.pose)n.rig.setPose(n.pose);n.place()}}}
+// sokaktan geçenler: evine giren, evinden çıkan
+function sokak(){const P=G.P,h=G.sky.hour,ak=h>18||h<6?1:.3;const W=G.peds.filter(p=>p.walk&&!p.yol&&!p.cmd&&p.hp>0&&!p.foe&&!(p.flee>0)&&!p.soh&&!p.watch&&!(p.tel>0)&&!p.talking&&p.dist>7&&p.dist<60);
+  if(R()<ak&&W.length){for(const p of W){const d=doors.find(d=>/^(koy|daire|market|firin|lokanta|berber|kuafor|giyim)$/.test(d.k)&&Math.hypot(d.x-p.x,d.z-p.z)<20);if(!d||p.gz>G.time)continue;p.gz=G.time+60;git(p,d,()=>p.remove());break}}
+  if((t3-=1)<0){t3=h>22.5||h<6?60:9+R()*8;const D=doors.filter(d=>{const q=Math.hypot(d.x-P.x,d.z-P.z);return /^(koy|daire|market|firin)$/.test(d.k)&&q>12&&q<55});const d=pick(D);if(!d)return;const kasaba=Math.abs(d.x)<215&&Math.abs(d.z)<215;if(G.peds.filter(p=>p.walk).length>22)return;
+    const e=Math.sin(d.a),f=Math.cos(d.a),p=G.mkPed(pick(['sivil','esnaf','ayla','melis','ciftci','defne']),d.x,d.z,d.a,{walk:true,sp:1.1+R()*.4,dir:R()<.5?1:-1,...(kasaba?{blk:blok(d.x+e*3,d.z+f*3)}:{yol:[[d.x+e*7,d.z+f*7],[d.x+e*8+f*14,d.z+f*8-e*14],[d.x+e*7,d.z+f*7],[d.x+e*8-f*14,d.z+f*8+e*14]],gez:1})});if(p.dist<30)AU.fx.kapi?.();
+    if(!kasaba)setTimeout(()=>{if(!p.gone&&!p.foe&&!G.room&&G.peds.includes(p)&&p.hp>0)git(p,d,()=>p.remove())},25e3)}}
+let bl;const blok=(x,z)=>{bl=G.bloklar;let b=null,m=1e9;for(const c of bl){const q=Math.hypot(c[0]-x,c[1]-z);if(q<m){m=q;b=c}}return b};
+export function uyandir(n){n.uyan=G.time+150;AU.fx.kapi?.();cikar(n,n.kp);n.rig.setPose('yawn');n.stun=1.6;setTimeout(()=>n.rig.setPose(null),1500);H.toast((n.name||'')+' kapıya çıktı')}
+// ---------- oda içi ----------
+const UYKU=['Hıhh... beş dakka daha.'];let yor=null,oda=null,evre=null;
+function yorgan(w,l,c){const g=new T.PlaneGeometry(w,l,14,18).rotateX(-PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/(w/2),z=p.getZ(i)/(l/2),e=1-Math.pow(Math.abs(x),3.2),f=z>.86?1-(z-.86)*4:z<-.55?1-(-.55-z)*.75:1;p.setY(i,(.37*e+.012*Math.sin(x*9+z*5)*e+.01*Math.sin(z*17+x*4))*f)}g.computeVertexNormals();const m=new T.Mesh(g,patch(new T.MeshStandardMaterial({color:c,roughness:.95,side:2})));m.castShadow=m.receiveShadow=true;
+  const k=new T.Mesh(new T.PlaneGeometry(w*.98,.24,10,1).rotateX(-PI/2),patch(new T.MeshStandardMaterial({color:'#f3ece0',roughness:.95,side:2})));const q=k.geometry.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i)/(w/2);q.setY(i,.012+.29*(1-Math.pow(Math.abs(x),3.2)))}k.geometry.computeVertexNormals();k.position.z=-l/2+.13;m.add(k);return m}
+// yatak yerleri: x,z,a,yükseklik,yorgan rengi
+const YER={buyuk1:[-4.48,-3.3,0,.46,'#9c3b2f'],buyuk2:[-3.7,-3.3,0,.46,'#9c3b2f'],tek:[5.15,-3.35,0,.46,'#3f6b72'],kanepe:[-3.35,3.66,PI/2,.42,'#6a7a4a'],koltuk:[-5.24,1.95,0,.42,'#b06a3a']};
+const EVDE={can:[['sevda','Sevda','buyuk1',[-5.22,1.55,PI/2]],['ramazan','Ramazan','buyuk2',[-2.72,3.62,PI]],['defne','Leyla','koltuk',null],['sivil','Kemal','kanepe',null]]};
+function koy(r,p,yer,uyu){const[x,z,a,y]=yer,[X,Z]=r.w(x,z);p.yed??={x:p.x,z:p.z,a:p.a,sit:p.sit,pose:p.pose,y0:p.y0,sohbet:p.sohbet};Object.assign(p,uyu?{sit:0,pose:'lie',y0:y+.12,uyur:1}:{sit:-.43,pose:'couch',y0:0,uyur:0},{x:X,z:Z,hx:X,hz:Z,a:a+r.rot,ha:a+r.rot,so:undefined,up:0,v:0});p.rig.setPose(p.pose);p.rig.ik=[null,null];p.place();p.rig.update(3,0)}
+function geri(p){if(!p.yed)return;const o=p.yed;Object.assign(p,{x:o.x,hx:o.x,z:o.z,hz:o.z,a:o.a,ha:o.a,sit:o.sit,pose:o.pose,y0:o.y0,uyur:0,so:undefined,up:0});p.yed=null;p.rig.setPose(p.pose);p.place()}
+function goster(p,v){p.rig.root.visible=v;const i=G.peds.indexOf(p);if(v&&i<0)G.peds.push(p);if(!v&&i>=0)G.peds.splice(i,1)}
+function evreBul(k){const h=G.sky.hour;if(h>=22.5||h<6.5)return'u';if(k=='can'&&(h>=20||h<7))return sofraVar()?'s':'o';return'g'}
+const ad0=p=>p.name=='Kemal';
+function kur(r,d){const k=d.k,e=evreBul(k);evre=e;for(const m of r.yor||[])m.removeFromParent();r.yor=[];const kisi=[];
+  if(k=='can')for(const[m,ad,yt,ot]of EVDE.can){let p=r.peds.find(q=>q.name==ad&&!q.mis);if(!p){p=new Ped(m,r.ox,0,0,{name:ad,fixed:1,dokunma:1,story:true,y0:0,sohbet:ad=='Sevda'?['Geç otur oğlum, çay koyayım.','Üstüne bir şey al, akşamları serin oluyor.','Yatmadan ışıkları kapat.']:['Haberler bitsin, konuşuruz.','Uno\'nun yağına baktın mı?','Erken yat, sabah iş çok.']});r.peds.push(p);p.anne=1}kisi.push([p,YER[yt],ot])}
+  else if(k=='gkev'){let p=r.peds[0];if(!p){p=new Ped('gokce',r.ox,0,0,{name:'Gökçe',fixed:1,dokunma:1,story:true,y0:0,sohbet:['Hoş geldin Can, çay yeni demlendi.','Balkondan bütün meydan görünüyor.','Yarın erken kalkacağım, haberin olsun.']});r.peds.push(p)}kisi.push([p,r.yer?.buyuk1||YER.buyuk1,r.otur||[-5.22,1.55,PI/2]])}
+  else r.peds.slice(0,2).forEach((p,i)=>kisi.push([p,i?(r.yer||YER).tek:(r.yer||YER).buyuk1,null]));
+  for(const[p,yt,ot]of kisi){const ben=p.name==(G.P.id=='can'?'Can':'Gökçe'),yok=ad0(p)&&kemalYok()||p.name=='Leyla'||ad0(p)||p.anne&&(e=='g'||e=='s')||k=='gkev'&&(ben||e=='g'&&!gece(21.5,7.5));if(yok){goster(p,false);continue}goster(p,true);if(e=='u'){koy(r,p,yt,1);const m=yorgan(yt[5]||yt==YER.kanepe||yt==YER.koltuk?.72:.86,1.62,yt[4]);const f=yt[2];r.add(m,yt[0]+Math.sin(f)*.47,yt[3]+.11,yt[1]+Math.cos(f)*.47,f);r.yor.push(m)}else if(ad0(p)&&sofraVar()){}else if(ot)koy(r,p,ot,0);else geri(p)}
+  if(e=='u'&&r.gz!==G.ev?.gun){r.on=false;r.gz=G.ev?.gun;for(const t of r.tvs||[])if(t.on&&t.l)t.on=false}}
+const EVLER=/^(can|koy|daire|gkev)$/;
+export function initAile(g,c){G=g;G.gerekli=lazim;C=c;H=c.H;G.gececi??=[];const d=doors.filter(d=>d.k=='daire').sort((a,b)=>Math.hypot(a.x-31,a.z-9)-Math.hypot(b.x-31,b.z-9))[0];if(d){d.k='gkev';d.n='Gökçe\'nin evi'}
+  c.evHali=(r,d)=>{oda=null;if(!EVLER.test(d.k))return;oda=r;kur(r,d)};c.evDis=()=>{oda=null;tp=1};
+  c.evKapi=d=>{const h=G.sky.hour;if(d.k=='gkev'&&G.P.id=='can'){if(h>=22.5||h<7){AU.fx.kapi?.();H.toast('Işıklar sönük, Gökçe uyuyor. Sabah uğra');return false}if(h<21.5){AU.fx.kapi?.();H.toast('Açan yok, Gökçe dışarıda. Akşam dokuz buçuktan sonra evde');return false}}return true}}
+export function aileTick(dt){if(!G||!G.npc)return;const h=G.sky.hour,sic=sh!=null&&Math.min(Math.abs(h-sh),24-Math.abs(h-sh))>.5;sh=h;if(sic)tp=1;
+  if(G.room){if(oda&&(G.mode=='play'||sic)&&evreBul(G.room.k)!=evre)kur(oda,G.room.d);return}
+  if((t1+=dt)>.5||tp){t1=0;const a=tp;tp=0;halk(dt,a)}if((t2+=dt)>1){t2=0;sokak()}}

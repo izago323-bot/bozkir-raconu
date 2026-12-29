@@ -1,6 +1,6 @@
 // Yemek yeme: masaya oturma, çatal/kaşık/ekmek, bardak, tabaktan azalan yemek, aile sofrası
 import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {clamp,lerp,damp,sm,adiff,patch,rng} from './util.js';import {ray} from './world.js';import {EVX,act,go} from './life.js';import * as VO from './voice.js';import {SPK} from './lines.js';
+import {clamp,lerp,damp,sm,adiff,patch,rng} from './util.js';import {ray} from './world.js';import {EVX,act,go,bosYer} from './life.js';import * as VO from './voice.js';import {SPK} from './lines.js';
 const {w,tw,need,snd,fadeRun}=EVX,R=Math.random,pick=a=>a[R()*a.length|0],V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),TAU=Math.PI*2;
 let G,C,H,yiyenler=[];
 // ---------- parça toplayıcı: köşe renkli tek geometri ----------
@@ -51,7 +51,7 @@ export class Yiyen{
   constructor(rig,o){this.r=rig;Object.assign(this,{n:9,hiz:1,...o});this.dn=rig.root;this.t=0;this.k=0;this.yn=0;this.bekle=(o.gec??R()*.8);this.bit=0;this.plan=o.plan||['l','l','i','l','e','l','l','i','l','l','e','l','i','l'];this.pi=-1;this.is='';this.icN=this.plan.filter(x=>x=='i').length||1;this.ic=0;
     this.tip=V();this.dir=V(0,-1,0);this.pal=V();this.sol=V();this.L=.135;if(o.tabak){this.alet=o.tabak.uc=='kasik'?kasik():catal();C.scene.add(this.alet);this.lok=new T.Mesh(S1,patch(new T.MeshStandardMaterial({color:o.tabak.l,roughness:.6})));this.lok.scale.set(.013,.009,.011);this.lok.visible=false;C.scene.add(this.lok)}if(o.ekmek){this.ekm=dilim();C.scene.add(this.ekm)}if(this.bardak&&this.by){C.scene.add(this.bardak);this.bardak.position.copy(this.by)}if(o.tabak&&!o.elde){C.scene.add(o.tabak.g);o.tabak.g.position.copy(o.yer);o.tabak.g.rotation.y=R()*6}else if(o.tabak)C.scene.add(o.tabak.g);yiyenler.push(this)}
   get suruyor(){return!this.bit}
-  agiz(o){const b=this.r.bone('Head',o);this.dn.worldToLocal(b);b.y+=.045;b.z+=.09;return b}
+  agiz(o){return this.r.agiz(o)}
   // yerel uzay: +x sol, +z ileri
   tick(dt){const r=this.r,g=this.dn;g.updateWorldMatrix(true,false);dt*=this.dur?0:this.hiz;const inv=v=>g.worldToLocal(v);if(this.bekle>0)this.bekle-=dt;else this.t+=dt;
     const M=this.agiz(a1).clone(),ty=this.elde?0:inv(a2.copy(this.yer||this.by)).y;
@@ -61,26 +61,26 @@ export class Yiyen{
     const t=this.t,K0=[-.1,(TP?TP.y:ty)+.12,TP?TP.z-.04:.42],D0=[.42,-.55,.72];let lp=0;
     // --- sağ el: çatal/kaşık
     if(this.tabak&&!this.bit){const y=this.tabak,tip=this.tip,d=this.dir;tip.set(...K0);d.set(...D0);
-      if(this.is=='l'){const F=a3.set(TP.x+this.dx,TP.y+y.y,TP.z+this.dz),mz=a4.set(M.x-.004,M.y-.004,M.z+.012);const D1=[.45,-.74,.5],D2=[.66,.22,-.72];
+      if(this.is=='l'){const F=a3.set(TP.x+this.dx,TP.y+y.y,TP.z+this.dz),mz=a4.set(M.x-.002,M.y-.004,M.z+.002);const D1=[.45,-.74,.5],D2=[.82,.12,-.55];
         if(t<.5){const u=sm(0,.5,t);tip.lerp(F,u);d.lerp(V(...D1),u)}else if(t<.8){tip.copy(F);tip.y-=Math.sin((t-.5)/.3*Math.PI)*.012;tip.x+=Math.sin((t-.5)*20)*.006;d.set(...D1);if(t>.64&&!this.f){this.f=1;this.lok.visible=true;this.k++;y.kalan(1-this.k/this.n);if(this.ses&&R()<.75)snd('catal')}}
         else if(t<1.42){const u=sm(.8,1.42,t);tip.copy(F).lerp(mz,u);tip.y+=Math.sin(u*Math.PI)*.03;tip.z+=Math.sin(u*Math.PI)*.05;d.set(...D1).lerp(V(...D2),u)}else if(t<1.66){tip.copy(mz);d.set(...D2);if(t>1.52&&this.f<2){this.f=2;this.lok.visible=false;this.yn=1.35;if(this.ses)snd('cigne')}}
         else if(t<2.25){const u=sm(1.66,2.25,t);tip.copy(mz);tip.z+=Math.sin(Math.min(1,u*1.6)*Math.PI/2)*.09;tip.lerp(a2.set(...K0),sm(.3,1,u));d.set(...D2).lerp(V(...D0),sm(.25,1,u))}
         lp=.2*sm(.25,.9,t)*(1-sm(1.6,2.1,t));if(t>3)this.is=''}
-      d.normalize();this.tut(1,tip,d);r.grip[1]=.78}
+      d.normalize();this.tut(1,tip,d);r.grip[1]=1.12;r.roll[1]=-.55}
     // --- sol el: bardak ya da ekmek, boştayken tabağın yanında
     if(!this.elde){const D=a2.set(.21,(TP?TP.y:ty)+.045,(TP?TP.z:.44)-.1);let el=D,gr=this.ekm?.5:.28;
-      if(this.is=='i'){const b=this.bardak,B=inv(this.by.clone()),h=b.h;B.y+=h*.5;let c=a3.copy(B),th=0;if(t<.5){el=nl(a4,D,B,sm(0,.5,t));el.x+=.036*sm(0,.5,t)}else{const al=sm(.5,1.15,t)*(1-sm(2,2.6,t));th=1.0*sm(.95,1.6,t)*(1-sm(1.85,2.25,t))+.12*al;const up=V(0,Math.cos(th),-Math.sin(th)),rim=V(M.x,M.y-.002,M.z+.02).addScaledVector(up,-h*.5);c.lerp(rim,al);c.y+=Math.sin(al*Math.PI)*.02;el=a4.copy(c);el.x+=.036;if(t>1.25&&!this.f){this.f=1;if(this.ses)snd('ic');this.ic++;const u=1-this.ic/this.icN;this.sv0=b.u;this.sv1=Math.max(.03,u)}if(this.f==1&&t<2)b.seviye(lerp(this.sv0,this.sv1,sm(1.25,1.9,t)));if(t>2.62){el=nl(a4,V(B.x+.036,B.y,B.z),D,sm(2.62,3,t));c.copy(B);th=0}}
-        const a=g.rotation.y;b.position.copy(g.localToWorld(c.clone()));b.quaternion.setFromAxisAngle(YU,a).multiply(qq.setFromAxisAngle(V(1,0,0),-th));b.position.addScaledVector(V(0,1,0).applyQuaternion(b.quaternion),-h*.5);gr=.66;lp=-.1*sm(1,1.6,t)*(1-sm(1.8,2.2,t));if(t>3.2){b.position.copy(this.by);b.quaternion.identity();this.is=''}}
+      if(this.is=='i'){const b=this.bardak,B=inv(this.by.clone()),h=b.h;B.y+=h*.5;let c=a3.copy(B),th=0;if(t<.5){el=nl(a4,D,B,sm(0,.5,t));el.x+=.036*sm(0,.5,t)}else{const al=sm(.5,1.15,t)*(1-sm(2,2.6,t));th=1.0*sm(.95,1.6,t)*(1-sm(1.85,2.25,t))+.12*al;const up=V(0,Math.cos(th),-Math.sin(th)),rim=V(M.x,M.y-.002,M.z+.02).addScaledVector(up,-h*.5);c.lerp(rim,al);c.y+=Math.sin(al*Math.PI)*.02;el=a4.copy(c);el.x+=.036+.03*al;el.y-=.075*al;el.z+=.02*al;if(t>1.25&&!this.f){this.f=1;if(this.ses)snd('ic');this.ic++;const u=1-this.ic/this.icN;this.sv0=b.u;this.sv1=Math.max(.03,u)}if(this.f==1&&t<2)b.seviye(lerp(this.sv0,this.sv1,sm(1.25,1.9,t)));if(t>2.62){el=nl(a4,V(B.x+.036,B.y,B.z),D,sm(2.62,3,t));c.copy(B);th=0}}
+        const a=g.rotation.y;b.position.copy(g.localToWorld(c.clone()));b.quaternion.setFromAxisAngle(YU,a).multiply(qq.setFromAxisAngle(V(1,0,0),-th));b.position.addScaledVector(V(0,1,0).applyQuaternion(b.quaternion),-h*.5);gr=.95;lp=-.1*sm(1,1.6,t)*(1-sm(1.8,2.2,t));if(t>3.2){b.position.copy(this.by);b.quaternion.identity();this.is=''}}
       else if(this.is=='e'){const m=V(M.x+.03,M.y-.055,M.z+.075),u=sm(0,.6,t)*(1-sm(1,1.6,t));el=nl(a4,D,m,u);if(t>.8&&!this.f){this.f=1;this.ekm.scale.multiplyScalar(.84);this.yn=1.3;if(this.ses)snd('cigne')}lp=.12*u;if(t>2.4)this.is=''}
       else if(this.is=='b'){if(t>1.6)this.is=''}
       this.bilek(0,el);r.grip[0]=gr;if(this.ekm){const p=r.palm(0,this.sol);this.ekm.position.copy(p);this.ekm.position.y+=.022;this.ekm.rotation.set(.35,g.rotation.y+.3,.2,'YXZ')}}
     // çiğneme: çene ve küçük baş hareketi
     if(this.yn>0){this.yn-=dt;r.cig=this.yn>0?.2:0;lp+=Math.sin(this.yn*17)*.022}r.lookP=damp(r.lookP||0,this.bit?0:lp,9,dt||.016)}
   // çatal avuçtan uca doğru bakar
-  tut(i,tip,d){const r=this.r,g=this.dn;this.bilek(i,this.pal.copy(tip).addScaledVector(d,-this.L));const p=r.palm(i,V()),w=g.localToWorld(tip.clone()).sub(p);const q=this.alet;q.position.copy(p);if(w.lengthSq()>1e-6){w.normalize();qq.setFromUnitVectors(YU,w);const f=V(0,0,1).applyQuaternion(qq),up=V(0,1,0).addScaledVector(w,-w.y);q.quaternion.copy(qq);if(up.lengthSq()>.01){up.normalize();const an=Math.atan2(f.clone().cross(up).dot(w),f.dot(up));q.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(w,an))}}this.lok.position.copy(q.position).addScaledVector(V(0,1,0).applyQuaternion(q.quaternion),.124);this.lok.position.y+=.006}
-  bilek(i,p){const r=this.r,g=this.dn,k=r.bone(i?'RightHand':'LeftHand',V()),q=r.palm(i,V()).sub(k),w=g.localToWorld(p.clone()).sub(q);r.ik[i]=(r.ik[i]||V()).copy(g.worldToLocal(w))}
+  tut(i,tip,d){const r=this.r,g=this.dn;const ku=r.kind=='can'?.142:.11;this.bilek(i,this.pal.copy(tip).addScaledVector(d,-this.L),ku);const p=r.palm(i,V(),ku),w=g.localToWorld(tip.clone()).sub(p);const q=this.alet;q.position.copy(p);if(w.lengthSq()>1e-6){w.normalize();qq.setFromUnitVectors(YU,w);const f=V(0,0,1).applyQuaternion(qq),up=V(0,1,0).addScaledVector(w,-w.y);q.quaternion.copy(qq);if(up.lengthSq()>.01){up.normalize();const an=Math.atan2(f.clone().cross(up).dot(w),f.dot(up));q.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(w,an))}}this.lok.position.copy(q.position).addScaledVector(V(0,1,0).applyQuaternion(q.quaternion),.124);this.lok.position.y+=.006}
+  bilek(i,p,ku){const r=this.r,g=this.dn,k=r.bone(i?'RightHand':'LeftHand',V()),q=r.palm(i,V(),ku).sub(k),w=g.localToWorld(p.clone()).sub(q);r.ik[i]=(r.ik[i]||V()).copy(g.worldToLocal(w))}
   bitir(TP){this.bit=1;this.is='';if(this.alet&&!this.elde){const y=this.yer;this.alet.position.set(y.x+.02,y.y+.024,y.z);this.alet.quaternion.setFromEuler(new T.Euler(Math.PI/2,0,this.dn.rotation.y+.9,'YXZ'));this.lok.visible=false}this.birak()}
-  birak(){const r=this.r;r.ik[1]=null;if(this.bardak)this.bardak.u>.05||0;r.grip=[.3,.3];if(this.ekm)this.ekm.visible=false;r.ik[0]=null;r.cig=0}
+  birak(){const r=this.r;r.ik[1]=null;r.roll=[0,0];if(this.bardak)this.bardak.u>.05||0;r.grip=[.3,.3];if(this.ekm)this.ekm.visible=false;r.ik[0]=null;r.cig=0}
   // çaya geç: tabak durur, bardak değişir
   cay(b,by,n=3){this.bardak?.removeFromParent();this.bardak=b;this.by=by;b.position.copy(by);C.scene.add(b);this.tabakSil();this.plan=['i','b','i','b','b'];this.icN=n;this.ic=0;this.bit=0;this.pi=-1;this.is='';this.bekle=R()*1.6}
   tabakSil(){this.tabak?.g.removeFromParent();this.tabak=null;this.alet?.removeFromParent();this.lok?.removeFromParent();this.ekm?.removeFromParent();this.ekm=null}
@@ -92,9 +92,9 @@ export const kisi=ad=>ad==(G.P.id=='can'?'Can':'Gökçe')?G.P:G.peds.find(p=>p.n
 export function* de(ad,t,ek=.35){const k=kisi(ad),s=VO.say(t,k===G.P?G.P.id:k?.spk||SPK[ad]||'m1',k&&k!==G.P?{x:k.x,y:1.4,z:k.z}:null);if(k?.rig){k.rig.talk=s.dur;if(k.barkT!==undefined)k.barkT=s.dur+3}for(const y of yiyenler)if(y.r===k?.rig&&!y.is)y.bekle=Math.max(y.bekle,s.dur*.8);H.sub(ad,t,s.dur+.6);yield*w(s.dur+ek)}
 // ---------- sandalye: yandan yanaş, kayarak otur ----------
 export function* sandalye(s){const P=G.P,R1=G.room?.R;if(s.yol&&R1){const x=P.x-R1.ox,z=P.z,Y=[];if(z>1.5){if(x>4.9)Y.push([5.3,.85]);else{if(x>2.1)Y.push([1.75,3.08]);Y.push([1.75,.85])}}Y.push([3.34,.85]);for(const[a,b]of Y)yield*go(...R1.w(a,b),null,2.2)}const l=[Math.cos(s.a),-Math.sin(s.a)];let sd=s.sd;if(!sd)sd=Math.hypot(P.x-s.x-l[0]*.5,P.z-s.z-l[1]*.5)<Math.hypot(P.x-s.x+l[0]*.5,P.z-s.z+l[1]*.5)?1:-1;const bx0=s.x+l[0]*sd*.46-Math.sin(s.a)*.08,bz=s.z+l[1]*sd*.46-Math.cos(s.a)*.08;yield*go(bx0,bz,s.a);P.y=C.ground(P.x,P.z,P.y);const y=(s.h??.46)-.89;P.otS=[bx0,bz];yield*tw(.75,u=>{const k=sm(.05,.75,u),q=sm(.35,1,u);if(u>.3)P.rig.setPose('sit');P.x=lerp(bx0,s.x,k);P.z=lerp(bz,s.z,k);P.ry=y*q});P.ry=y;snd('kumas')}
-export function* kalk(){const P=G.P,b=P.otS;if(!b)return;P.otS=null;const x=P.x,z=P.z,y=P.ry;yield*tw(.6,u=>{if(u>.35)P.rig.setPose(null);const k=sm(.2,1,u);P.ry=y*(1-sm(0,.7,u));P.x=lerp(x,b[0],k);P.z=lerp(z,b[1],k)});P.ry=0;P.rig.setPose(null)}
+export function* kalk(){const P=G.P;let b=P.otS;if(!b)return;P.otS=null;b=bosYer(b[0],b[1],0)||b;const x=P.x,z=P.z,y=P.ry;yield*tw(.6,u=>{if(u>.35)P.rig.setPose(null);const k=sm(.2,1,u);P.ry=y*(1-sm(0,.7,u));P.x=lerp(x,b[0],k);P.z=lerp(z,b[1],k)});P.ry=0;P.rig.setPose(null)}
 // yakın plan: masanın karşı çaprazından
-export const yakin=(d=1.25,s=.55,h=1.36,f=40)=>{let t=0;return(dt,cam)=>{const P=G.P;t+=dt;const a=P.a+s+Math.sin(t*.25)*.12,x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,y=P.y+h,k=Math.max(.45,ray(P.x,y,P.z,x,y,z,.12));cam(P.x+(x-P.x)*k,y,P.z+(z-P.z)*k,P.x,P.y+(P.ry<-.1?.96:1.2),P.z,f/Math.pow(k,.6),t<.05?99:5,dt)}};
+export const yakin=(d=1.3,s=.2,h=1.5,f=40)=>{let t=0;return(dt,cam)=>{const P=G.P;t+=dt;const a=P.a+s+Math.sin(t*.25)*.12,x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,y=P.y+h,k=Math.max(.45,ray(P.x,y,P.z,x,y,z,.12));cam(P.x+(x-P.x)*k,y,P.z+(z-P.z)*k,P.x,P.y+(P.ry<-.1?.96:1.2),P.z,f/Math.pow(k,.6),t<.05?99:5,dt)}};
 // Tek kişilik yemek: s koltuk ya da null (ayakta, tabak elde)
 export function* ye(tur,o={}){const P=G.P;P.v=0;let y;G.sCam=yakin(o.d,o.s);const yk=YEMEK[tur]||YEMEK.kuru;
   if(o.masa){const s=Math.sin(P.a),q=Math.cos(P.a),f=o.f??.46,yer=V(P.x+s*f,o.masa,P.z+q*f),by=V(P.x+s*(f+.14)+q*.2,o.masa,P.z+q*(f+.14)-s*.2);y=new Yiyen(P.rig,{tabak:tabak(tur),yer,bardak:bardak(o.b||'su'),by,ekmek:!yk.kase||1,ses:1,gec:.5,n:o.n||8})}
@@ -102,7 +102,7 @@ export function* ye(tur,o={}){const P=G.P;P.v=0;let y;G.sCam=yakin(o.d,o.s);cons
   let t=0,i=0;while(y.suruyor&&t<60){const dt=yield;t+=dt;H.bar?.(yk.n,1-y.tabak.u);if(o.laf&&t>5+i*7&&i<o.laf.length){const[a,b]=o.laf[i++],k=kisi(a);if(k){const s=VO.say(b,k===P?P.id:k.spk,null);k.rig.talk=s.dur;H.sub(a,b,s.dur+.6)}}}
   H.bar?.(null);yield*w(.4);need({tok:o.tok??.9,su:o.masa?.35:.05,hp:45});if(G.stat)G.stat.ye=(G.stat.ye||0)+1;P.rig.smile=.8;y.sil();G.sCam=null}
 // eski yemek() yerine: lokanta masası, evin masası ya da ayakta
-const AD={'Kuru fasulye pilav':'kuru','İskender':'kofte','Mercimek çorbası':'corba'};
+const AD=Object.fromEntries(Object.entries(YEMEK).map(([k,v])=>[v.n,k]));
 function* yemek(ne){const P=G.P,m=G.room?.R.masa;if(typeof ne=='string'){yield*ye(AD[ne]||ne,{masa:.772,f:.5,b:'ayran'});H.toast('Ellerine sağlık, doydun');return}
   const tur='menemen';if(m&&!P.car){if(sf)yield*fadeRun(topla,.3);const s=m.k[0];yield*sandalye(s);yield*ye(tur,{masa:m.y,f:s.f});yield*kalk()}else yield*ye(tur,{});H.toast('Ellerine sağlık, doydun')}
 // ---------- aile sofrası ----------
@@ -133,6 +133,7 @@ export function kurSofra(){if(sf||!G.room)return sf;const R0=G.room.R,k=G.room.k
   // servis: herkesin önünde tabak ve bardak
   for(const s of sf.s){if(s.i&&!s.p)continue;const sn=Math.sin(s.a),q=Math.cos(s.a);s.yer=V(s.x+sn*s.f,my,s.z+q*s.f);s.by=V(s.x+sn*(s.f+.1)+q*.19,my,s.z+q*(s.f+.1)-sn*.19);s.t=tabak(tur);s.b=bardak(og=='k'?'cay':k=='koy'?'ayran':'su');for(const[o,p]of[[s.t.g,s.yer],[s.b,s.by]]){C.scene.add(o);o.position.copy(p);sf.m.push(o)}}
   return sf}
+export const sofraVar=()=>!!sf;
 export function topla(){if(!sf)return;hepsiniSil();for(const m of sf.m)m.removeFromParent();for(const p of sf.geci)p.remove();for(const[p,o]of sf.eski){Object.assign(p,o,{so:undefined,up:0});p.rig.ik=[null,null];p.rig.setPose(o.pose);p.place()}sf=null}
 function* aile(){const P=G.P,R0=G.room.R,k=G.room.k;if(!sf||sf.tur&&sf.ye){yield*fadeRun(()=>{topla();kurSofra()},.5)}else kurSofra();if(!sf)return;const S=sf,me=S.s[0],ad=P.id=='can'?CA:GO;if(P.id=='gokce'&&k=='can')S.ben=S.s[5];const yr=S.ben||me;if(S.ben){const sn=Math.sin(yr.a),q=Math.cos(yr.a);yr.yer=V(yr.x+sn*yr.f,me.yer.y,yr.z+q*yr.f);yr.by=V(yr.x+sn*(yr.f+.1)+q*.19,me.yer.y,yr.z+q*(yr.f+.1)-sn*.19);yr.t=me.t;yr.b=me.b;yr.t.g.position.copy(yr.yer);yr.b.position.copy(yr.by)}
   yield*sandalye(yr);S.ye=1;const c=R0.w(...KUR[k].masa.slice(0,2)),L=k=='koy'?[[3.2,2.05,3.35,42],[1.75,1.7,2.9,46],[4.7,1.75,2.7,46]]:[[1.62,2.15,3.55,50],[5.5,1.95,3.2,48],[3.4,1.75,3.5,44],[5.6,1.7,.95,50],[2.2,1.55,3.2,42]];let ct=0,ci=0;
@@ -147,7 +148,7 @@ function* aile(){const P=G.P,R0=G.room.R,k=G.room.k;if(!sf||sf.tur&&sf.ye){yield
     const son=pick(P.id=='gokce'?[[SE,'Yine bekleriz kızım, kapı hep açık.'],[RA,'Can\'ı beklemeden de gel.']]:[[RA,'Çay bizden, benzin senden. Adil dünya.'],[SE,'Oğlum üstünü ört, akşam ayaz olur.'],[LE,'Abi şekeri bana uzatsana, kapıya kadar gitmişken.'],[KE,'Bulaşık sırası abimde, ben saydım.']]);yield*w(1.2);yield*de(...son);g=0;while(be.suruyor&&g<9)g+=yield}
   need({tok:1,su:.7,hp:80,uyku:.06});P.st=1;P.rig.smile=1;if(G.stat)G.stat.sofra=(G.stat.sofra||0)+1;G.ev.son=G.ev.gun*2+(S.og=='k'?0:1);const b=S.y.indexOf(be);be.sil();S.y.splice(b,1);G.sCam=null;yield*de(ad,pick(['Ellerine sağlık, doydum.','Kesenize bereket, çok güzeldi.']),.1);yield*kalk();G.save();H.toast('Ailece yediniz, karnın da için de doydu')}
 // spot: aile sofrası
-export const spotAile=()=>{act(aile())};
+export const spotAile=()=>{act(aile())},spotVar=()=>!!ogun()&&G.ev.son!==G.ev.gun*2+(ogun()=='k'?0:1);
 export function sofraOda(giris){if(!giris){topla();return}if(G.room.k=='can'&&ogun()&&G.ev.son!==G.ev.gun*2+(ogun()=='k'?0:1))kurSofra()}
 let cT=0;export function sofraSaat(dt){if((cT-=dt)>0)return;cT=3;const o=ogun(),k=G.ev.gun*2+(o=='k'?0:1);if(o&&G.ev.cagri!==k&&G.ev.son!==k&&G.mode=='play'&&!G.room&&!(G.wanted>0)){const P=G.P;if(P.id=='can'&&Math.hypot(P.x+61,P.z-356)<420){G.ev.cagri=k;G.phone?.notify?.('Annem',o=='k'?'Oğlum kahvaltı hazır, çay demlendi. Eve gel':'Akşam sofrası kuruldu, bir tek sen eksiksin')}}}
 export function initSofra(g,c){G=g;C=c;H=c.H;G.yemek=yemek}

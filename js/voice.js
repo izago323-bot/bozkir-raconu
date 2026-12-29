@@ -8,7 +8,7 @@ const enc=new TextEncoder,H=new Map,MS=(1n<<64n)-1n;const hash=s=>{let v=H.get(s
 export const has=(t,spk)=>M.has(hash(spk+'|'+t));
 async function buf(k){let b=BUF.get(k);if(b)return b;const s=atob(M.get(k)),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const C=bus()?.C;if(!C)return null;b=await new Promise((r,j)=>{const p=C.decodeAudioData(u.buffer,r,j);p?.catch?.(()=>{})});if(BUF.size>70)BUF.delete(BUF.keys().next().value);BUF.set(k,b);return b}
 // pos: dünya konumu (yoksa kulağa yakın). {dur} hemen döner
-export function say(text,spk,pos,o={}){const k=hash(spk+'|'+text),m=M.get(k);if(!m)return{dur:Math.min(6,.7+text.length*.062),rec:false};const dur=m.length*.75*8/32000,B=bus();if(!B||A.cvol<=0)return{dur,rec:true};
+export function say(text,spk,pos,o={}){if(A.hizli?.())return{dur:.05,rec:false};const k=hash(spk+'|'+text),m=M.get(k);if(!m)return{dur:Math.min(6,.7+text.length*.062),rec:false};const dur=m.length*.75*8/32000,B=bus();if(!B||A.cvol<=0)return{dur,rec:true};
   let g=o.g??1,pan=0;if(pos){const dx=pos.x-L.x,dz=pos.z-L.z,d=Math.hypot(dx,dz);if(d>32)return{dur,rec:true};g*=clamp(1.15-d/30)**1.6;pan=d>1?-Math.sin(adiff(L.a,Math.atan2(dx,dz)))*Math.min(.8,d*.14):0}
   const id=++gate;buf(k).then(b=>{if(!b||o.talk&&(talkSrc?.id>id||kes>id))return;const C=B.C,s=C.createBufferSource(),q=C.createGain();s.buffer=b;q.gain.value=g*1.25;let n=q;if(C.createStereoPanner&&pan){const p=C.createStereoPanner();p.pan.value=pan;q.connect(p);n=p}s.connect(q);n.connect(o.radio?B.mus:B.vox);s.start();cur.push(s);s.onended=()=>{cur=cur.filter(x=>x!==s)};if(o.talk){try{talkSrc?.s.stop()}catch{}talkSrc={s,id}}}).catch(()=>{});return{dur,rec:true}}
 export const stopTalk=()=>{kes=++gate;try{talkSrc?.s.stop()}catch{}talkSrc=null};
