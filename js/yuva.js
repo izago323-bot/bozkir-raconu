@@ -33,7 +33,7 @@ function kur(r,d){const k=es();if(G.P.id!='can')return;
   if(k=='gokce'&&d.k=='gkev'&&yuvam()!='gkev')for(const p of[...G.peds])if(p.name=='Gökçe'&&!p.esl)goster(p,false);
   if(r.es&&(r.es.k!=k||d.k!=yuvam()))bosalt(r);
   if(!k||d.k!=yuvam())return;
-  if(!r.es){const yap=(m,ad,g,y)=>{const[x,z,a]=yerBul(r,g,y),p=new Ped(m,x,z,a,{name:ad,fixed:1,dokunma:1,story:true,y0:0,spk:{gokce:'gokce',alev:'f3',umay:'f1'}[m],sohbet:LAF[m],look:m=='alev'?{body:'ev'}:undefined});r.peds.push(p);return p};r.es={k};if(d.k!='gkev')r.es.p=yap(k,AD[k],2.6,.8);if(k=='alev')r.es.u=yap('umay','Umay',2.2,-1);
+  if(!r.es){const yap=(m,ad,g,y)=>{const[x,z,a]=yerBul(r,g,y),p=new Ped(m,x,z,a,{name:ad,fixed:1,dokunma:1,story:true,y0:0,spk:{gokce:'gokce',alev:'f3',umay:'f1'}[m],sohbet:LAF[m],look:/^(alev|gokce)$/.test(m)?{body:'ev'}:undefined});r.peds.push(p);return p};r.es={k};if(d.k!='gkev')r.es.p=yap(k,AD[k],2.6,.8);if(k=='alev')r.es.u=yap('umay','Umay',2.2,-1);
     const S=(t,fn,v)=>{const q={x:0,z:0,r:1.1,t,f:'',fn,y:0,var:()=>r.es&&es()==r.es.k&&G.P.id=='can'&&v()};r.spots.unshift(q);r.up.push(()=>{const p=r.es?.p||r.peds.find(p=>p.name==AD[r.es?.k]);if(p&&!YO.yaninda(r.es.k)){q.x=p.x;q.z=p.z}else{q.x=r.entry[0];q.z=r.entry[1]}});return q};
     if(!r.yuvaS){r.yuvaS=1;S(()=>AD[r.es.k]+(YO.yaninda(r.es.k)?', evde kalalım':'\'yle konuş').replace('Alev\'yle','Alev\'le'),function*(){yield;G.after(()=>YO.yaninda(r.es.k)?evdeKal():evMenu(),60)},()=>YO.yaninda(r.es.k)||G.peds.some(p=>p.name==AD[r.es.k]&&!p.uyur))}}
   tazele(r)}

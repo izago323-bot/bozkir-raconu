@@ -1,7 +1,7 @@
 // Uno'nun kapısı, kaputu ve bagajı: menteşeli açılır; yağ çubuğu, su, akü bakılır, bagaja eşya konur
 import * as T from 'three';import {patch,clamp,lerp,damp,canvasTex} from './util.js';import {EVX,act,IT} from './life.js';import {prop} from './props.js';import {ayir} from './hasar.js';
 const {w,tw,hand,snd,go}=EVX,PI=Math.PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);let G,C,H,A={k:null,b:null},KU=null,BA=null,bs=null;
-const M=(c,r=.7,o={})=>patch(new T.MeshStandardMaterial({color:c,roughness:r,...o})),MT={};const mt=(k,...a)=>MT[k]??=M(...a);
+const M=(c="#ffffff",r=.7,o={})=>patch(new T.MeshStandardMaterial({color:c,roughness:r,...o})),MT={};const mt=(k,...a)=>MT[k]??=M(...a);
 const bx=(g,m,x,y,z,W,Hh,D,ry=0,rx=0,rz=0)=>{const e=new T.Mesh(new T.BoxGeometry(W,Hh,D),m);e.position.set(x,y,z);e.rotation.set(rx,ry,rz);e.castShadow=e.receiveShadow=true;g.add(e);return e},cy=(g,m,x,y,z,r,h,rx=0,rz=0,r2=r)=>{const e=new T.Mesh(new T.CylinderGeometry(r,r2,h,22),m);e.position.set(x,y,z);e.rotation.set(rx,0,rz);e.castShadow=true;g.add(e);return e},hor=(g,m,p,r=.014)=>{const e=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q=>V(...q))),26,r,8),m);e.castShadow=true;g.add(e);return e};
 const yag=()=>G.ev.uy??={y:.85,su:.9,km:0};export const bakim=yag;
 // ---------- motor bölmesi ----------
