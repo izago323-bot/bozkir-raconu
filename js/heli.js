@@ -13,7 +13,7 @@ function govde(z1,z0,nz,na,inc=0){const P=[],N=[],Q=[],I=[];for(let i=0;i<=nz;i+
   const n=g.attributes.normal;for(let i=0;i<=nz;i++){const a=i*(na+1),b=a+na,q=V(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,q.x,q.y,q.z);n.setXYZ(b,q.x,q.y,q.z)}return g}
 // boya: iki yan aynı dokuyu paylaşır; camlar saydam kesilir
 const TW=2048,TH=512,X=z=>(z-Z0)/(Z1-Z0)*TW,Y=t=>t*TH;
-const CAM=[[[1.02,.032],[1.02,.44],[1.5,.5],[2.2,.5],[2.5,.36],[2.5,.045]],[[.93,.235],[.93,.47],[.1,.47],[.1,.235]],[[-.12,.235],[-.12,.47],[-.78,.47],[-.98,.33],[-.9,.235]],[[2.42,.6],[1.85,.62],[1.75,.76],[2.25,.78]]];
+const CAM=[[[1.02,.02],[1.02,.44],[1.5,.5],[2.2,.5],[2.5,.36],[2.5,.022]],[[.93,.235],[.93,.47],[.1,.47],[.1,.235]],[[-.12,.235],[-.12,.47],[-.78,.47],[-.98,.33],[-.9,.235]],[[2.42,.6],[1.85,.62],[1.75,.76],[2.25,.78]]];
 const cokgen=(g,L,r)=>{const p=L.map(q=>[X(q[0]),Y(q[1])]),n=p.length;g.beginPath();for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];i?0:g.moveTo((p[n-1][0]+a[0])/2,(p[n-1][1]+a[1])/2);g.arcTo(a[0],a[1],m[0],m[1],r)}g.closePath()};
 function boya(ic){return canvasTex(TW,TH,g=>{if(ic){g.fillStyle='#4a4744';g.fillRect(0,0,TW,TH);g.fillStyle='#35322f';g.fillRect(0,Y(.55),TW,TH)}else{g.fillStyle='#f1f0ea';g.fillRect(0,0,TW,TH);
     const dal=(c,k)=>{g.fillStyle=c;g.beginPath();g.moveTo(X(2.9),Y(.6+k));g.bezierCurveTo(X(1.6),Y(.56+k),X(.4),Y(.66+k),X(-.8),Y(.55+k));g.bezierCurveTo(X(-1.9),Y(.42+k),X(-2.6),Y(.44+k),X(-6.4),Y(.4+k));g.lineTo(X(-6.4),TH);g.lineTo(X(2.9),TH);g.fill()};dal('#c79a3c',-.022);dal('#f1f0ea',-.006);dal('#17495a',.012);

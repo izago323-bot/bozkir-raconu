@@ -1,15 +1,15 @@
 // Kişiler ve beyinleri: kişilik, öfke, laf atma, kavga, kaçış, seyirci, polise haber
-import {clamp,lerp,damp,adiff,TAU} from './util.js';import {height,collide,onRoad} from './world.js';import {makePerson} from './people.js';import * as AU from './audio.js';import {bark as line} from './lines.js';import {say,grunt,stopTalk} from './voice.js';
+import {clamp,lerp,damp,adiff,TAU} from './util.js';import {height,collide,onRoad} from './world.js';import {makePerson} from './people.js';import * as AU from './audio.js';import {bark as line} from './lines.js';import {say,grunt,stopTalk} from './voice.js';import {selam as gkSelam} from './gokce.js';
 const R=Math.random,pick=a=>a[R()*a.length|0],d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);let G,C,vm=0,vf=0;
 export function initNpc(g,ctx){G=g;C=ctx;G.ped=G.mkPed=(k,x,z,a,o)=>new Ped(k,x,z,a,o);G.bark=bark}
 const FEM=/^(sevda|gokce|ayla|defne|melis|selda|alev)$/,SP={sevda:'sevda',ramazan:'ramazan',berkay:'berkay',gokce:'gokce',can:'can',hasan:'hasan',yusuf:'yusuf',pompaci:'pompaci',bakkal:'bakkal',tilki:'tilki',riza:'riza',osman:'osman'};
 let gT=0,aT=0;
 // boş konuşma seyrek olsun: yalnız yakındaki kişi, arada uzun sessizlik
-const BOS_LAF=/^(selam|laf|laf_uno|gece|yagmur|sicak|plaj|pavyon|kahve|balikci|pazar)$/;
+const BOS_LAF=/^(selam|laf|laf_uno|gece|yagmur|kar|firtina|sicak|plaj|pavyon|kahve|balikci|pazar)$/;
 export function sus(s=8){aT=Math.max(aT,G.time+s);gT=G.time+1;for(const p of G.peds)p.barkT=0;stopTalk();document.getElementById('sub').classList.remove('show')}
 // Laf: kategoriye göre rastgele satır, kişinin kendi sesiyle, baş hizasından
 export function bark(p,cat,force){const t=G.time;if(G.hizli)return 0;if(!force&&(G.mode=='scene'&&!/kavga|silah|ezil|kacis/.test(cat)))return 0;if(!force&&BOS_LAF.test(cat)){if(t<aT||t<(p.aT||0)||p.dist>5||G.mode!='play')return 0;const n=G.time;p.aT=n+20;const c0=aT;aT=n+3;const r=bark0(p,cat);if(r){p.aT=n+150;aT=n+35+R()*30}else aT=Math.max(c0,n+3);return r}return bark0(p,cat,force)}
-function bark0(p,cat,force){const t=G.time;if(cat=='laf'&&(p.story||p.sohbet||p.sit||G.room&&!/^(kahve|pavyon)$/.test(G.room.k))){if(p.sohbet?.length&&R()<.5){if(!force&&(t<gT||t<(p.bT||0)))return 0;return speak(p,pick(p.sohbet),force)}return 0}if(cat=='gece'&&G.room)return 0;if(!force&&(t<gT||t<(p.bT||0)))return 0;if(p.hp<=0||p.dist>26)return 0;if(cat=='sinir')cat='sinir'+(p.ofke>85?3:p.ofke>45?2:1);const l=line(cat,p.spk,p.kis);if(!l)return 0;return speak(p,l.text,force)}
+function bark0(p,cat,force){const t=G.time;if(cat=='laf'&&(p.story||p.sohbet||p.sit||G.room&&!/^(kahve|pavyon)$/.test(G.room.k))){if(p.sohbet?.length&&R()<.5){if(!force&&(t<gT||t<(p.bT||0)))return 0;return speak(p,pick(p.sohbet),force)}return 0}if(cat=='gece'&&G.room)return 0;if(!force&&(t<gT||t<(p.bT||0)))return 0;if(p.hp<=0||p.dist>26)return 0;if(cat=='sinir')cat='sinir'+(p.ofke>85?3:p.ofke>45?2:1);const gs=cat=='selam'&&gkSelam(p.spk),l=gs?{text:gs}:line(cat,p.spk,p.kis);if(!l)return 0;return speak(p,l.text,force)}
 export function speak(p,text,force){if(p.uyur)return 0;const t=G.time;p.bT=t+5+R()*6;gT=t+(force?.5:2.6);const s=say(text,p.spk,{x:p.x,y:p.y+1.6,z:p.z})||{dur:text.length*.06};const d=s.dur||1.5;p.rig.talk=d;p.barkT=d;if(p.dist<(force?14:9))C.sub?.(p,text,d);return d}
 const YU=[1.15,1.15],AC=[.3,.3];
 export class Ped{
@@ -63,7 +63,7 @@ export class Ped{
     if(this.sessiz||this.talking||this.barkT>0)return;const inn=!!G.room;
     if(D<(c?7:4.2)&&R()<(this.kis=='sakaci'?.32:.16)){const h=G.sky.hour,U=G.need;let k;const r=R();
       if(this.zone=='plaj')k='plaj';else if(inn&&G.room.k=='pavyon')k='pavyon';else if(inn&&G.room.k=='kahve')k='kahve';else if(this.zone=='balik')k='balikci';else if(this.pazar)k='pazar';
-      else if(c&&c.k=='uno'&&r<.6)k='laf_uno';else if(c)k=r<.3?'selam':null;else if(G.sky.rain>.4&&r<.5)k='yagmur';else if((h<5.5||h>21)&&r<.5)k='gece';else if(h>12&&h<16&&r<.3)k='sicak';else k=r<.45?'selam':'laf';
+      else if(c&&c.k=='uno'&&r<.6)k='laf_uno';else if(c)k=r<.3?'selam':null;else if(!inn&&r<.55&&G.hava?.lafi())k=G.hava.lafi();else if(G.sky.rain>.4&&r<.5)k='yagmur';else if((h<5.5||h>21)&&r<.5)k='gece';else if(h>12&&h<16&&r<.3&&!(G.karK>.3)&&G.sky.rain<.3)k='sicak';else k=r<.45?'selam':'laf';
       if(k&&bark(this,k)){if(k=='selam'&&!this.sit&&!c)this.rig.play([['wave',.9],[null,.3]]);if(k=='laf'&&this.kis=='sakaci')this.keyif=1}}}
   stroll(dt,D){const P=G.P;if(D<1.1&&!P.car){this.v=damp(this.v,0,8,dt);return}if(!this.wp){if(this.yol){this.wi=0}else{const[cx,cz]=this.blk,e=32.7;this.yol4=[[cx-e,cz-e],[cx+e,cz-e],[cx+e,cz+e],[cx-e,cz+e]];let b=0,bd=1e9;this.yol4.forEach((c,i)=>{const q=Math.hypot(c[0]-this.x,c[1]-this.z);if(q<bd){bd=q;b=i}});this.wi=b}this.wp=1}const Y=this.yol||this.yol4,c=Y[this.wi];if(this.move(dt,c[0],c[1],this.sp)<.6)this.wi=(this.wi+(this.dir||1)+Y.length)%Y.length;
     this.noC=(this.noC??6+R()*20)-dt;if(this.noC<0&&D<45){this.noC=8+R()*14;const o=G.peds.find(p=>p!==this&&p.walk&&!p.soh&&!p.foe&&!(p.flee>0)&&p.hp>0&&d2(p,this)<3.2);if(o){const t=7+R()*8;this.soh={o,t,n:.4,lead:1};o.soh={o:this,t}}else if(R()<.3){this.tel=5+R()*5}}}

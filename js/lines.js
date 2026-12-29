@@ -34,6 +34,8 @@ export const BARK={
  pavyon:['Çal hele, misket çal!','Orkestraya benden bir alkış!','Şalgam soğuk olsun usta.','Assolist çıkınca haber ver.','Oy oy, coştuk yine!','Bu gece Ankara\'nın bağları!'],
  gece:['Geç oldu, ben eve kaçayım.','Hava soğudu, ceket almadım.','Bu saatte sokakta kim olur?','Yıldızlara bak, bozkırın lambası.','Köpekler de sustu, hayırdır.'],
  yagmur:['Yağmur bastırdı, koşun!','Rahmet yağıyor, bereket olsun.','Çamaşırlar dışarıda kaldı!','Islandık sıçana döndük.','Tarla bunu bekliyordu.'],
+ kar:['Kar diz boyu, dikkat et kayma.','Sobayı yaktın mı, ev buz gibidir.','Kar yılı var yılı, buğday sevinir.','Ellerim dondu, eldiveni evde unutmuşum.','Yollar buz tutmuş, yavaş git.','Bir salep olsa da içimiz ısınsa.'],
+ firtina:['Gök gürlüyor, ağaç altında durma!','Fırtına çatıyı uçuracak, içeri gir!','Şimşek yakına düştü, koş!','Şemsiye ters döndü, bırak onu!'],
  sicak:['Asfalt eridi, ayakkabı yapıştı.','Bir ayran olsa da içsek.','Bu sıcakta gölge bile kaçıyor.','Şapkasız çıkma, başına vurur.','Yandık, kavrulduk bu yaz.'],
  taksi_yolcu:['Kaptan, biraz seri gidelim.','Taksimetreyi açtın değil mi?','Camı aç da hava gelsin.','Sağda müsait bir yerde ineyim.','Yavaş git, midem bulandı.','Eline sağlık, üstü kalsın.']
 };

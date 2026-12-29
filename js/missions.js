@@ -1,6 +1,6 @@
 // Hikâye motoru + yan işler; görev metinleri hikaye.js'te. Her adım küçük bir durum makinesi.
 import {carpan,isBitti} from './olay.js';import * as TH from 'three';import {patch,adiff,clamp,damp,TAU} from './util.js';
-import {PL,FIELD,height,doors,nearRoad,collide,route} from './world.js';import {MISSIONS,CALLS,SMS,sira,goc} from './hikaye.js';import {Car,chase,SPEC,cars} from './cars.js';import * as HU from './hud.js';import * as AU from './audio.js';
+import {PL,FIELD,height,doors,nearRoad,collide,route} from './world.js';import {MISSIONS,CALLS,SMS,sira,goc} from './hikaye.js';import {Car,chase,SPEC,cars} from './cars.js';import * as HU from './hud.js';import {speak} from './npc.js';import * as AU from './audio.js';
 export{MISSIONS,CALLS,SMS,goc};const {toast,big}=HU,HWx=264;
 const PI=Math.PI;
 // Sonradan sahneye giren hikâye kişileri: G.npc'de yoksa ilk gerektiğinde G.ped ile kurulur
@@ -28,7 +28,7 @@ export class Story{
     if(s.t=='escape'){G.wanted=s.lv;G.seen=0;big('Aranıyorsun','Gözden kaybol, sokak aralarına gir')}
     if(s.t=='chase'){d.c=new Car(G.scene,s.k||'dogan',...(s.from||[HWx,-150,PI]),{mode:'ai',fuel:999});d.c.setDriver?.('sivil');d.c.hp=d.hp0=s.hp||130;d.c.arm=.75;d.wp=0;d.pts=s.pts||[[264,-300],[264,-600],[256,-600],[256,-160],[256,150],[256,560],[264,560],[264,150],[264,-160]]}
     if(s.t=='boss'){const c=d.c=this.bc;d.e=[G.enemy(s.m||'tilki',s.p?s.p[0]:(c?.x??P.x)+2,s.p?s.p[1]:(c?.z??P.z)+2.5,{hp:s.hp||150,dmg:11,boss:1,...(s.ad?{name:s.ad,spk:'m5'}:{})})]}
-    if(s.t=='dagit'){let l=doors.filter(q=>new RegExp(s.kap).test(q.k)).sort((a,b)=>Math.hypot(a.x-s.c[0],a.z-s.c[1])-Math.hypot(b.x-s.c[0],b.z-s.c[1]));if(s.ara){const o=[];for(const q of l)if(o.every(e=>Math.hypot(e.x-q.x,e.z-q.z)>s.ara))o.push(q);l=o}d.pt=l.slice(0,s.n).map(q=>[q.x+Math.sin(q.a||0)*.9,q.z+Math.cos(q.a||0)*.9]);d.i=0}
+    if(s.t=='dagit'){let l=doors.filter(q=>new RegExp(s.kap).test(q.k)).sort((a,b)=>Math.hypot(a.x-s.c[0],a.z-s.c[1])-Math.hypot(b.x-s.c[0],b.z-s.c[1]));if(s.ara){const o=[];for(const q of l)if(o.every(e=>Math.hypot(e.x-q.x,e.z-q.z)>s.ara))o.push(q);l=o}d.pt=l.slice(0,s.n).map(q=>[q.x+Math.sin(q.a||0)*.9,q.z+Math.cos(q.a||0)*.9,q.a||0]);d.i=0}
     if(s.t=='foto')d.f0=G.stat.foto||0;if(s.t=='balik')d.f0=G.stat.balik||0;if(s.t=='is'){d.f0=G.jobs.done['n_'+s.id]||0;if(G.jobs.c&&G.jobs.c.id!=s.id)G.jobs.cancel()}
     if(s.t=='takip'){d.pts=route(s.from[0],s.from[1],s.to[0],s.to[1]);const q=this.tkp||[s.from[0],s.from[1],s.from[2],1];d.i=q[3];d.c=new Car(G.scene,s.k,q[0],q[1],q[2],{mode:'ai',fuel:999,color:s.k=='kamyon'?'#4a5a62':'#23262b'});d.c.setDriver?.('sivil');d.c.keep=true;d.bas=0;d.y=d.u=0}
     if(s.t=='final'){G.setHour(17.35)}}
@@ -42,7 +42,7 @@ export class Story{
   next(){this.temiz();if(this.step?.t=='takip')this.tkp=null;this.s++;this.G.save();this.enter()}
   // E düğmesine düşen görev eylemleri
   eylem(){const s=this.step,d=this.d,G=this.G,P=G.P;if(!s||P.id!='can'||G.room||P.car)return null;
-    if(s.t=='dagit'&&d.pt?.[d.i]&&Math.hypot(P.x-d.pt[d.i][0],P.z-d.pt[d.i][1])<2.8)return[s.lab,()=>{P.rig.play([['talk',1],[null,.3]]);AU.fx.kapi?.();HU.sub?.('Komşu',s.s[d.i%s.s.length],3.2);AU.fx.pick();G.pathT=0;if(++d.i>=d.pt.length)this.next()}];
+    if(s.t=='dagit'&&d.pt?.[d.i]&&Math.hypot(P.x-d.pt[d.i][0],P.z-d.pt[d.i][1])<2.8)return[s.lab,()=>{P.rig.play([['talk',1],[null,.3]]);AU.fx.kapi?.();komsu(this.G,d.pt[d.i],s.s[d.i%s.s.length],d.i);AU.fx.pick();G.pathT=0;if(++d.i>=d.pt.length)this.next()}];
     if(s.t=='foto'&&Math.hypot(P.x-s.p[0],P.z-s.p[1])<s.r)return['Telefonla fotoğraf çek',()=>import('./phone.js').then(m=>m.photo())];return null}
   // görevi biten geçici kişiler ve yeri değişenler, uzaklaşınca toparlanır
   topla(dt){if((this.tT=(this.tT||0)-dt)>0)return;this.tT=1.5;const G=this.G,P=G.P,m=this.m,lz=k=>m&&(m.at==k||this.step&&m.steps.some(q=>q.who==k));
@@ -150,3 +150,6 @@ export class Jobs{
     c.i=` · Nokta ${c.q+1}/${N.length} · ${pos}. sıradasın`;if(v&&Math.hypot(P.x-N[c.q][0],P.z-N[c.q][1])<14){c.q++;AU.fx.pick();G.pathT=0;if(c.q>=N.length){if(pos==1){this.done['r'+c.j.race]=1;this.pay(c.R.pay,'Birincilik ödülü');HU.card?.('ok','Birincisin',c.R.n)}else{if(pos==2)this.pay(c.R.fee,'İkincilik');big(pos+'. oldun','Bir daha dene')}return this.cancel()}c.p=N[c.q]}if(!v&&(c.off=(c.off||0)+dt)>12)this.cancel('Yarıştan çekildin')}
   save(){return this.done}load(o){this.done=o||{}}
 }
+// kapıyı açan komşu: çıkar, sözünü söyler, uzaklaşınca içeri girer
+const KOMSU=['ciftci','defne','sivil','selda','esnaf'],KSES=['m5','f3','m2','f1','m4'];
+function komsu(G,q,t,i){const P=G.P,a=q[2]||0,x=q[0]-Math.sin(a)*.5,z=q[1]-Math.cos(a)*.5,p=G.mkPed(KOMSU[i%5],x,z,Math.atan2(P.x-x,P.z-z),{story:true,fixed:1,name:'Komşu',spk:KSES[i%5],sohbet:['Allah kolaylık versin.']});p.rig.smile=.8;p.rig.play?.([['talk',2.4],[null,.3]]);speak(p,t,1);const s=setInterval(()=>{if(Math.hypot(P.x-p.x,P.z-p.z)<9&&G.mode!='down')return;clearInterval(s);p.remove()},700)}
