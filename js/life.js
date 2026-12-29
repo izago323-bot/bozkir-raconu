@@ -96,7 +96,7 @@ export function* gunes(b){P.y=C.ground(P.x,P.z);yield*go(b.x-Math.sin(b.a)*0,b.z
 export function* bank(s,k){yield*sitAt([s.x,s.z,s.a,s.h||.46]);if(k&&G.money>=10&&k=='cay'){G.money-=10;yield*icYe('cay')}else yield*otur({p:[s.x,s.z,s.a,s.h||.46]})}
 // ---------- yakıt ----------
 const TUR={lpg:['LPG',.95],benzin:['benzin',1.9],mazot:['mazot',1.7]};
-export const yakitTur=c=>c.k=='uno'?'lpg':c.s.moto?'benzin':c.s.tractor||c.k=='kamyon'||c.k=='dolmus'?'mazot':'benzin';
+export const yakitTur=c=>c.k=='uno'?'lpg':c.s.moto?'benzin':c.s.tractor||/^(kamyon|tir|dolmus|itfaiye|cip)$/.test(c.k)?'mazot':'benzin';
 // Depoyu pompacı (Murat Usta) doldurur; Can arabada oturur ya da kenarda bekler
 export function* yakit(c,o={}){const isIn=P.car===c,me=sc,u=G.npc.pompaci,tip=o.tip||yakitTur(c),[ad,fy]=TUR[tip],bak=q=>Math.hypot(q.x-c.x,q.z-c.z)+((q.t=='lpg')==(tip=='lpg')?0:1e4);c.on=false;
   const pu=pumps.reduce((a,b)=>bak(b)<bak(a)?b:a),f=[Math.sin(c.a),Math.cos(c.a)],l=[f[1],-f[0]],sd=Math.sign((pu.x-c.x)*l[0]+(pu.z-c.z)*l[1])||1,zz=-c.s.L*.3,cap=V(c.x+f[0]*zz+l[0]*sd*c.s.W*.5,c.y+Math.min(.85,(c.s.belt||.9)-.1),c.z+f[1]*zz+l[1]*sd*c.s.W*.5),yan=Math.sign(c.x-pu.x)||1,px=pu.x+yan*.95,pz=pu.z,sx=cap.x+l[0]*sd*.55-f[0]*.1,sz=cap.z+l[1]*sd*.55-f[1]*.1;
