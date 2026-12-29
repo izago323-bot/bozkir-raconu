@@ -2,10 +2,10 @@
 import * as T from 'three';import {clamp,lerp,sm,patch,canvasTex} from './util.js';import {height,solid,boxes,doors,BOS,lamps} from './world.js';import {EKODA,fire,home,Room} from './rooms.js';import {EVX,act,gir} from './life.js';
 const {w,need,snd,otur,SP}=EVX,PI=Math.PI,R0=Math.random;let G,C,H,grp=[],kit;
 export const EVLER=[
- {k:'ev1',n:'Merkez 1+1 daire',y:'Çarşı içi, meydana iki adım',kira:200,fiyat:7500,p:[14.6,8.4]},
- {k:'ev2',n:'Bahçeli köy evi',y:'Kıllık yolu, bostanı ve sobası var',kira:300,fiyat:12000,p:[95,404]},
- {k:'ev3',n:'Göl manzaralı ev',y:'Sahilin kuzeyi, şömineli, veranda göle bakar',kira:600,fiyat:26000,p:[343,-566]},
- {k:'ev4',n:'İki katlı lüks villa',y:'Sahilin güneyi; havuz, garaj, balkon, dört yanı cam',kira:1500,fiyat:75000,p:[292.6,-303.5]}];
+ {k:'ev1',n:'Merkez 1+1 daire',y:'Çarşı içi, meydana iki adım',kira:2500,fiyat:780000,p:[14.6,8.4]},
+ {k:'ev2',n:'Bahçeli köy evi',y:'Kıllık yolu, bostanı ve sobası var',kira:1800,fiyat:620000,p:[95,404]},
+ {k:'ev3',n:'Göl manzaralı ev',y:'Sahilin kuzeyi, şömineli, veranda göle bakar',kira:5500,fiyat:1650000,p:[343,-566]},
+ {k:'ev4',n:'İki katlı lüks villa',y:'Sahilin güneyi; havuz, garaj, balkon, dört yanı cam',kira:12000,fiyat:2850000,p:[292.6,-303.5]}];
 const bul=k=>EVLER.find(e=>e.k==k),var_=k=>G.ev.ev?.[k],TL=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
 // arsalar: dünya kurulmadan önce ayrılır
 const VX=299.5,VZ=-310,VY=.62,PADS=[[293.6,-328,329,-301.9,VY],[301.2,-301.95,329,-292,VY],[355.2,-571.4,359.4,-560.6,.55]];
@@ -162,7 +162,7 @@ export function evApp(b,{li,el,kapa}){const c='#8a4b2f',f=G.ev.ev||{};b.append(e
   const s=EVLER.filter(e=>!f[e.k]);if(s.length)b.append(el('p','nt','Kiralık ve satılık'));for(const e of s)b.append(li('₺',e.n,'Haftalık '+TL(e.kira)+' · peşin '+TL(e.fiyat),'İncele',()=>{kapa();ilan(e.k)},0,'#5a4a9a'))}
 // gün sayacı, kira tahsilatı
 let ph=null;function gunSay(){const g=G.ev.gun||0;if(ph!=null&&g>ph){for(const k in G.ev.ev||{}){const v=G.ev.ev[k],e=bul(k);if(v.t!='kira'||!e||G.ev.gun<v.son)continue;if(G.money>=e.kira){G.money-=e.kira;v.son=G.ev.gun+7;G.phone.log(e.n+' (kira)',-e.kira);G.phone.notify('Bozkır Emlak',e.n+' kirası alındı: '+TL(e.kira))}else if(G.ev.gun>=v.son+2){delete G.ev.ev[k];levhaTaze();G.phone.notify('Bozkır Emlak',e.n+' kirası ödenmedi, ev boşa çıktı')}else G.phone.notify('Bozkır Emlak',e.n+' kirası gecikti. İki gün içinde '+TL(e.kira)+' hazırla')}}ph=g}
-export function initEvler(g,c){G=g;C=c;H=c.H;levhalar();levhaTaze();const m=G.marks;G.marks=()=>{const o=m();for(const e of EVLER)if(var_(e.k))o.push([e.p[0],e.p[1],'#2fae7a',9]);return o};G.evIzin=s=>{const k=G.room?.k;if(!bul(k)||var_(k)||s.exit||s.f=='isik'||s.f=='otur')return true;H.toast('Önce evi tut, sonra kullan. İlan kapıda',2600);return false}}
+export function initEvler(g,c){G=g;C=c;H=c.H;levhalar();levhaTaze();const m=G.marks;G.marks=()=>{const o=m();for(const e of EVLER)if(var_(e.k))o.push([e.p[0],e.p[1],'#2fae7a',9]);return o};G.evIzin=s=>{const k=G.room?.k;if(G.P.id=='can'&&s.f&&(/^(koy|daire)$/.test(k)&&/^(uyu|dolapk|dolap|pisir|dus|kitap)$/.test(s.f)||/^(berkay|kemal|leyla|alev)$/.test(k)&&/^(uyu|dolapk)$/.test(s.f))){H.toast(/^(koy|daire)$/.test(k)?'Burası başkasının evi, ayıp olur':'Bu eşya ev sahibinin, ayıp olur',2600);return false}if(!bul(k)||var_(k)||s.exit||s.f=='isik'||s.f=='otur')return true;H.toast('Önce evi tut, sonra kullan. İlan kapıda',2600);return false}}
 export const evlerYukle=()=>levhaTaze();
 let gT=0;export function evlerTick(dt){if((gT-=dt)>0)return;gT=.5;gunSay();if(G.room)return;const c=C.cam.position;for(const q of grp)q.g.visible=Math.hypot(q.x-c.x,q.z-c.z)<q.r+230;for(const l of levha)l.g.visible=Math.hypot(l.x-c.x,l.z-c.z)<90}// ---------- birbirinden farklı ev içleri ----------
 const cerceve=(R,x,z,H)=>{for(let i=-2;i<=2;i++)R.box('wood',0,H-.09,i*z*.42,x*2,.17,.15,0x6f4a2c)};
@@ -180,7 +180,7 @@ function tasOda(s){const R=new Room((s%2)*PI),H=2.9,ow={h:H,t:.4,c:0xe6d2b0,m:'s
   R.bed(3.6,-2.35,0,1.4,0x5a4a63,{f:0x6a4228});{const M=R.at(2.55,0,-2.3,PI/2);R.drape(M,.7,.05,2.3,0,.9,0x9c5a3a);R.bx(M,'metal',0,2.34,0,2.6,.03,.03,0x7a5a3a)}R.spot(2.5,-1.7,.8,'Yat, uyu ve kaydet','uyu',{p:[3.6,-2.4,0,.52]});
   {const M=R.at(-4.5,0,-2.5,PI/2);R.bx(M,'wood',0,.45,0,1.6,.9,.55,0x7a5232);R.bx(M,'marble',0,.92,0,1.65,.05,.6,0xd8ccb8);for(let k=0;k<5;k++)R.cyl(M,'plain',-.6+k*.3,1.05,-.1,.06,.2,[0xc8542a,0xe8d8b8,0x5f8f8a][k%3]);R.bx(M,'wood',0,1.7,-.18,1.6,.04,.26,0x7a5232);for(let k=0;k<6;k++)R.cyl(M,'metal',-.65+k*.26,1.8,-.16,.08,.14,0xb8703a);R.sol(-4.5,-2.5,.8,.3,PI/2,1);R.spot(-3.7,-2.5,.6,'Testiden su iç','musluk',{p:[-3.85,-2.5,-PI/2]})}
   R.art(-1,1.8,3.38,PI,.8,.55,s%5);{const M=R.at(4.78,1.75,-.9,-PI/2);R.bx(M,'kil'+(s+2)%4,0,0,.02,1.3,.9,.02,0xffffff)}R.lampC(-.4,.8,H-.15,14,'#ffc98a',0);R.lampC(3.2,-1.6,H-.15,9,'#ffc98a',0);
-  R.yer={buyuk1:[3.3,-2.4,0,.46,'#5a4a63'],tek:[-4.3,.9,0,.45,'#8c3a2c']};R.man('ramazan',-4.28,1.5,PI/2,{sit:-.43,pose:'couch',name:'Mehmet amca',chat:['Bu ev dedemden kalma, taşını kendi taşımış.','Ocak başı gibisi yok evladım.']});R.man('sevda',2,.4,-1.6,{name:'Hatice teyze',chat:['Sofraya buyur, tarhana kaynıyor.','Yer sofrası bereketlidir.']});cik(R,-3.8,3,2.15,-3.45,2.75);R.outside();return R}
+  R.yer={buyuk1:[3.3,-2.4,0,.46,'#5a4a63'],tek:[-4.3,.9,0,.45,'#8c3a2c']};R.man('ciftci',-4.28,1.5,PI/2,{sit:-.43,pose:'couch',name:'Mehmet amca',chat:['Bu ev dedemden kalma, taşını kendi taşımış.','Ocak başı gibisi yok evladım.']});R.man('ayla',2,.4,-1.6,{name:'Hatice teyze',chat:['Sofraya buyur, tarhana kaynıyor.','Yer sofrası bereketlidir.']});cik(R,-3.8,3,2.15,-3.45,2.75);R.outside();return R}
 // ahşap ev: halı tezgâhı, soba, iki yatak
 function tezgahEv(s){const R=new Room((s%2)*PI),H=2.75,ow={h:H,t:.24,c:0xd9b888,m:'wood',s:.9,cu:0x5a6b4c},iw={h:H,t:.14,c:0xeadcc0,dc:0x8a5a34};R.tip='tezgah';R.floor('parquet',-5.5,-4,5.5,4,0xa87a4c,.42);R.ceil(-5.5,-4,5.5,4,H,0xe8d4b0);
   R.wall(-5.5,4,5.5,4,{...ow,in:-1,op:[[9.4,1,0,2.1,'exit'],[3,1.8,.85,2.2,'win'],[6.6,1.2,.85,2.2,'win']]});R.wall(-5.5,-4,5.5,-4,{...ow,in:1,op:[[2.2,1.3,.9,2.2,'win'],[8.4,1.3,.9,2.2,'win']]});R.wall(-5.5,-4,-5.5,4,{...ow,in:-1,op:[[5.6,1.3,.9,2.2,'win']]});R.wall(5.5,-4,5.5,4,{...ow,in:1});R.wall(.4,-4,.4,-.2,iw);R.wall(.4,-.2,5.5,-.2,{...iw,in:-1,op:[[1.4,.9,0,2.05,'door']]});
@@ -220,7 +220,7 @@ EKODA.gkev=()=>{const R=new Room(0),H=2.8,ow={h:H,t:.24,c:0xf3ebe0,cu:0x4f8a86},
   // çalışma masası
   R.table(.4,-3.5,1.5,.65,.75,0xe0c49a,{});R.chair(.4,-2.75,PI,0xf4efe6,0xd88a7a);R.shelfBooks(1.7,-2.2,-PI/2,1.3,2,0xe8dcc8);{const M=R.at(.3,.76,-3.5);for(let i=0;i<5;i++)R.bx(M,'plain',-.5,.02+i*.035,0,.24,.03,.3,[0x9c3b2f,0x2f5f6a,0xe0b45a,0x4f8a86,0xf4efe6][i]);R.bx(M,'plain',.15,.01,.05,.3,.01,.22,0xffffff)}R.art(.4,1.85,-3.86,0,.01,.01,2);
   banyo(R,3.4,.05);R.lampC(-2.6,1.7,H,14,'#ffe0b8',1);R.lampC(4,2,H,12,'#ffe8c8');R.lampC(-3.8,-1.9,H,10,'#ffd6b0');R.lampC(.4,-2,H,10,'#ffe4c0');R.lampC(3.9,-2.6,H,8,'#eaf2ff',2);R.floorLamp(-.6,2.6,0xf6d8c0);
-  R.yer={buyuk1:[-4.2,-2.8,0,.46,'#d88a7a']};R.otur=[-5,1.5,PI/2];cik(R,-4.6,3.4,PI,-4.55,2.7);R.spot(-3.75,3.75,.35,'Işıkları aç / kapat','isik');R.outside();return R};
+  R.yer={buyuk1:[-4.2,-2.8,0,.46,'#d88a7a']};R.otur=[-5,1.5,PI/2];cik(R,-4.6,3.4,PI,-4.55,2.7);R.spot(-3.1,3.5,.5,'Işıkları aç / kapat','isik');R.outside();return R};
 EKODA.koy=s=>[()=>home('koy',1+s%5),()=>tasOda(s),()=>tezgahEv(s),()=>home('koy',2),()=>tasOda(s+1)][s%5]();
 // Leyla'nın çatı katı: salonla yatağı kitaplık ayırır, duvar pudra ve adaçayı
 EKODA.leylaEv=()=>{const R=new Room(0),H=2.9,ow={h:H,t:.24,c:0xe9ddd2,cu:0x9fb8a0},iw={h:H,t:.12,c:0xc9d6c4,dc:0xf4efe6};R.tip='leyla';R.name='daire';R.floor('parquet',-5.4,-4,5.4,4,0xdcc4a2,.42);R.floor('tile',1.8,.4,5.4,4,0xe6e2da,.6,.006);R.ceil(-5.4,-4,5.4,4,H,0xffffff);

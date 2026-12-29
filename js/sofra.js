@@ -133,7 +133,7 @@ export function kurSofra(){if(sf||!G.room)return sf;const R0=G.room.R,k=G.room.k
   // servis: herkesin önünde tabak ve bardak
   for(const s of sf.s){if(s.i&&!s.p)continue;const sn=Math.sin(s.a),q=Math.cos(s.a);s.yer=V(s.x+sn*s.f,my,s.z+q*s.f);s.by=V(s.x+sn*(s.f+.1)+q*.19,my,s.z+q*(s.f+.1)-sn*.19);s.t=tabak(tur);s.b=bardak(og=='k'?'cay':k=='koy'?'ayran':'su');for(const[o,p]of[[s.t.g,s.yer],[s.b,s.by]]){C.scene.add(o);o.position.copy(p);sf.m.push(o)}}
   return sf}
-export const sofraVar=()=>!!sf;
+export const sofraVar=()=>!!sf,sofrada=p=>!!sf&&Object.values(sf.kisi).includes(p);
 export function topla(){if(!sf)return;hepsiniSil();for(const m of sf.m)m.removeFromParent();for(const p of sf.geci)p.remove();for(const[p,o]of sf.eski){Object.assign(p,o,{so:undefined,up:0});p.rig.ik=[null,null];p.rig.setPose(o.pose);p.place()}sf=null}
 function* aile(){const P=G.P,R0=G.room.R,k=G.room.k;if(!sf||sf.tur&&sf.ye){yield*fadeRun(()=>{topla();kurSofra()},.5)}else kurSofra();if(!sf)return;const S=sf,me=S.s[0],ad=P.id=='can'?CA:GO;if(P.id=='gokce'&&k=='can')S.ben=S.s[5];const yr=S.ben||me;if(S.ben){const sn=Math.sin(yr.a),q=Math.cos(yr.a);yr.yer=V(yr.x+sn*yr.f,me.yer.y,yr.z+q*yr.f);yr.by=V(yr.x+sn*(yr.f+.1)+q*.19,me.yer.y,yr.z+q*(yr.f+.1)-sn*.19);yr.t=me.t;yr.b=me.b;yr.t.g.position.copy(yr.yer);yr.b.position.copy(yr.by)}
   yield*sandalye(yr);S.ye=1;const c=R0.w(...KUR[k].masa.slice(0,2)),L=k=='koy'?[[3.2,2.05,3.35,42],[1.75,1.7,2.9,46],[4.7,1.75,2.7,46]]:[[1.62,2.15,3.55,50],[5.5,1.95,3.2,48],[3.4,1.75,3.5,44],[5.6,1.7,.95,50],[2.2,1.55,3.2,42]];let ct=0,ci=0;
