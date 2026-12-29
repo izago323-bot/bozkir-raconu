@@ -10,12 +10,14 @@ export function noise(x,y,per=256){const xi=Math.floor(x),yi=Math.floor(y),xf=x-
 export function fbm(x,y,o=4,per=256){let a=.5,s=0,n=0;for(let i=0;i<o;i++){s+=a*noise(x,y,per);n+=a;a*=.5;x*=2;y*=2;per*=2}return s/n}
 
 // Tüm malzemelerin paylaştığı uniform'lar
-export const U={uTime:{value:0},uSun:{value:new T.Vector3(0,1,0)},uGlow:{value:new T.Color()},uNight:{value:0},uWet:{value:0},uCam:{value:new T.Vector3()},uPl:{value:new T.Vector3()}};
+export const U={uTime:{value:0},uSun:{value:new T.Vector3(0,1,0)},uGlow:{value:new T.Color()},uNight:{value:0},uWet:{value:0},uKar:{value:0},uCam:{value:new T.Vector3()},uPl:{value:new T.Vector3()}};
 // Malzemeyi güneş saçılmalı sis + isteğe bağlı eklerle yamalar
 export function patch(m,o={}){
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,U,o.u||{});
-    s.fragmentShader=s.fragmentShader.replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\nuniform vec3 uSun,uGlow,uCam;uniform float uNight,uTime,uWet;\n'+(o.fp||''))
+    s.fragmentShader=s.fragmentShader.replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\nuniform vec3 uSun,uGlow,uCam;uniform float uNight,uTime,uWet,uKar;\n'+(o.fp||''))
+      // kış: yukarı bakan yüzeyler kar tutar
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+(o.karsiz||m.karsiz?'':'\nif(uKar>.01){float kn=(vec4(normal,0.)*viewMatrix).y;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.94),uKar*smoothstep(.5,.86,kn));}'))
       .replace('#include <fog_fragment>',`{float fd=vFogDepth*fogDensity;float ff=1.-exp(-fd*fd);
         vec3 vd=normalize(-vViewPosition);float sa=pow(max(dot(vd,normalize((viewMatrix*vec4(uSun,0.)).xyz)),0.),5.);
         gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uGlow,sa*.75),ff);}`);
@@ -23,7 +25,7 @@ export function patch(m,o={}){
     for(const [k,v] of Object.entries(o.v||{}))s.vertexShader=s.vertexShader.replace(k,v);
     for(const [k,v] of Object.entries(o.f||{}))s.fragmentShader=s.fragmentShader.replace(k,v);
   };
-  const key=o.key||'p';m.customProgramCacheKey=()=>key;return m}
+  const key=(o.key||'p')+(o.karsiz||m.karsiz?'k':'');m.customProgramCacheKey=()=>key;return m}
 
 // fn(u,v) -> [r,g,b (0-255), yükseklik] ; renk + normal haritası üretir
 export function pbr(size,fn,str=2,rep=1){

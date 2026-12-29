@@ -1,6 +1,6 @@
 // Karakterler: model yükleme, kafa takma, iskelet animasyonu
 import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {patch,clamp,lerp,damp,sm} from './util.js';
+import {patch as yamala,clamp,lerp,damp,sm} from './util.js';const patch=(m,o={})=>yamala(m,{...o,karsiz:1});
 const lib={};let AN=null,B=null,IX={};
 const X=new T.Vector3(1,0,0),NX=new T.Vector3(-1,0,0),DN=new T.Vector3(0,-1,0);
 const PAR={Spine:'Hips',Spine1:'Spine',Spine2:'Spine1',Neck:'Spine2',Head:'Neck'};for(const s of['Left','Right'])Object.assign(PAR,{[s+'Shoulder']:'Spine2',[s+'Arm']:s+'Shoulder',[s+'ForeArm']:s+'Arm',[s+'Hand']:s+'ForeArm',[s+'UpLeg']:'Hips',[s+'Leg']:s+'UpLeg',[s+'Foot']:s+'Leg',[s+'ToeBase']:s+'Foot'});
@@ -72,6 +72,7 @@ let scG;
 function scarf(c){if(!scG){scG=new T.TorusGeometry(.064,.021,14,48);const p=scG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(y,x),k=1+Math.sin(a*3+z*90)*.05+Math.sin(a*9+z*160)*.025;p.setXYZ(i,x*k*1.02,z*1.25+(y<0?y*.22:0)+Math.sin(a*5)*.004,-y*k*.98)}scG.computeVertexNormals()}
   const g=new T.Group(),m=patch(new T.MeshStandardMaterial({color:c||'#a3211b',roughness:.95,side:T.DoubleSide}));for(const[y,r,s]of[[-.02,.25,1.08],[.01,2.1,.94]]){const o=new T.Mesh(scG,m);o.position.y=y;o.rotation.y=(r-.25)*.12;o.scale.setScalar(s);o.castShadow=o.receiveShadow=true;g.add(o)}return g}
 export const lib_=()=>lib;
+const KIDS=new Set(['umay','ogrenci','cocuk']);
 export function makePerson(kind,look){
   const g=new T.Group();let m;
   if(kind=='can')m=SK.clone(lib.can); // Can: kullanıcı modeli, olduğu gibi
@@ -79,6 +80,7 @@ export function makePerson(kind,look){
     if(look?.scarf){g.add(m);m.updateMatrixWorld(true);let nk;m.traverse(o=>{if(o.isBone&&/^Neck/.test(o.name))nk=o});const sc=scarf(look.scarf);nk.getWorldPosition(sc.position);sc.position.y+=.012;sc.position.z+=.012;sc.scale.set(1.12,1.1,1.12);g.add(sc);sc.updateMatrixWorld(true);nk.attach(sc)}}
   else{m=SK.clone(lib.heads[kind]||lib.heads.sivil);const f=m.userData.foot;m.scale.setScalar(.1);m.position.y=-f*.1;}
   g.add(m);const rig=new Rig(g,m,kind);
+  if(/_c$/.test(m.userData.kiy||'')||KIDS.has(kind))rig.b[5].scale.setScalar(1.13); // çocuk oranı: baş gövdeye göre iri
   return rig}
 
 const P0=new T.Vector3,P1=new T.Vector3,P2=new T.Vector3,P3=new T.Vector3,P4=new T.Vector3,P5=new T.Vector3;const q1=new T.Quaternion,q2=new T.Quaternion,q3=new T.Quaternion,v1=new T.Vector3,e1=new T.Euler;

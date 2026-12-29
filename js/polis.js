@@ -140,7 +140,7 @@ export function polis(dt){const P=G.P;if(P.gazli>0){P.gazli-=dt;P.v=Math.min(P.v
   if(ekip.length>5){const u=ekip.find(u=>!u.canli&&hyp(u.c.x-P.x,u.c.z-P.z)>30);u?.sil()}
   let nd=1e9,nc=null;for(const u of ekip){if(u.cal||!u.c.siren)continue;const d=hyp(u.c.x-P.x,u.c.z-P.z);if(d<nd){nd=d;nc=u}}
   let vis=nc&&nc.n>0&&nd<75&&(nd<28||ray(P.x,P.y+1.5,P.z,nc.c.x,1.5,nc.c.z)>.95);const sg=saha.find(p=>p.hp>0&&p.gor);if(sg)vis=true;G.seen=vis?0:G.seen+dt*(P.cr?1.6:1);
-  if(vis&&nd<40&&nc?.n>0&&P.car)uyarSoz(null,['Sağa çek, sağa çek!','Kaçma, etrafın sarıldı!',...(P.car.k=='uno'?['Beyaz araç, dur!']:[])]);
+  if(vis&&nd<40&&nc?.n>0&&P.car)uyarSoz(null,['Sağa çek, sağa çek!','Kaçma, etrafın sarıldı!',...(P.car.k=='uno'?['Gri Uno, dur!']:[])]);
   if(G.seen>7){G.wanted=Math.max(0,G.wanted-dt*.28);if(G.wanted<=0){H.toast('İzini kaybettirdin');AU.fx.ok()}}
   // yakalama: memur elinden tutmuşsa dolar, kurtulunca boşalır
   if(G.bustB){if(!(G.bust>0)&&G.time>gerT+8){gerT=G.time;H.toast('Yakalanıyorsun! Koş ya da vur, kurtul')}G.bust=(G.bust||0)+dt}else G.bust=Math.max(0,(G.bust||0)-dt*1.6);G.bustB=0;if(G.bust>1.25&&G.mode=='play'){G.bust=0;C.busted()}

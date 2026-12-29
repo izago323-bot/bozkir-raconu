@@ -28,7 +28,7 @@ const TUR={
 const KEYS=Object.keys(TUR),YERI={'TAŞ FIRIN':'firin','BERBER ALİ':'berber','KARAKOL':'ofis','BOZKIR BANK':'ofis'};
 export const tur=n=>YERI[n]||KEYS.find(k=>TUR[k][3].includes(n))||'ofis';
 export const ADLAR=KEYS.flatMap(k=>TUR[k][3]).filter(n=>n!='PTT');
-export const KAPI={firin:'firin',market:'market',manav:'market',kuruyemis:'market',lokanta:'lokanta',pastane:'lokanta',berber:'berber',kuafor:'kuafor',giyim:'giyim',av:'silah'};
+export const KAPI={firin:'firin',market:'market',lokanta:'lokanta',berber:'berber',kuafor:'kuafor',giyim:'giyim',av:'silah',...Object.fromEntries('manav kuruyemis pastane kasap eczane kirtasiye kuyum telefon ofis gozluk kumas cicek ayakkabi hirdavat beyaz oyuncak cay'.split(' ').map(k=>[k,'dk_'+k]))};
 export const renk=n=>{const t=TUR[tur(n)];return[t[0],t[1],t[2]]};
 const r2=rng(4211);
 // ad destesi: her ad bir kez kullanılır, bitince zemin kat konut olur

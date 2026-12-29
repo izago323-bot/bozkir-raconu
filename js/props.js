@@ -3,7 +3,7 @@ import * as T from 'three';import {patch,canvasTex} from './util.js';
 const mc={},M=(c,r=.6,o={})=>mc[c+r+JSON.stringify(o)]??=patch(new T.MeshStandardMaterial({color:c,roughness:r,...o}));
 const A=(g,geo,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const e=new T.Mesh(geo,m);e.position.set(x,y,z);e.rotation.set(rx,ry,rz);e.castShadow=true;g.add(e);return e},cy=(a,b,h,s=16)=>new T.CylinderGeometry(a,b,h,s),bx=(a,b,c)=>new T.BoxGeometry(a,b,c),lathe=p=>new T.LatheGeometry(p.map(v=>new T.Vector2(...v)),18),sp=(r,a=14,b=10)=>new T.SphereGeometry(r,a,b);
 const lab=(t,c,f='#fff')=>M('#fff',.5,{map:canvasTex(256,64,g=>{g.fillStyle=c;g.fillRect(0,0,256,64);g.fillStyle=f;g.font='800 40px "Barlow Condensed",Arial';g.textAlign='center';g.fillText(t,64,47);g.fillText(t,192,47)})});
-const MK={
+export const MK={
  su(g){A(g,lathe([[0,-.1],[.031,-.1],[.033,-.06],[.031,-.02],[.033,.04],[.026,.075],[.012,.1],[.012,.115]]),M('#bfe3f2',.05,{transparent:true,opacity:.55,envMapIntensity:2}));A(g,cy(.0325,.0325,.05,18),lab('BOZKIR SU','#1f6fb0'),0,-.005);A(g,cy(.0135,.0135,.016),M('#1f6fb0'),0,.118)},
  ayran(g){A(g,cy(.036,.027,.1),lab('AYRAN','#f4f6f8','#1f5fa8'));A(g,cy(.037,.037,.004),M('#d9dde0',.3,{metalness:.6}),0,.052)},
  cay(g){A(g,lathe([[0,-.045],[.021,-.045],[.024,-.02],[.018,.005],[.025,.045]]),M('#9c3a14',.06,{transparent:true,opacity:.86,envMapIntensity:2}));A(g,cy(.045,.03,.008,20),M('#f4efe6',.3),0,-.05)},
