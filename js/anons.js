@@ -1,0 +1,22 @@
+// Belediye hoparlörü: ding dong, Türkçe sesli duyuru, meydan yankısı. Günde iki üç kez, o günün olayına göre
+import {clamp} from './util.js';import * as AU from './audio.js';import {bufOf} from './voice.js';
+let G,H,C,S=null,tT=0;
+export const GIR='Dikkat, dikkat! Sayın halkımız, belediyemizden duyurulur.',SON='Halkımıza saygıyla duyurulur.';
+export const VEFAT={'Hacı Mehmet Dede':'Mahallemizin büyüklerinden Hacı Mehmet Dede vefat etmiştir.','Emekli öğretmen Nuri Hoca':'Emekli öğretmenlerimizden Nuri Hoca vefat etmiştir.','Fatma Nine':'Mahallemizin sevilen ninesi Fatma Nine vefat etmiştir.','Değirmenci Salih Usta':'Emektar değirmencimiz Salih Usta vefat etmiştir.'};
+export const VSON='Cenazesi, saat on üçte Merkez Camii\'nden kaldırılacaktır. Merhuma Allah\'tan rahmet, yakınlarına başsağlığı dileriz.';
+export const DUGUN='Bu akşam saat on dokuzda, Altın Saray Düğün Salonu\'nda düğün vardır. Bütün halkımız davetlidir.';
+export const KAR='Kar yağışı nedeniyle yollarımız buzludur. Sürücülerimizin yavaş gitmesi, zincirsiz yola çıkmaması rica olunur.',YAGMUR='Kuvvetli yağış beklenmektedir. Baraj kıyısında ve dere yatağında durmayınız.';
+export const GUNLUK=['Bugün saat on dörtte ana boruda çalışma yapılacaktır. Sularınız iki saat kesik olacaktır.','Çöplerinizi akşam saat sekizden sonra çıkarınız. Sokağımız evimizdir.','Pazar yerimiz açılmıştır. Yerli domates, biber ve kavun tezgâhlarda sizleri beklemektedir.','Kahverengi, sol kulağı kesik bir kangal kaybolmuştur. Görenlerin çoban Hasan\'a haber vermesi rica olunur.','Halı sahada mahalleler arası turnuva başlamıştır. Takımını kuran gelsin.','Meydandaki çiçekleri koparan vatandaşımız görülmüştür. İsmini şimdilik söylemiyoruz.','Lunaparkımız çocuklarımız için açıktır. Dönme dolap bakımdan yeni çıkmıştır.','Kaldırıma park eden beyaz araç sahibi, aracını çeksin. Kurtarıcı yola çıkmıştır.','Hasat mevsimidir. Anızları yakmayınız, yakanı görürseniz bildiriniz.','Hirfanlı sahilinde şamandıraların ötesine geçmeyiniz. Cankurtaran bir tanedir.'];
+export const HEPSI=[GIR,SON,...Object.values(VEFAT),VSON,DUGUN,KAR,YAGMUR,...GUNLUK];
+// duyulma: çarşı ve mahalle hoparlörleri
+const NOK=[[-10,0,260],[-70,350,170],[210,10,150],[355,-440,130]];
+const ses=()=>{const P=G.P;let v=0;for(const[x,z,r]of NOK)v=Math.max(v,clamp(1.15-Math.hypot(P.x-x,P.z-z)/r));return v*(G.room?.k?.22:1)*(P.car?.6:1)};
+function ding(c,o){for(const[i,f]of[659,523].entries()){const a=c.createOscillator(),g=c.createGain(),t=c.currentTime+.1+i*.55;a.type='sine';a.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.1);a.connect(g).connect(o);a.start(t);a.stop(t+1.2)}}
+export function anons(L){if(S)return false;const B=AU.bus?.();if(!B)return false;const c=B.C,gi=c.createGain(),hp=c.createBiquadFilter(),lp=c.createBiquadFilter(),g=c.createGain();hp.type='highpass';hp.frequency.value=420;lp.type='lowpass';lp.frequency.value=3300;gi.connect(hp);hp.connect(lp);lp.connect(g);
+  for(const[t,k]of[[.19,.42],[.43,.24]]){const d=c.createDelay(1),q=c.createGain();d.delayTime.value=t;q.gain.value=k;lp.connect(d);d.connect(q);q.connect(g)}g.gain.value=0;g.connect(B.vox);S={L:[GIR,...L,SON],i:-1,t:1.7,g,gi,c};g.gain.setTargetAtTime(ses(),c.currentTime,.1);ding(c,gi);return true}
+function sus(){const s=S;S=null;if(s)setTimeout(()=>s.g.disconnect(),1500)}
+function sirada(){const s=S,t=s.L[++s.i];if(!t)return sus();s.t=3;bufOf(t,'anons').then(b=>{if(S!==s)return;const dur=b?b.duration:1+t.length*.06;s.t=dur+.35;if(b){const o=s.c.createBufferSource();o.buffer=b;o.connect(s.gi);o.start()}if(ses()>.12&&G.mode=='play')H.sub('Belediye',t,dur+.2)}).catch(()=>{})}
+// günün planı: [saat, metinler]
+function plan(){const d=G.ev.gun||0,o=[[9.6,[GUNLUK[d*3%GUNLUK.length]]],[17.4,[d%3==0?DUGUN:GUNLUK[(d*3+1)%GUNLUK.length]]]];const v=C.vefat?.();if(v&&VEFAT[v])o.push([11.2,[VEFAT[v],VSON]]);if(G.sky.kar>.3||G.ev.kar)o.push([14.6,[KAR]]);else if((G.sky.rainT||G.sky.rain)>.5)o.push([14.6,[YAGMUR]]);return o.sort((a,b)=>a[0]-b[0])}
+export function anonsTick(dt){if(!G?.ev)return;if(S){S.g.gain.setTargetAtTime(G.mode=='menu'?0:ses(),S.c.currentTime,.25);if((S.t-=dt)<0)sirada();return}if((tT-=dt)>0||G.mode!='play'||G.wanted>0)return;tT=1;if(ses()<.12)return;const h=G.sky.hour,d=G.ev.gun||0,a=G.ev.an??={g:-1,s:0};if(a.g!==d){a.g=d;a.s=0}for(const[s,L]of plan())if(h>=s&&h<s+1.2&&a.s<s){a.s=s;anons(L);break}}
+export function initAnons(g,c){G=g;C=c;H=c.H;G.anons=anons}

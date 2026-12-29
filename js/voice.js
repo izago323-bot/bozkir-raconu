@@ -1,14 +1,18 @@
 // Karakter sesleri: kayıtlı paketler (js/ses/*.js) + konumlu çalma + kısa bağırma sentezi
 import {clamp,adiff} from './util.js';import {bus,A} from './audio.js';import {SPK,voiceOf} from './lines.js';
-const PK=['ana','aile','esnaf','yaya1','yaya2','yaya3','radyo'],M=new Map,BUF=new Map;let st=0,cur=[],talkSrc=null,gate=0,kes=0,L={x:0,z:0,a:0};
+const PK=['ana','aile','esnaf','yaya1','yaya2','yaya3','radyo','anons'],M=new Map,BUF=new Map;let st=0,cur=[],talkSrc=null,gate=0,kes=0,L={x:0,z:0,a:0};
 // Paketler oyun açıldıktan sonra sırayla iner, oyun beklemez
 export async function loadVoices(cb){if(st)return;st=1;for(const n of PK){try{const m=(await import('./ses/'+n+'.js')).default;for(const k in m)M.set(k,m[k])}catch(e){console.warn('ses paketi',n,e)}cb?.(M.size);await new Promise(r=>setTimeout(r,60))}st=2}
 export const ready=()=>M.size;export const listener=(x,z,a)=>{L.x=x;L.z=z;L.a=a};
 const enc=new TextEncoder,H=new Map,MS=(1n<<64n)-1n;const hash=s=>{let v=H.get(s);if(v)return v;let h=0xcbf29ce484222325n;for(const b of enc.encode(s))h=((h^BigInt(b))*0x100000001b3n)&MS;v=h.toString(16).padStart(16,'0');H.set(s,v);return v};
 export const has=(t,spk)=>M.has(hash(spk+'|'+t));
 async function buf(k){let b=BUF.get(k);if(b)return b;const s=atob(M.get(k)),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const C=bus()?.C;if(!C)return null;b=await new Promise((r,j)=>{const p=C.decodeAudioData(u.buffer,r,j);p?.catch?.(()=>{})});if(BUF.size>70)BUF.delete(BUF.keys().next().value);BUF.set(k,b);return b}
+export const bufOf=(t,spk)=>{const k=hash(spk+'|'+t);return M.has(k)?buf(k):Promise.resolve(null)};
 // pos: dünya konumu (yoksa kulağa yakın). {dur} hemen döner
-export function say(text,spk,pos,o={}){if(A.hizli?.())return{dur:.05,rec:false};const k=hash(spk+'|'+text),m=M.get(k);if(!m)return{dur:Math.min(6,.7+text.length*.062),rec:false};const dur=m.length*.75*8/32000,B=bus();if(!B||A.cvol<=0)return{dur,rec:true};
+let sonT='',sonZ=0;const simdi=()=>performance.now();
+// altyazısı çıkan ama başka yerden seslendirilmeyen sözü okur
+export function altSes(who,t){const v=SPK[who];if(!v||t===sonT&&simdi()-sonZ<900||!has(t,v))return;say(t,v,null,{talk:1})}
+export function say(text,spk,pos,o={}){sonT=text;sonZ=simdi();if(A.hizli?.())return{dur:.05,rec:false};const k=hash(spk+'|'+text),m=M.get(k);if(!m)return{dur:Math.min(6,.7+text.length*.062),rec:false};const dur=m.length*.75*8/32000,B=bus();if(!B||A.cvol<=0)return{dur,rec:true};
   let g=o.g??1,pan=0;if(pos){const dx=pos.x-L.x,dz=pos.z-L.z,d=Math.hypot(dx,dz);if(d>32)return{dur,rec:true};g*=clamp(1.15-d/30)**1.6;pan=d>1?-Math.sin(adiff(L.a,Math.atan2(dx,dz)))*Math.min(.8,d*.14):0}
   const id=++gate;buf(k).then(b=>{if(!b||o.talk&&(talkSrc?.id>id||kes>id))return;const C=B.C,s=C.createBufferSource(),q=C.createGain();s.buffer=b;q.gain.value=g*1.25;let n=q;if(C.createStereoPanner&&pan){const p=C.createStereoPanner();p.pan.value=pan;q.connect(p);n=p}s.connect(q);n.connect(o.radio?B.mus:B.vox);s.start();cur.push(s);s.onended=()=>{cur=cur.filter(x=>x!==s)};if(o.talk){try{talkSrc?.s.stop()}catch{}talkSrc={s,id}}}).catch(()=>{});return{dur,rec:true}}
 export const stopTalk=()=>{kes=++gate;try{talkSrc?.s.stop()}catch{}talkSrc=null};

@@ -1,6 +1,6 @@
 // Banka, ATM, kart ve petrol marketi: yakıtın parası kasada ödenir
 import * as T from 'three';import {canvasTex,patch} from './util.js';import {height,solid,doors} from './world.js';import {EKODA,Room} from './rooms.js';import {EVX} from './life.js';import {onluk,sarisin} from './sokak.js';import {speak} from './npc.js';import * as AU from './audio.js';
-const {w,sitAt}=EVX,PI=Math.PI,R0=Math.random,pick=a=>a[R0()*a.length|0],TL=n=>'₺'+Math.round(n).toLocaleString('tr-TR');let G,C,H,ATM=[];const IST=[300,66];
+const {w,sitAt}=EVX,PI=Math.PI,R0=Math.random,pick=a=>a[R0()*a.length|0],TL=n=>'₺'+Math.round(n).toLocaleString('tr-TR');export const ATM=[];let G,C,H;const IST=[300,66];
 export const hesap=()=>{const b=G.ev.banka??={bak:0,kart:0,kredi:0,son:0};if(!b.m3){b.m3=1;b.bak+=3e6;b.kart=1;b.no??='**** 7006';b.har=[]}return b};
 const har=(t,n)=>{const b=hesap();(b.har??=[]).unshift([t,n]);b.har.length=Math.min(b.har.length,14)};
 export const kartVar=()=>!!G?.ev?.banka?.kart;

@@ -1,141 +1,86 @@
-// Hikâye: 12 bölüm + yan işler. Her adım küçük bir durum makinesi.
+// Hikâye motoru + yan işler; görev metinleri hikaye.js'te. Her adım küçük bir durum makinesi.
 import {carpan,isBitti} from './olay.js';import * as TH from 'three';import {patch,adiff,clamp,damp,TAU} from './util.js';
-import {PL,FIELD,height,doors,nearRoad,collide} from './world.js';import {Car,chase,SPEC,cars} from './cars.js';import * as HU from './hud.js';import * as AU from './audio.js';
-const {toast,big}=HU,HWx=264;
-const C='Can',R='Ramazan',S='Sevda',B='Berkay',T='Tilki Cemal',G_='Gökçe',H='Fırıncı Hasan',Y='Çiftçi Yusuf',K='Kaptan Rıza',O='Osman Bey',A='Berber Ali',U_='Tamirci Selim',D_='Taksi durağı';
+import {PL,FIELD,height,doors,nearRoad,collide,route} from './world.js';import {MISSIONS,CALLS,SMS,sira,goc} from './hikaye.js';import {Car,chase,SPEC,cars} from './cars.js';import * as HU from './hud.js';import * as AU from './audio.js';
+export{MISSIONS,CALLS,SMS,goc};const {toast,big}=HU,HWx=264;
+const PI=Math.PI;
 // Sonradan sahneye giren hikâye kişileri: G.npc'de yoksa ilk gerektiğinde G.ped ile kurulur
-export const CAST={riza:{n:K,m:'ciftci',p:[385,-422.4,0]},osman:{n:O,m:'esnaf',p:[234.6,94.6,Math.PI/2]}};
-const WHO={sevda:'annen Sevda',berkay:'Berkay',gokce:'Gökçe',yusuf:'Çiftçi Yusuf',ramazan:'baban',riza:'Kaptan Rıza',osman:'Osman Bey'};
-export const MISSIONS=[
- {n:'Bozkıra dönüş',at:null,pay:500,steps:[
-  {t:'say',l:[[C,'Yıllar oldu be… Bozkırın kokusu hiç değişmemiş.'],[C,'Hadi beyaz kızım, eve az kaldı. Benzin de bitmek üzere.']]},
-  {t:'drive',p:[300,66],r:9,x:'Bozkır Petrol\'e gir',go:G=>{if(G.P.car)G.P.car.fuel=Math.max(G.P.car.fuel,16)}},
-  {t:'act',p:[300,66],r:10,x:'Depoyu doldur',fuel:1,lab:'Yakıt al',f:G=>{G.money-=60;if(G.P.car)G.P.car.fuel=100;AU.fx.cash()}},
-  {t:'drive',p:[-66,350],r:7,x:'Kıllık\'taki baba evine sür'},
-  {t:'talk',who:'ramazan',x:'Babanla konuş',l:[[R,'Can! Oğlum… Hoş geldin memleketine.'],[C,'Hoş bulduk baba. Uno yolda bırakmadı, sağ olsun.'],[R,'Muhtarlık zor iş. Tilki Cemal diye biri tuz ocağına çökmüş, milletin ekmeğiyle oynuyor.'],[C,'Hele bir soluklanayım, bakarız icabına.'],[R,'Annen içeride gözyaşı döküyor. Önce onun gönlünü al.']]}]},
- {n:'Taze ekmek',at:'sevda',pay:300,steps:[
-  {t:'talk',who:'sevda',x:'Annenle konuş',l:[[S,'Kuzum benim! Nasıl zayıflamışsın.'],[C,'Anne, sadece kazak bol.'],[S,'Taş Fırın\'dan sıcak ekmek al gel, sofrayı kuruyorum. Soğutma ha!']]},
-  {t:'talk',who:'hasan',x:'Çarşıdaki Taş Fırın\'a git',l:[[H,'Vay, muhtarın oğlu! Ekmek fırından şimdi çıktı.'],[C,'Eline sağlık Hasan abi. Borcum?'],[H,'Annene selam söyle, yeter. Koş, soğumasın!']]},
-  {t:'goto',p:[-66,352],r:7,x:'Ekmeği soğumadan eve yetiştir',time:120},
-  {t:'talk',who:'sevda',x:'Ekmeği annene ver',l:[[S,'Mis gibi! Ellerine sağlık oğlum.'],[S,'Berkay seni sormaya geldi. Köy kahvesindeymiş, sesi pek iyi gelmiyordu.']]}]},
- {n:'Berkay\'ın sazı',at:'berkay',pay:600,steps:[
-  {t:'talk',who:'berkay',x:'Kahvede Berkay\'ı bul',l:[[B,'Can kardeşim! Dönmüşsün ama ben sazsız kaldım.'],[C,'Saz nerede Berkay?'],[B,'Tilki\'nin adamları aldı. "Kahvede çalmak haraca bağlı" dediler. Parkın arkasındalar.'],[C,'Dedenin sazı o. Alıp geleceğim.']]},
-  {t:'fight',p:[-120,40],n:3,x:'Tilki\'nin adamlarından sazı al',taunt:'"Saz mı istiyon? Gel de al!"'},
-  {t:'talk',who:'berkay',x:'Sazı Berkay\'a götür',saz:1,l:[[C,'Al bakalım. Teli bile kopmamış.'],[B,'Eyvallah… Bu türkü sana gelsin.'],[B,'♪ Bozkırın yolu uzun, tuzu ak… ♪'],[C,'İşte şimdi memlekete döndüm.']]}]},
- {n:'Tuz üstünde yarış',at:'gokce',pay:1200,steps:[
-  {t:'talk',who:'gokce',x:'Meydanda Gökçe\'yle konuş',l:[[G_,'Can Arslan. Dönmüşsün, haber vermemişsin.'],[C,'Sürpriz olsun dedim Gökçe.'],[G_,'Tilki Cemal bu akşam Tuz Gölü\'nde yarış topluyor. Kimse Doğan\'ını geçememiş.'],[C,'Benim Uno\'yla karşılaşmamış demek ki.'],[G_,'Kazanırsan çay benden. Kaybedersen Uno\'yu sen iterek götürürsün.']]},
-  {t:'drive',p:[-370,18],r:12,x:'Aracınla Tuz Gölü\'ndeki başlangıca git'},
-  {t:'race',x:'Tilki\'yi geç',pts:[[-470,-20],[-590,-90],[-700,-40],[-760,90],[-690,220],[-560,250],[-450,170],[-390,60]]},
-  {t:'say',l:[[T,'Bu… bu külüstür nasıl… Motorunda ne var senin?'],[C,'Raconu var.'],[T,'Bu iş burada bitmedi Arslan.']]}]},
- {n:'Hasat vakti',at:'yusuf',pay:1500,steps:[
-  {t:'talk',who:'yusuf',x:'Gülhüyük\'te Çiftçi Yusuf\'la konuş',l:[[Y,'Can yeğenim! Buğday yanıyor, biçecek kimse yok.'],[Y,'Tilki\'nin adamları ırgatları korkutmuş. Traktörü sürersen tarla kurtulur.'],[C,'Anahtarı ver Yusuf emmi.']]},
-  {t:'enter',k:'traktor',x:'Biçme tablalı traktöre bin'},
-  {t:'harvest',x:'Buğdayı biç',r:.15},
-  {t:'talk',who:'yusuf',x:'Yusuf emmiye haber ver',l:[[Y,'Allah razı olsun! Bu kış ambar dolu.'],[Y,'Sana bir sır: Tilki tuz ocağından geceleri kaçak tuz çıkarıyor.'],[C,'O kamyonu bulursam iş biter.']]}]},
- {n:'Kaçak tuz',at:'berkay',pay:2200,steps:[
-  {t:'talk',who:'berkay',x:'Kahvede Berkay\'la plan yap',l:[[B,'Kamyon ocakta yüklü bekliyor. Başında dört kişi var.'],[C,'Kamyonu petrole çekeriz, savcı oradan alır.'],[B,'Şunu yanına al. Umarım lazım olmaz.'],[C,'Ben de öyle umarım.']],end:G=>{G.arm.tabanca=1;G.am.tabanca=(G.am.tabanca||0)+36;toast('Tabanca aldın. Silah tuşuyla çıkar.')}},
-  {t:'fight',p:[-404,-222],n:4,x:'Tuz ocağındaki adamları etkisiz hâle getir',taunt:'"Ocak kapalı hemşerim, dön geri!"'},
-  {t:'enter',k:'kamyon',spawn:[-372,-240,2.2],x:'Tuz kamyonuna bin'},
-  {t:'drive',p:[300,86],r:12,x:'Kamyonu Bozkır Petrol\'e götür',veh:'kamyon'},
-  {t:'say',l:[[C,'Teslimat tamam. Kantar fişi, plaka, hepsi burada.'],[B,'Can! Tilki seni ihbar etmiş, kamyonu çaldı demiş. Polis geliyor, kaybol!']]}]},
- {n:'Sirenler',at:null,pay:1000,auto:1,steps:[
-  {t:'escape',lv:3,x:'Polisten kurtul'},
-  {t:'talk',who:'ramazan',x:'Babana durumu anlat',l:[[R,'Belgeleri savcıya ben verdim oğlum. Adın temiz.'],[R,'Ama Tilki kaçıyor. Karayolundan Ankara\'ya basmış gaza.'],[C,'Ankara\'yı göremeyecek.']]}]},
- {n:'Bozkır raconu',at:'gokce',pay:5000,steps:[
-  {t:'talk',who:'gokce',x:'Gökçe\'yle meydanda buluş',l:[[G_,'Tilki\'nin Doğan\'ı D750\'de. Hâlâ yetişebilirsin.'],[C,'Bu iş bugün biter.'],[G_,'Dikkat et Can. Geri dön, çay borcum var.']]},
-  {t:'chase',x:'Tilki\'nin Doğan\'ını durdur'},
-  {t:'boss',x:'Tilki Cemal\'i yere ser'},
-  {t:'say',l:[[T,'Tamam… tamam Arslan. Ocak da senin, bozkır da.'],[C,'Bozkır kimsenin değil Cemal. Racon da bu.']]},
-  {t:'final',p:[-346,0],r:8,x:'Gün batımında Tuz Gölü iskelesine git'},
-  {t:'talk',who:'gokce',x:'Gökçe\'nin yanına git',l:[[G_,'Geldin. Çay soğudu.'],[C,'Yolda biraz işim çıktı.'],[G_,'Bak, göl pembe. Her akşam bu kadar güzel mi?'],[C,'Bazı akşamlar daha güzel.']],end:G=>{big('Bozkır Raconu','Hikâye bitti. Bozkır artık serbest.',7000);AU.fx.ok()}}]},
- {n:'Kayıp koyunlar',at:'riza',pay:1800,steps:[
-  {t:'talk',who:'riza',x:'Sahildeki iskelede Kaptan Rıza\'yla konuş',l:[[K,'Vay, Tilki\'yi deviren sen misin? Gel hele, rüzgâr alma.'],[C,'Devirdim sayılır kaptan. Biraz da kendi düştü.'],[K,'Çoban Hasan ilçeye inmiş, ağılın kapısı açık kalmış. Koyunlar Mera Adası\'na dağılmış.'],[C,'Koyun bu kaptan, nereye gidecek? Etraf su.'],[K,'Geçen sene biri suya girdi, jandarma üç gün aradı.'],[C,'Koyunu mu?'],[K,'Yok, Hasan\'ı. Koyun ikinci gün döndü. Tekne senin, hadi rastgele.']]},
-  {t:'boat',k:'tekne',p:[633,-338],r:16,x:'Balıkçı teknesiyle Mera Adası\'na git'},
-  {t:'goto',p:[672,-338],r:10,x:'İskeleden adaya çık'},
-  {t:'herd',n:6,pen:[704,-344,15],gate:[706,-364],x:'Koyunları ağıla sür. Arkalarına geç, kapıya doğru yürü'},
-  {t:'say',l:[[C,'Altısı da içeride. Biri bana kötü baktı ama olsun.'],[C,'Kaptan tekneyi merak etmeden dönelim.']]},
-  {t:'boat',k:'tekne',p:[436,-420],r:17,x:'Tekneyle sahildeki iskeleye dön'},
-  {t:'talk',who:'riza',x:'Kaptan Rıza\'ya haber ver',l:[[K,'Tekne sağlam, sen sağlam. Koyunlar?'],[C,'Altı tane girdi, altı tane saydım. Uykum da geldi haliyle.'],[K,'Hasan bir kelle peynir gönderecek. Al şu parayı da, itiraz istemem.']]}]},
- {n:'Düğün günü',at:'berkay',pay:2000,steps:[
-  {t:'talk',who:'berkay',x:'Kahvede Berkay\'la konuş',l:[[B,'Kardeşim, akşama Altın Saray\'da düğün var. Sahnede ben varım, halay başında sen.'],[C,'Kimin düğünü?'],[B,'Yusuf emminin yeğeninin. Ama bu kazakla olmaz, üç gündür üstünde.'],[C,'Kazağın günahı ne?'],[B,'Git bir ceket al, Berber Ali\'ye de uğra. Damattan yakışıklı olma yeter.']]},
-  {t:'wear',door:'giyim',ev:'giyim',f:G=>G.look?.[G.P.id]?.o>0,x:'Giyim Dünyası\'ndan bir ceket al'},
-  {t:'wear',door:'berber',ev:'tiras',x:'Berber Ali\'de koltuğa otur'},
-  {t:'say',l:[[A,'Sıhhatler olsun Can! Düğüne mi, istemeye mi?'],[C,'Düğüne Ali abi. Halay başı benmişim.'],[A,'O zaman kolonyayı bol sürdüm. Mendili de unutma.']]},
-  {t:'goto',p:[200,-177],r:9,x:'Altın Saray Düğün Salonu\'na git'},
-  {t:'halay',p:[200,-172],x:'Halayın başına geç, ritmi tut'},
-  {t:'talk',who:'gokce',pos:[195.5,-173,1.2],x:'Gökçe seni izliyormuş, yanına git',l:[[G_,'Halay başı dedikleri buymuş demek.'],[C,'Mendil biraz küçük geldi.'],[G_,'Ayağıma iki kere bastın, onu da yazdım.'],[C,'Deftere yaz, bayramda öderim.']]}]},
- {n:'Pavyonda bir gece',at:'osman',pay:2600,steps:[
-  {t:'talk',who:'osman',x:'Bozkır Pavyon\'un kapısında Osman Bey\'le konuş',l:[[O,'Can Arslan. Namın tuzdan önce geldi buraya.'],[C,'Hayırdır Osman Bey, beni sahneye mi çıkaracaksın?'],[O,'Sesini duydum, müşteri kaçar. Tilki\'nin artıkları hâlâ kapımdan haraç istiyor.'],[C,'Tilki bitti, onlar haber almamış demek ki.'],[O,'Gir, locaya otur, çayını iç. Gelince konuşursunuz.']]},
-  {t:'room',k:'pavyon',x:'Pavyona gir'},
-  {t:'wait',ev:'loca',sec:12,max:45,x:'Locaya otur, sahneyi dinle'},
-  {t:'say',l:[[O,'Can, geldiler. Dört kişiler, otoparkta naralanıyorlar.'],[C,'Türkünün en güzel yerinde gelinir mi be?'],[O,'Masa örtüsüne dikkat et, yeni aldım.']]},
-  {t:'room',out:1,k:'pavyon',x:'Dışarı çık'},
-  {t:'fight',p:[243,98],n:4,x:'Otoparktaki adamlara raconu hatırlat',taunt:'"Bu kapının parasını biz toplarız hemşerim!"'},
-  {t:'talk',who:'osman',x:'Osman Bey\'e haber ver',l:[[O,'Tek tabak kırılmadı. Seninle çalışılır.'],[C,'Tabak sağlam da, adamlar kırılgandı.'],[O,'Hirfanlı\'da bir yerim var, Huzur Adası. Gel, bir teklifim olacak.'],[C,'Teklifi çayla mı kahveyle mi yapacaksın?']]}]},
- {n:'Huzur Adası',at:'osman',pay:6000,steps:[
-  {t:'talk',who:'osman',pos:[234.6,94.6,Math.PI/2],x:'Pavyonun önünde Osman Bey\'le konuş',l:[[O,'Ada bizi bekliyor. Ben önden gidiyorum, sen jet skiyle gel.'],[C,'Jet skiye hiç binmedim.'],[O,'Uno\'nun suda gideni. Fren yok, ona göre.']]},
-  {t:'boat',k:'jetski',p:[560,-417],r:17,x:'Sahilden jet ski al, Huzur Adası\'na git'},
-  {t:'talk',who:'osman',pos:[552.5,-477.5,.2],x:'Villanın önünde Osman Bey\'i bul',l:[[O,'Manzaraya bak Can. Tuz ocağını bana devret, bu ada senin olsun.'],[C,'Ocak benim değil ki. Orası köyün ekmeği.'],[O,'Herkesin bir fiyatı vardır.'],[C,'Bozkırın etiketinde yazmıyor. Çay için sağ ol.'],[O,'Yazık. Çocuklar, misafirimizi uğurlayın!']]},
-  {t:'fight',p:[559,-456],n:3,x:'Osman\'ın adamlarından sıyrıl',taunt:'"Çayını bitirmeden kalkmak ayıptır!"'},
-  {t:'boat',k:'jetski',p:[388,-405],r:24,time:150,late:'Osman\'ın adamları kıyıyı tuttu',x:'Jet skiyle sahile kaç'},
-  {t:'talk',who:'gokce',pos:[349,-455,1.5],x:'Sahil cafesinde Gökçe\'nin yanına git',l:[[G_,'Sırılsıklamsın. Ada nasıldı?'],[C,'Huzur vermiyor. Adını yanlış koymuşlar.'],[G_,'Osman ne istedi?'],[C,'Bozkırı. Etiketi yok dedim.'],[G_,'Otur o zaman. Bu sefer çay sıcak.']],end:G=>{big('Bozkır senin','Bütün bölümler bitti. Yol açık, depo dolu.',7000);AU.fx.ok()}}]}];
-// ---------- telefon: arama ve mesaj metinleri ----------
-// CALLS[kişi] = [[en az bölüm, satırlar], ...]; uyanların en sonuncusu kullanılır
-export const CALLS={
- gokce:[[0,[[G_,'Efendim Can? İşin varsa yüz yüze anlat, meydandayım.'],[C,'İş yok, sesin geldi mi diye baktım.'],[G_,'Geldi. Kapatıyorum, kontörün bitmesin.']]],[4,[[G_,'Tuz\'da rüzgâr yok bugün. Gün batımı güzel olur.'],[C,'Uno\'yu yıkayıp geliyorum.'],[G_,'Yıkama, tuz yine beyazlatır.']]],[8,[[G_,'Can Arslan arıyor. Hayırdır, yine kimi kovaladın?'],[C,'Kimseyi. Bir çay borcun vardı.'],[G_,'O borcun faizi işliyor.']]]],
- berkay:[[0,[[B,'Kardeşim, kahvedeyim. Çay koydurdum, soğutma.'],[C,'Yoldayım.'],[B,'Sen hep yoldasın zaten.']]],[3,[[B,'Yeni türkü yaptım. Adı Uno. Üç akor, tek egzoz.'],[C,'Egzozu ben çalarım.']]]],
- sevda:[[0,[[S,'Oğlum yemek yedin mi?'],[C,'Yedim anne. Pide.'],[S,'Pide yemek sayılmaz. Akşama sulu yemek var.']]],[5,[[S,'Can, atletini giydin mi? Haberlerde rüzgâr dediler.'],[C,'Giydim anne.'],[S,'Sesinden belli, giymemişsin.']]]],
- alev:[[0,[['Alev','Söyle Can, nöbetteyim.'],[C,'Umay nasıl, bir ihtiyacınız var mı?'],['Alev','Umay iyi, seni soruyor. İhtiyaç dersen, liste uzun.']]]],
- osman:[[0,[[O,'Buyur Can kardeşim.'],[C,'Osman Bey, adada bir misafir gecesi yapalım diyorum.'],[O,'Tekne hazır, sofra benden. Kimi göndereyim, onu söyle.']]]],
- riza:[[0,[[K,'Alo? Sesin gelmiyo, motor çalışıyo! Tekne diyosan iskelede.'],[C,'Anladım kaptan, geliyorum.']]]],
- usta:[[0,[[U_,'Selim Oto. Yolda mı kaldın abi? Kıpırdama, aracını yanına getirttiriyorum.']]]],
- taksi:[[0,[[D_,'Taksi durağı buyurun. İki dakikaya ordayız abi, nereye gidiyoruz?']]]],
- pavyon:[[0,[[O,'Bozkır Pavyon, buyurun.'],[C,'Bu akşama bir loca ayır.'],[O,'Sahnenin karşısı senin. Çaylar bizden.']]]]};
-// SMS: hikâyede i. bölüme gelindiğinde düşer
-export const SMS=[[0,S,'Oğlum yola çıktın mı? Telefonu şarja tak. Annen'],[1,S,'Ekmeği iki tane al, biri yolda biter bilirim.'],[2,B,'kardesim kahvedeyim, sazin basina is geldi'],[3,G_,'Dönmüşsün diyorlar. Haber vermek de var bu hayatta.'],[4,Y,'Can yegenim bugday yaniyo bi ugra. Yusuf emmin'],[5,B,'Ocakta gece kamyon var. Telefonda konusmayalim. Not: bunu telefondan yazdim'],[6,'Bilinmeyen','Kamyonu yerine koy Arslan. T.C. (Tilki Cemal, kimlik değil)'],[7,G_,'D750\'de bir Doğan var, çok acelesi var.'],[8,R,'Oğlum adın temiz. Muhtarlığa uğra, mühür yine kayıp.'],[8,K,'KOYUNLAR DAGILDI GEL. KAPTAN RIZA. BUYUK HARF KALDI DUZELTEMIYOM'],[9,B,'dugun var bu aksam!! ceket sart'],[10,O,'Bu akşam misafirimsiniz. Kapıda bekliyorum.'],[11,O,'Ada için hazırlık tamam. Yalnız geliniz.'],[12,S,'Oğlum adada ne işin var, üşütürsün. Eve gel.']];
+export const CAST={riza:{n:'Kaptan Rıza',m:'ciftci',p:[385,-422.4,0]},osman:{n:'Osman Bey',m:'esnaf',p:[234.6,94.6,PI/2]},
+ // yalnız kendi görevlerinde dışarı çıkanlar
+ kemal:{n:'Kemal',m:'sivil',p:[208.6,15.4,PI],g:1,o:{spk:'m3'}},leyla:{n:'Leyla',m:'defne',p:[216,-14.6,.2],g:1,o:{spk:'aylin',look:{sacr:[.42,.24,.13],body:'ofis'}}},alev:{n:'Alev',m:'alev',p:[207,-14.6,0],g:1,o:{spk:'f3',look:{body:'ofis'}}},selim:{n:'Tamirci Selim',m:'esnaf',p:[284.5,106,0],g:1}};
+const WHO={sevda:'annen Sevda',berkay:'Berkay',gokce:'Gökçe',yusuf:'Çiftçi Yusuf',ramazan:'baban',riza:'Kaptan Rıza',osman:'Osman Bey',hasan:'Fırıncı Hasan',kemal:'kardeşin Kemal, okulun önünde',leyla:'kardeşin Leyla, hastanenin önünde',alev:'Alev, hastanenin önünde',selim:'Tamirci Selim'};
 export class Story{
   constructor(G){this.G=G;this.i=0;this.s=-1;this.d={}}
   get m(){return MISSIONS[this.i]}get step(){return this.m?.steps[this.s]}
-  begin(){const m=this.m;if(!m)return;this.s=0;this.G.say=null;big(m.n,'Bölüm '+(this.i+1));this.enter()}
+  // hikâyede bu görev geçildi mi
+  gecti(id){return this.i>sira(id)}
+  // telefon kayıtları görev olayı olur (Lunapark vb.)
+  kanca(){const p=this.G.phone;if(!p||p.kn)return;p.kn=1;const f=p.log;p.log=(t,n)=>{f(t,n);this.event(t)}}
+  saat(a){const h=this.G.sky.hour;if(a&&(h<a[0]||h>a[1])){this.G.setHour(a[2]);toast('Saat ilerledi: '+(a[2]|0)+':'+(a[2]%1?'30':'00'))}}
+  begin(){const m=this.m;if(!m)return;this.kanca();this.saat(m.saat);this.tkp=null;this.s=0;this.G.say=null;big(m.n,'Bölüm '+(this.i+1));this.enter()}
   // kayıttan dönüş: bölüm başa sarmaz
-  devam(s){const m=this.m;if(!m)return;this.s=Math.min(s,m.steps.length-1);this.G.say=null;this.enter()}
-  enter(){const s=this.step,G=this.G,d=this.d={t:0};if(!s)return this.done();G.pathT=0;d.ev={};s.go?.(G);const P=G.P;if(s.who){const n=this.npc(s.who);if(n&&s.pos){n.x=n.hx=s.pos[0];n.z=n.hz=s.pos[1];n.a=n.ha=s.pos[2]}}
+  devam(s){const m=this.m;if(!m)return;this.kanca();this.s=Math.min(s,m.steps.length-1);this.G.say=null;this.enter()}
+  enter(){const s=this.step,G=this.G,d=this.d={t:0};if(!s)return this.done();G.pathT=0;d.ev={};s.go?.(G);const P=G.P;if(s.yan&&!G.yoldas?.yaninda(s.yan)){const n=G.npc[s.yan];if(n&&!n.evde)G.yoldas?.al(s.yan,n)}if(s.who){const n=this.npc(s.who);if(n&&s.pos){n.ev0??=[n.hx,n.hz,n.ha];if(n.esl)G.yoldas?.birak(s.who);n.x=n.hx=s.pos[0];n.z=n.hz=s.pos[1];n.a=n.ha=s.pos[2]}}
     if(s.t=='herd')d.f=new Flock(G,s);if(s.t=='boat'&&!G.boats?.length)toast('Kaptan Rıza seni götürüyor');
     if(s.t=='say')G.dialog(s.l,null,()=>this.next());
-    if(s.t=='fight'){d.e=[];for(let i=0;i<s.n;i++){const a=i/s.n*6.28;d.e.push(G.enemy(['tilkiA','sivil','esnaf','ciftci'][i%4],s.p[0]+Math.cos(a)*2.6,s.p[1]+Math.sin(a)*2.6,{hp:52,dmg:6}))}}
+    if(s.t=='fight'){d.dl=0;this.dalga(s.dalga?s.dalga[0]:s.n)}
     if(s.t=='enter'){d.c=s.spawn?new Car(G.scene,s.k,...s.spawn,{mode:'park',color:'#c8573a',fuel:100}):G.findCar(s.k);d.c.keep=true}
-    if(s.t=='race'){const c=G.P.car;d.i=0;d.r=new Car(G.scene,'dogan',-376,8,-Math.PI/2,{mode:'ai',fuel:999});d.r.arm=0;d.ri=0;d.cd=3.6;if(c){c.x=-376;c.z=20;c.a=-Math.PI/2;c.vx=c.vz=0;c.w=0;c.fuel=Math.max(c.fuel,70);c.place(0)}G.cam.yaw=-Math.PI/2}
+    if(s.t=='race'){const c=G.P.car;d.i=0;const q=s.st||[-376,8,-PI/2],me=s.me||[-376,20,-PI/2];d.r=new Car(G.scene,s.k||'dogan',...q,{mode:'ai',fuel:999});d.r.arm=0;d.ri=0;d.cd=3.6;if(c){[c.x,c.z,c.a]=me;c.vx=c.vz=0;c.w=0;c.fuel=Math.max(c.fuel,70);c.place(0)}G.cam.yaw=me[2]}
     if(s.t=='escape'){G.wanted=s.lv;G.seen=0;big('Aranıyorsun','Gözden kaybol, sokak aralarına gir')}
-    if(s.t=='chase'){d.c=new Car(G.scene,'dogan',HWx,-150,Math.PI,{mode:'ai',fuel:999});d.c.hp=130;d.c.arm=.75;d.wp=0;d.pts=[[264,-300],[264,-600],[256,-600],[256,-160],[256,150],[256,560],[264,560],[264,150],[264,-160]]}
-    if(s.t=='boss'){const c=d.c=this.bc;d.e=[G.enemy('tilki',(c?.x??P.x)+2,(c?.z??P.z)+2.5,{hp:150,dmg:11,boss:1})]}
+    if(s.t=='chase'){d.c=new Car(G.scene,s.k||'dogan',...(s.from||[HWx,-150,PI]),{mode:'ai',fuel:999});d.c.setDriver?.('sivil');d.c.hp=d.hp0=s.hp||130;d.c.arm=.75;d.wp=0;d.pts=s.pts||[[264,-300],[264,-600],[256,-600],[256,-160],[256,150],[256,560],[264,560],[264,150],[264,-160]]}
+    if(s.t=='boss'){const c=d.c=this.bc;d.e=[G.enemy(s.m||'tilki',s.p?s.p[0]:(c?.x??P.x)+2,s.p?s.p[1]:(c?.z??P.z)+2.5,{hp:s.hp||150,dmg:11,boss:1,...(s.ad?{name:s.ad,spk:'m5'}:{})})]}
+    if(s.t=='dagit'){let l=doors.filter(q=>new RegExp(s.kap).test(q.k)).sort((a,b)=>Math.hypot(a.x-s.c[0],a.z-s.c[1])-Math.hypot(b.x-s.c[0],b.z-s.c[1]));if(s.ara){const o=[];for(const q of l)if(o.every(e=>Math.hypot(e.x-q.x,e.z-q.z)>s.ara))o.push(q);l=o}d.pt=l.slice(0,s.n).map(q=>[q.x+Math.sin(q.a||0)*.9,q.z+Math.cos(q.a||0)*.9]);d.i=0}
+    if(s.t=='foto')d.f0=G.stat.foto||0;if(s.t=='balik')d.f0=G.stat.balik||0;if(s.t=='is'){d.f0=G.jobs.done['n_'+s.id]||0;if(G.jobs.c&&G.jobs.c.id!=s.id)G.jobs.cancel()}
+    if(s.t=='takip'){d.pts=route(s.from[0],s.from[1],s.to[0],s.to[1]);const q=this.tkp||[s.from[0],s.from[1],s.from[2],1];d.i=q[3];d.c=new Car(G.scene,s.k,q[0],q[1],q[2],{mode:'ai',fuel:999,color:s.k=='kamyon'?'#4a5a62':'#23262b'});d.c.setDriver?.('sivil');d.c.keep=true;d.bas=0;d.y=d.u=0}
     if(s.t=='final'){G.setHour(17.35)}}
   // hikâye kişisi: yoksa kur
-  npc(k){const G=this.G,c=CAST[k];if(!G.npc[k]&&c&&G.ped){const n=G.npc[k]=G.ped(c.m,c.p[0],c.p[1],c.p[2],{story:true,name:c.n});n.k=k}return G.npc[k]}
+  npc(k){const G=this.G,c=CAST[k];if(!G.npc[k]&&c&&G.ped){const n=G.npc[k]=G.ped(c.m,c.p[0],c.p[1],c.p[2],{story:true,name:c.n,...c.o});n.k=k}return G.npc[k]}
   event(e){const d=this.d;if(d.ev)d.ev[e]=(d.ev[e]||0)+1}
-  next(){this.s++;this.G.save();this.enter()}
-  done(){const m=this.m,G=this.G;G.money+=m.pay;AU.fx.ok();if(m.n!='Bozkır raconu'&&this.i<MISSIONS.length-1)HU.card?.('ok','Görev tamam',m.n+' · +₺'+m.pay.toLocaleString('tr-TR'))??big('Görev tamam','+₺'+m.pay.toLocaleString('tr-TR'));this.i++;this.s=-1;this.d={};G.save();if(this.m?.auto)this.G.after(()=>{if(this.s<0)this.begin()},4200)}
-  fail(why){const G=this.G,d=this.d;big('Olmadı',why);AU.fx.bad();for(const e of d.e||[])e.remove();d.r?.remove();d.f?.remove();if(this.step?.t=='chase'||this.step?.spawn&&d.c&&G.P.car!==d.c)d.c?.remove();this.d={t:0,hold:3};this.G.after(()=>this.enter(),2600)}
-  target(){const s=this.step,d=this.d,G=this.G;if(!s){const m=this.m;if(!m)return null;if(m.at){const n=this.npc(m.at);return n?[n.x,n.z]:null}return null}if(s.t=='talk'){const n=this.npc(s.who);return n?[n.x,n.z]:null}if(s.t=='boat'){const b=G.P.car?.k==s.k?null:nearest(G.boats?.filter(b=>b.k==s.k),G.P);return b?[b.x,b.z]:s.p}if(s.t=='room'||s.t=='wear'){if(G.room)return null;const q=nearest(doors.filter(q=>q.k==(s.k||s.door)),G.P);return q&&[q.x,q.z]}if(s.t=='herd')return d.f?.target();if(s.p&&!(d.e))return s.p;if(d.e){const e=d.e.find(e=>e.hp>0);return e&&[e.x,e.z]}if(s.t=='enter')return d.c&&[d.c.x,d.c.z];if(s.t=='race'&&s.pts[d.i])return s.pts[d.i];if(s.t=='chase'&&d.c)return[d.c.x,d.c.z];if(s.t=='harvest')return[FIELD.x,FIELD.z];return null}
-  text(){const s=this.step,d=this.d,G=this.G,m=this.m;if(!m)return null;if(!s){if(!m.at)return null;const nm=WHO[m.at];return[m.n,'Yeni görev: '+nm+' seni bekliyor','']}let x='';const t=this.target();if(t)x=Math.round(Math.hypot(t[0]-G.P.x,t[1]-G.P.z))+' m';if(s.time)x+=' · '+Math.max(0,Math.ceil(s.time-d.t))+' sn';if(d.e)x='Kalan '+d.e.filter(e=>e.hp>0).length;if(s.t=='herd')x=`Ağılda ${d.f?.in||0}/${s.n}`;if(s.t=='halay'&&d.hs)x='Ritim '+d.hs;if(s.t=='race')x=`Nokta ${Math.min(d.i+1,s.pts.length)}/${s.pts.length} · ${d.i>d.ri||d.i==d.ri&&this.ahead?'Birincisin':'İkincisin'}`;if(s.t=='harvest')x='Biçilen %'+Math.round(Math.min(1,G.world.cutRatio()/s.r)*100);if(s.t=='chase'&&d.c)x='Doğan hasarı %'+Math.round(100-d.c.hp/1.3)+' · '+x;if(s.t=='escape')x=G.seen<2?'Görülüyorsun':'Kayboluyorsun…';return[m.n,s.x||'',x]}
+  // düşman dalgası
+  dalga(n){const G=this.G,s=this.step,d=this.d;for(const e of d.e||[])if(e.hp<=0)G.after(()=>e.remove(),6000);d.e=[];for(let i=0;i<n;i++){const a=i/n*6.28,r=d.dl?9:2.6;d.e.push(G.enemy(['tilkiA','sivil','esnaf','ciftci'][i%4],s.p[0]+Math.cos(a)*r,s.p[1]+Math.sin(a)*r,{hp:52,dmg:6}))}}
+  // adımın geçici araçları
+  temiz(){const d=this.d;for(const c of d.k||[])if(c!==this.G.P.car)c.remove();d.k=null;if(this.step?.t=='takip'&&d.c&&d.c!==this.G.P.car)d.c.remove()}
+  next(){this.temiz();if(this.step?.t=='takip')this.tkp=null;this.s++;this.G.save();this.enter()}
+  // E düğmesine düşen görev eylemleri
+  eylem(){const s=this.step,d=this.d,G=this.G,P=G.P;if(!s||P.id!='can'||G.room||P.car)return null;
+    if(s.t=='dagit'&&d.pt?.[d.i]&&Math.hypot(P.x-d.pt[d.i][0],P.z-d.pt[d.i][1])<2.8)return[s.lab,()=>{P.rig.play([['talk',1],[null,.3]]);AU.fx.kapi?.();HU.sub?.('Komşu',s.s[d.i%s.s.length],3.2);AU.fx.pick();G.pathT=0;if(++d.i>=d.pt.length)this.next()}];
+    if(s.t=='foto'&&Math.hypot(P.x-s.p[0],P.z-s.p[1])<s.r)return['Telefonla fotoğraf çek',()=>import('./phone.js').then(m=>m.photo())];return null}
+  // görevi biten geçici kişiler ve yeri değişenler, uzaklaşınca toparlanır
+  topla(dt){if((this.tT=(this.tT||0)-dt)>0)return;this.tT=1.5;const G=this.G,P=G.P,m=this.m,lz=k=>m&&(m.at==k||this.step&&m.steps.some(q=>q.who==k));
+    for(const k in CAST){const n=G.npc[k];if(CAST[k].g&&n&&!lz(k)&&Math.hypot(n.x-P.x,n.z-P.z)>45){n.remove();delete G.npc[k]}}
+    if(!this.step)for(const k of['gokce','osman']){const n=G.npc[k];if(n?.ev0&&!n.esl&&Math.hypot(n.x-P.x,n.z-P.z)>60){[n.hx,n.hz,n.ha]=n.ev0;n.x=n.hx;n.z=n.hz;n.a=n.ha;n.ev0=null}}}
+  // peşe takılanlar: yandan sıkıştırır, uzaklaşan bırakır
+  pes(dt,n){const G=this.G,P=G.P,d=this.d,c=P.car;d.k??=[];d.kn??=0;d.kt=(d.kt??5)-dt;if(d.kn<n&&d.kt<0&&c&&c.speed>6){d.kt=14;d.kn++;const q=nearRoad(P.x-Math.sin(c.a)*48,P.z-Math.cos(c.a)*48),o=q&&q.d<30?q:{x:P.x-Math.sin(c.a)*48,z:P.z-Math.cos(c.a)*48},e=new Car(G.scene,'sahin',o.x,o.z,c.a,{mode:'ai',fuel:999,color:'#23262b'});e.setDriver?.('sivil');e.vx=c.vx;e.vz=c.vz;e.hp=60;d.k.push(e);toast('Peşine Osman\'ın Şahin\'i takıldı'.replace('Osman\'ın',this.gecti('hesap')?'Osman\'ın':'Tilki\'nin'))}
+    for(const e of[...d.k]){if(e.hp<=0||Math.hypot(e.x-P.x,e.z-P.z)>170){d.k.splice(d.k.indexOf(e),1);if(e.hp>0)e.remove();else{e.mode='park';e.loose=2}continue}e.tune=.95;chase(e,dt,P.x+Math.cos(P.a)*2.2,P.z-Math.sin(P.a)*2.2,{fx:G.fx.crash})}}
+  done(){const m=this.m,G=this.G;G.money+=m.pay;AU.fx.ok();if(this.i<MISSIONS.length-1)HU.card?.('ok','Görev tamam',m.n+' · +₺'+m.pay.toLocaleString('tr-TR'))??big('Görev tamam','+₺'+m.pay.toLocaleString('tr-TR'));this.i++;this.s=-1;this.d={};const g=G.yoldas?.birak('gokce');if(g)g.fixed=0;G.yoldas?.birak('umay')?.remove?.();G.save();if(this.m?.auto)this.G.after(()=>{if(this.s<0)this.begin()},4200)}
+  fail(why){const G=this.G,d=this.d,q=this.step;big('Olmadı',why);AU.fx.bad();if(q?.t=='takip'&&d.c)this.tkp=[d.c.x,d.c.z,d.c.a,d.i];this.temiz();for(const e of d.e||[])e.remove();d.r?.remove();d.f?.remove();if(this.step?.t=='chase'||this.step?.spawn&&d.c&&G.P.car!==d.c)d.c?.remove();this.d={t:0,hold:3};this.G.after(()=>this.enter(),2600)}
+  target(){const s=this.step,d=this.d,G=this.G;if(s?.t=='is'){if(G.jobs.active)return null;const c=nearest(cars.filter(c=>c.k==s.id&&c.mode!='traffic'&&c.hp>0),G.P);return c&&c!==G.P.car?[c.x,c.z]:null}if(s?.t=='dagit')return d.pt?.[d.i]||null;if(s?.any)return G.uno?[G.uno.x,G.uno.z]:null;if(!s){const m=this.m;if(!m)return null;if(m.at){const n=this.npc(m.at);return n?[n.x,n.z]:null}return null}if(s.t=='talk'){const n=this.npc(s.who);return n?[n.x,n.z]:null}if(s.t=='boat'){const b=G.P.car?.k==s.k?null:nearest(G.boats?.filter(b=>b.k==s.k),G.P);return b?[b.x,b.z]:s.p}if(s.t=='room'||s.t=='wear'){if(G.room)return null;const q=nearest(doors.filter(q=>q.k==(s.k||s.door)),G.P);return q&&[q.x,q.z]}if(s.t=='herd')return d.f?.target();if(s.p&&!(d.e))return s.p;if(d.e){const e=d.e.find(e=>e.hp>0);return e&&[e.x,e.z]}if(s.t=='enter')return d.c&&[d.c.x,d.c.z];if(s.t=='race'&&s.pts[d.i])return s.pts[d.i];if((s.t=='chase'||s.t=='takip')&&d.c)return[d.c.x,d.c.z];if(s.t=='harvest')return[FIELD.x,FIELD.z];return null}
+  text(){const s=this.step,d=this.d,G=this.G,m=this.m;if(!m)return null;if(!s){if(!m.at)return null;const nm=WHO[m.at];return[m.n,'Yeni görev: '+nm+' seni bekliyor','']}let x='';const t=this.target();if(t)x=Math.round(Math.hypot(t[0]-G.P.x,t[1]-G.P.z))+' m';if(s.time)x+=' · '+Math.max(0,Math.ceil(s.time-d.t))+' sn';if(d.e)x='Kalan '+d.e.filter(e=>e.hp>0).length;if(s.t=='herd')x=`Ağılda ${d.f?.in||0}/${s.n}`;if(s.t=='halay'&&d.hs)x='Ritim '+d.hs;if(s.t=='race')x=`Nokta ${Math.min(d.i+1,s.pts.length)}/${s.pts.length} · ${d.i>d.ri||d.i==d.ri&&this.ahead?'Birincisin':'İkincisin'}`;if(s.t=='harvest')x='Biçilen %'+Math.round(Math.min(1,G.world.cutRatio()/s.r)*100);if(s.t=='chase'&&d.c)x=(s.ad||'Doğan')+' hasarı %'+Math.round(100-d.c.hp/d.hp0*100)+' · '+x;if(s.dalga)x+=` · Dalga ${(d.dl||0)+1}/${s.dalga.length}`;if(s.t=='dagit')x=`${d.i}/${d.pt?.length} · `+x;if(s.t=='balik')x=`${(G.stat.balik||0)-d.f0}/${s.n} balık · `+x;if(s.t=='takip')x=(d.uy||'Mesafe iyi')+' · '+x;if(s.t=='escape')x=G.seen<2?'Görülüyorsun':'Kayboluyorsun…';return[m.n,s.x||'',x]}
   // görev aracı kalmadıysa bir önceki adıma (araca binme) dön
   yok(k){const P=this.G.P,A=this.arac?.k==k?this.arac:null;if(P.car?.k==k&&P.car.hp>0||(A?A.hp>0&&cars.includes(A):cars.some(c=>c.k==k&&c.mode!='traffic'&&c.hp>0)))return false;if(P.car?.k==k)this.G.exitCar(true);for(const c of cars.filter(c=>c.k==k&&c.mode!='traffic'&&c.hp<=0))c.remove();this.arac=null;this.s--;return true}
-  update(dt){const G=this.G,P=G.P,s=this.step,d=this.d;if(!s||d.hold){return}d.t+=dt;const near=(p,r)=>Math.hypot(P.x-p[0],P.z-p[1])<r;
-    if(s.time&&d.t>s.time)return this.fail(s.late||'Ekmek soğudu, baştan dene');
-    if((s.t=='goto'||s.t=='final')&&near(s.p,s.r)){if(s.t=='final'){const g=G.npc.gokce;g.x=g.hx=-344;g.z=g.hz=1.2;g.a=-1.5}this.next()}
-    else if(s.t=='drive'){if(P.car&&near(s.p,s.r)&&P.car.speed<7&&(!s.veh||P.car.k==s.veh))this.next();else if(s.veh&&this.yok(s.veh))this.fail('Kamyon hurdaya döndü, yenisini al')}
+  update(dt){const G=this.G,P=G.P,s=this.step,d=this.d;this.topla(dt);if(!s||d.hold){return}d.t+=dt;const near=(p,r)=>Math.hypot(P.x-p[0],P.z-p[1])<r;
+    if(s.time&&d.t>s.time)return this.fail(s.late||'Geç kaldın, baştan dene');
+    if((s.t=='goto'||s.t=='final')&&near(s.p,s.r)){if(s.t=='final'){const g=G.npc.gokce;G.yoldas?.birak('gokce');g.ev0??=[g.hx,g.hz,g.ha];g.x=g.hx=-344;g.z=g.hz=1.2;g.a=-1.5}this.next()}
+    else if(s.t=='drive'){if(s.kovala)this.pes(dt,s.kovala);if(s.frensiz&&P.car&&!near(s.p,42)){const c=P.car;if(c.brk&&!d.fu){d.fu=1;toast('Pedal boş! Direksiyonla kurtar')}if(c.speed>1||d.t>4){if(c.vf>-1&&c.vf<11){c.vx+=Math.sin(c.a)*dt*12;c.vz+=Math.cos(c.a)*dt*12}}}if(P.car&&!P.car.s.boat&&near(s.p,s.r)&&P.car.speed<(s.vmax||s.any&&99||7)&&(!s.veh||P.car.k==s.veh))this.next();else if(s.veh&&this.yok(s.veh))this.fail('Araç kullanılamaz oldu, yenisini al')}
     else if(s.t=='enter'){if(P.car&&P.car.k==s.k){this.arac=P.car;this.next()}else if(d.c.hp<=0)this.fail('Araç kullanılamaz hâlde')}
-    else if(s.t=='fight'||s.t=='boss'){if(near([d.e[0].hx,d.e[0].hz],24)&&!d.w){d.w=1;if(s.taunt)toast(s.taunt);for(const e of d.e)e.agro=true}if(d.e.every(e=>e.hp<=0))this.next()}
+    else if(s.t=='fight'||s.t=='boss'){if(near([d.e[0].hx,d.e[0].hz],24)&&!d.w){d.w=1;if(s.taunt)toast(s.taunt);for(const e of d.e)e.agro=true}if(d.e.every(e=>e.hp<=0)){if(s.dalga&&d.dl<s.dalga.length-1){d.dl++;this.dalga(s.dalga[d.dl]);for(const e of d.e)e.agro=true;big('Dalga '+(d.dl+1),'Geliyorlar!',1500)}else this.next()}}
     else if(s.t=='race'){const c=P.car,r=d.r;if(d.cd>0){const o=Math.ceil(d.cd);d.cd-=dt;const n=Math.ceil(d.cd);if(n!=o){if(n>0){big(String(n),'',900);AU.fx.ui()}else{big('Bas gaza!','',1100);AU.fx.ok()}}if(c){c.vx=c.vz=0}return}
-      const p=s.pts[d.i],q=s.pts[d.ri%s.pts.length];if(c&&near(p,14)){d.i++;AU.fx.pick();if(d.i>=s.pts.length){r.remove();return this.next()}}const lead=(d.ri-d.i)*110-(Math.hypot(r.x-q[0],r.z-q[1])-(p?Math.hypot(P.x-p[0],P.z-p[1]):0));this.ahead=lead<0;if(Math.hypot(r.x-q[0],r.z-q[1])<13)d.ri++;if(d.ri>=s.pts.length){r.remove();d.r=null;return this.fail('Tilki senden önce bitirdi')}r.tune=lead>25?.8:lead<-45?1.25:1.05;chase(r,dt,q[0],q[1],{});if(!c&&d.t>16)toast('Yarış araçla olur, bin!')}
-    else if(s.t=='harvest'){if(this.yok('traktor'))return this.fail('Traktör hurdaya döndü, yenisine bin');if(P.car?.k=='traktor'&&!G.romork?.c&&P.car.speed>.6){const c=P.car,f=Math.sin(c.a),e=Math.cos(c.a);let n=0;for(const o of[-1.4,0,1.4])n+=G.world.harvest(c.x+f*2.4+e*o,c.z+e*2.4-f*o,2);if(n){G.fx.straw(c.x+f*2.6,c.y+.8,c.z+e*2.6);if((d.q=(d.q||0)-dt)<0){d.q=.12;AU.fx.harvest()}}}if(G.world.cutRatio()>=s.r)this.next()}
+      const p=s.pts[d.i],q=s.pts[d.ri%s.pts.length];if(c&&near(p,14)){d.i++;AU.fx.pick();if(d.i>=s.pts.length){r.remove();return this.next()}}const lead=(d.ri-d.i)*110-(Math.hypot(r.x-q[0],r.z-q[1])-(p?Math.hypot(P.x-p[0],P.z-p[1]):0));this.ahead=lead<0;if(Math.hypot(r.x-q[0],r.z-q[1])<13)d.ri++;if(d.ri>=s.pts.length){r.remove();d.r=null;return this.fail((s.kim||'Tilki')+' senden önce bitirdi')}r.tune=(lead>25?.8:lead<-45?1.25:1.05)*(s.zor||1);chase(r,dt,q[0],q[1],{});if(!c&&d.t>16)toast('Yarış araçla olur, bin!')}
+    else if(s.t=='harvest'){if(this.yok('bicer'))return this.fail('Biçerdöver bozuldu, yenisine bin');if(P.car?.k=='bicer'&&P.car.dep>.95)P.car.dep=.5;if(G.world.cutRatio()>=s.r)this.next()}
+    else if(s.t=='dal'){if(P.sw?.on&&P.sw.alt&&near(s.p,s.r))d.w=(d.w||0)+dt;if(d.w>.8){AU.fx.pick();this.next()}}
+    else if(s.t=='foto'){if((G.stat.foto||0)>d.f0){if(near(s.p,s.r+4))this.next();else{d.f0=G.stat.foto;toast('Buradan görünmüyor, yaklaş')}}}
+    else if(s.t=='balik'){if((G.stat.balik||0)-d.f0>=s.n&&G.mode=='play')this.next()}
+    else if(s.t=='is'){const j=G.jobs;if((j.done['n_'+s.id]||0)>d.f0){j.cancel();return this.next()}if(!j.c&&P.car?.k==s.id&&P.car.speed<3)j.start(s.id);if(s.kovala&&j.c?.e>=3)this.pes(dt,s.kovala)}
+    else if(s.t=='takip'){const c=d.c,D=Math.hypot(c.x-P.x,c.z-P.z),p=d.pts[Math.min(d.i,d.pts.length-1)];if(!d.bas){c.vx=c.vz=0;if(D<95||d.t>70)d.bas=1;else return}
+      if(Math.hypot(c.x-p[0],c.z-p[1])<12)d.i++;if(d.i>=d.pts.length){c.vx=c.vz=0;return this.next()}c.tune=(s.k=='kamyon'?.52:.36)*(D>95?.6:1);chase(c,dt,p[0],p[1],{});d.st=c.speed<1.2?(d.st||0)+dt:0;if(c.hp<60)c.hp=100;if(d.st>6){d.st=0;const l=Math.hypot(p[0]-c.x,p[1]-c.z)||1,k=Math.min(9,l);c.x+=(p[0]-c.x)/l*k;c.z+=(p[1]-c.z)/l*k;c.a=Math.atan2(p[0]-c.x,p[1]-c.z);c.vx=c.vz=0;c.place(0)}
+      d.y=D<13?d.y+dt:Math.max(0,d.y-dt);d.u=D>165?d.u+dt:0;d.uy=D<13?'Çok yakınsın!':D>120?'Uzaklaşıyor!':'';if(d.y>3.5)return this.fail('Fark edildin, biraz geriden gel');if(d.u>7)return this.fail('İzi kaybettin, tekrar yakala')}
     else if(s.t=='escape'){if(G.wanted<=0)this.next()}
     else if(s.t=='boat'){if(!G.boats?.length){if(d.t>3){P.x=s.p[0];P.z=s.p[1];this.next()}}else if(near(s.p,s.r)&&(!P.car||P.car.k==s.k&&P.car.speed<5))this.next()}
     else if(s.t=='room'){if(s.out?!G.room:G.room?.k==s.k)this.next()}
     else if(s.t=='wear'){if(d.ev[s.ev]||s.f?.(G))if(!G.room||G.mode=='play')this.next()}
-    else if(s.t=='wait'){if(d.ev[s.ev])d.w=(d.w||0)+dt;if(d.w>s.sec||s.max&&d.t>s.max||s.f?.(G,d))this.next()}
+    else if(s.t=='wait'){if(s.oy&&G.mode!='play')return;if(d.ev[s.ev])d.w=(d.w||0)+dt;if(d.w>(s.sec||0)||s.max&&d.t>s.max||s.f?.(G,d))this.next()}
     else if(s.t=='herd'){d.f.update(dt);if(d.f.in>=s.n){AU.fx.ok();this.next()}}
     else if(s.t=='halay'){if(!d.go&&near(s.p,6)&&!P.car){d.go=1;halay(G,s,d,()=>this.next())}}
-    else if(s.t=='chase'){const c=d.c,p=d.pts[d.wp%d.pts.length];if(Math.hypot(c.x-p[0],c.z-p[1])<26)d.wp++;const D=Math.hypot(c.x-P.x,c.z-P.z);c.tune=D<25?.88:D>110?.42:.7;if(c.hp>0)chase(c,dt,p[0],p[1],{fx:G.fx.crash});else{c.vx=c.vz=0;c.mode='park';this.bc=c;return this.next()}if(D<400)d.yk=1;else if(D>420&&d.yk)return this.fail('Tilki Ankara yolunda kayboldu')}}
+    else if(s.t=='chase'){const c=d.c,p=d.pts[d.wp%d.pts.length];if(Math.hypot(c.x-p[0],c.z-p[1])<26)d.wp++;const D=Math.hypot(c.x-P.x,c.z-P.z);c.tune=D<25?.88:D>110?.42:.7;if(c.hp>0)chase(c,dt,p[0],p[1],{fx:G.fx.crash});else{c.vx=c.vz=0;c.mode='park';this.bc=c;return this.next()}if(D<400)d.yk=1;else if(D>420&&d.yk)return this.fail(s.lost||'Tilki Ankara yolunda kayboldu')}}
 }
 
 const nearest=(l,P)=>{let b=null,bd=1e9;for(const o of l||[]){const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=o}}return b};

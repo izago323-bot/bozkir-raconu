@@ -12,6 +12,7 @@ export async function loadPeople(base,onBytes){
   for(const s of[can,kz,hd])s.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material,n=o.name;if(!m.userData.p){m.userData.p=1;
     if(/hair|brow|lash|beard/.test(n)){m.side=T.DoubleSide;m.envMapIntensity=.7;if(m.alphaTest)m.alphaTest=.3}
     if(/lash|brow|eye|beard/.test(n))o.castShadow=false;patch(m)}else if(/lash|brow|eye|beard/.test(n))o.castShadow=false});
+  kz.traverse?.(o=>{if(o.isMesh&&/_c_female_0$/.test(o.name))cocukGovde(o)});
   lib.can=can;lib.heads={};for(const h of[...hd.children]){lib.heads[h.name]=h;handMorph(h);faceMorph(h)}kizKur(kz)
 }
 // Yüz biçimleri çalışma anında üretilir: [0] göz kapanışı, [1] ağız açılışı
@@ -72,6 +73,8 @@ let scG;
 function scarf(c){if(!scG){scG=new T.TorusGeometry(.064,.021,14,48);const p=scG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(y,x),k=1+Math.sin(a*3+z*90)*.05+Math.sin(a*9+z*160)*.025;p.setXYZ(i,x*k*1.02,z*1.25+(y<0?y*.22:0)+Math.sin(a*5)*.004,-y*k*.98)}scG.computeVertexNormals()}
   const g=new T.Group(),m=patch(new T.MeshStandardMaterial({color:c||'#a3211b',roughness:.95,side:T.DoubleSide}));for(const[y,r,s]of[[-.02,.25,1.08],[.01,2.1,.94]]){const o=new T.Mesh(scG,m);o.position.y=y;o.rotation.y=(r-.25)*.12;o.scale.setScalar(s);o.castShadow=o.receiveShadow=true;g.add(o)}return g}
 export const lib_=()=>lib;
+// çocuk gövdesi: göğüs düz, bel ve omuz düz iner
+function cocukGovde(o){const p=o.geometry.attributes.position,n=o.geometry.attributes.normal;if(o.geometry.userData.cg)return;o.geometry.userData.cg=1;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),ax=Math.abs(x);if(y<-.55||y>.72||ax>.6||z<.02)continue;const k=Math.min(1,(y+.55)/.35)*Math.min(1,(.72-y)/.2)*Math.min(1,(.6-ax)/.15),t=Math.min(1,ax/.5),on=(.335-.07*Math.max(0,y-.1)/.5)*Math.sqrt(1-t*t*.8);p.setZ(i,z+(Math.min(z,on)-z)*k);if(n&&k>0){const q=x*1.3,l=Math.hypot(q,1);n.setXYZ(i,n.getX(i)*(1-k)+q/l*k,n.getY(i)*(1-k*.85),n.getZ(i)*(1-k)+k/l)}}p.needsUpdate=true;if(n)n.needsUpdate=true}
 const KIDS=new Set(['umay','ogrenci','cocuk']);
 export function makePerson(kind,look){
   const g=new T.Group();let m;

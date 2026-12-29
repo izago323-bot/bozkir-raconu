@@ -92,7 +92,7 @@ export function teker(R,w,tip='celik'){tip=TIP[tip]||tip;const g=[],Y=[],k='#1b1
   const y=mg(Y.map(ni));return mg([...g.map(ni),y,ayna(y)])}
 
 // ================= ORTAK KABİN İÇİ =================
-const IN={tir:['#24262a','#3a3d44','#8c2a22','#4a4d52','#cfc8b8'],itfaiye:['#23262a','#2b2c30','#8c2a22','#34383c','#b3aea0'],dolmus:['#2b2d30','#2f5270','#c8a23c','#3d4043','#c2bfb4'],kamyon:['#23262a','#6a2a22','#c9b68c','#34383c','#b3aea0']};
+const IN={kurtarici:['#24262a','#3a3228','#8a6a2a','#383c40','#b9b2a2'],tir:['#24262a','#3a3d44','#8c2a22','#4a4d52','#cfc8b8'],itfaiye:['#23262a','#2b2c30','#8c2a22','#34383c','#b3aea0'],dolmus:['#2b2d30','#2f5270','#c8a23c','#3d4043','#c2bfb4'],kamyon:['#23262a','#6a2a22','#c9b68c','#34383c','#b3aea0']};
 const koltuk=(G,IC,x,z,y,w=.46,d=2)=>{G.push(rbx(w,.12,.5,x,y-.05,z+.12,IC[1],-.08,.035,d),rbx(w*.5,.02,.44,x,y+.012,z+.12,IC[2],-.08,.008,1),rbx(w,.6,.13,x,y+.3,z-.21,IC[1],-.2,.045,d),rbx(w*.5,.5,.02,x,y+.3,z-.142,IC[2],-.2,.008,1),rbx(w*.55,.15,.09,x,y+.69,z-.32,IC[1],-.12,.035,d));for(const q of[-.05,.05])G.push(rod([x+q,y+.56,z-.27],[x+q,y+.66,z-.31],.006,'#b9bcc0',5))};
 // göğüs, gösterge siperi, konsol, torpido, vites, pedallar, ayna, nazar boncuğu
 function gogus(G,s,IC,o){const df=s.seat[1]+.66,W=s.W,dw=W-.26,zf=o.zf,dc=(zf+df)/2,dd=zf-df,sx=s.seat[0],by=s.belt,bk='#141416',ch='#c9ccd0',fy=o.fy;
