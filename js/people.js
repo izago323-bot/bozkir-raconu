@@ -87,16 +87,17 @@ function scarf(c){if(!scG){scG=new T.TorusGeometry(.064,.021,14,48);const p=scG.
 export const lib_=()=>lib;
 // çocuk gövdesi: göğüs düz, bel ve omuz düz iner
 function cocukGovde(o){const p=o.geometry.attributes.position,n=o.geometry.attributes.normal;if(o.geometry.userData.cg)return;o.geometry.userData.cg=1;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),ax=Math.abs(x);if(y<-.55||y>.72||ax>.6||z<.02)continue;const k=Math.min(1,(y+.55)/.35)*Math.min(1,(.72-y)/.2)*Math.min(1,(.6-ax)/.15),t=Math.min(1,ax/.5),on=(.335-.07*Math.max(0,y-.1)/.5)*Math.sqrt(1-t*t*.8);p.setZ(i,z+(Math.min(z,on)-z)*k);if(n&&k>0){const q=x*1.3,l=Math.hypot(q,1);n.setXYZ(i,n.getX(i)*(1-k)+q/l*k,n.getY(i)*(1-k*.85),n.getZ(i)*(1-k)+k/l)}}p.needsUpdate=true;if(n)n.needsUpdate=true}
-const KIDS=new Set(['umay','ogrenci','cocuk']);
+const KIDS=new Set(['umay','ogrenci','cocuk','eymen']);export const OZEL={},kiz_=(k,l)=>kiz(k,l);
 export function makePerson(kind,look){
   const g=new T.Group();let m;
   if(kind=='can')m=SK.clone(lib.can); // Can: kullanıcı modeli, olduğu gibi
+  else if(OZEL[kind])m=OZEL[kind](look);
   else if(KDEF[kind]){m=kiz(kind,look);const k=.1*KBOY[kind];m.scale.setScalar(k);m.position.y=-m.userData.foot*k;
     if(look?.scarf){g.add(m);m.updateMatrixWorld(true);let nk;m.traverse(o=>{if(o.isBone&&/^Neck/.test(o.name))nk=o});const sc=scarf(look.scarf);nk.getWorldPosition(sc.position);sc.position.y+=.012;sc.position.z+=.012;sc.scale.set(1.12,1.1,1.12);g.add(sc);sc.updateMatrixWorld(true);nk.attach(sc)}}
   else{m=SK.clone(lib.heads[kind]||lib.heads.sivil);const f=m.userData.foot;m.scale.setScalar(.1);m.position.y=-f*.1;}
   g.add(m);const rig=new Rig(g,m,kind);
   if(/_c$/.test(m.userData.kiy||'')||KIDS.has(kind))rig.b[5].scale.setScalar(1.13); // çocuk oranı: baş gövdeye göre iri
-  return rig}
+  return OZEL[kind]?OZEL[kind].son(rig):rig}
 
 const P0=new T.Vector3,P1=new T.Vector3,P2=new T.Vector3,P3=new T.Vector3,P4=new T.Vector3,P5=new T.Vector3;const q1=new T.Quaternion,q2=new T.Quaternion,q3=new T.Quaternion,v1=new T.Vector3,e1=new T.Euler;
 function sample(c,t,out){const n=c.n-1;let f=((t/c.dur)%1+1)%1*n;const i=Math.floor(f),u=f-i,a=i*22*4,b=((i+1)%c.n)*22*4,q=c.q;

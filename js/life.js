@@ -156,4 +156,4 @@ function* koltuk(s){const L0=P.id!='can',R0=cur.R,kd=s,b=R0.peds.find(p=>/Berber
 // ---------- ihtiyaçlar ----------
 let nT=0;export function needTick(dt){const N=G.need;if(!G.gercek)return;const k=G.P.v>3&&!G.P.car?1.8:1;N.su=clamp(N.su-dt*k/900);N.tok=clamp(N.tok-dt*k/1300);N.temiz=clamp(N.temiz-dt/2200);const h=G.sky.hour;N.uyku=clamp(N.uyku-dt*(h>22||h<6?1.8:1)/1700);const lo=Math.min(N.su,N.tok);if(lo<.12&&G.P.st>.5)G.P.st=.5;if((nT-=dt)<0){nT=70+R()*50;const c=N.su<.2?'susuz':N.tok<.2?'aclik':N.uyku<.18?'uyku':N.temiz<.15?'kirli':null;if(c)C.mono?.(c)}}
 // sofra.js, konuk.js, evler.js sahne yardımcıları
-export const EVX={carry,drop,icYe,w,tw,turn,sitAt,hand,mouth,need,snd,otur,fadeRun,cik,SP};
+export const EVX={go,carry,drop,icYe,w,tw,turn,sitAt,hand,mouth,need,snd,otur,fadeRun,cik,SP};

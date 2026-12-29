@@ -52,7 +52,7 @@ const git=p=>{if(!p)return;const i=G.peds.indexOf(p);p.remove?.();if(G.peds.incl
 function* sec(t,s,L){let a=null;const K=L.map((q,j)=>[q,j]).sort(()=>R0()-.5);G.shop(t,s,()=>K.map(([q,j])=>[q,0,()=>{a=j;C.closeShop()}]),1);while(a===null&&G.mode=='shop')yield;yield*w(.15);return a??-1}
 const kamera=(x,y,z,tx,ty,tz,f=46,k=4)=>{const a=W(x,z),b=W(tx,tz);G.sCam=(dt,cam)=>cam(a[0]+Math.sin(G.time*.25)*.05,y,a[1],b[0],ty,b[1],f,k,dt)};
 // zamanlama: çubuk yeşile gelince dokun. n tur, hız artar; 0-1 başarı
-function* zaman(n,yaz,hiz=.62,f){let ok=0;yield*w(.35);for(let i=0;i<n;i++){let u=0,v=null;const h=hiz+i*.045,lo=.6,hi=.86;while(v===null){const dt=yield;u+=dt*h;H.bar((u>lo&&u<hi?'ŞİMDİ! ':'')+yaz(i)+' · '+(H.I.touch?'dokun':'E'),Math.min(1,u));if(H.tap('act')|H.tap('hit')|H.tap('jump'))v=u;else if(u>=1)v=1;f?.(u,i)}const g=v>lo-.03&&v<hi+.03;if(g){ok++;biip(1180,.07)}else biip(240,.16);yield*w(.28)}H.bar(null);return ok/n}
+export function* zaman(n,yaz,hiz=.62,f){let ok=0;yield*w(.35);for(let i=0;i<n;i++){let u=0,v=null;const h=hiz+i*.045,lo=.6,hi=.86;while(v===null){const dt=yield;u+=dt*h;H.bar((u>lo&&u<hi?'ŞİMDİ! ':'')+yaz(i)+' · '+(H.I.touch?'dokun':'E'),Math.min(1,u));if(H.tap('act')|H.tap('hit')|H.tap('jump'))v=u;else if(u>=1)v=1;f?.(u,i)}const g=v>lo-.03&&v<hi+.03;if(g){ok++;biip(1180,.07)}else biip(240,.16);yield*w(.28)}H.bar(null);return ok/n}
 // ---- 1) oda: şikâyet, muayene, teşhis, reçete
 const VAKA=[
  ['Üç gündür boğazım yanıyor hocam, yutkunamıyorum.','Boğazına bak','Bademcikler kızarık ve şiş, ateş 38,5.','Bademcik iltihabı','İlaç yaz, bol sıvı ve istirahat'],

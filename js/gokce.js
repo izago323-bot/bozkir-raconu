@@ -24,7 +24,7 @@ export const gorev=(n,isim,swap)=>['Görevi sor: '+isim,()=>{const l=GS.find(g=>
 // telefonda
 const TR={sevda:[['Sevda','Gökçe kızım, sesini duymak ne güzel.'],['Gökçe','Nasılsın Sevda teyze?'],['Sevda','İyiyim kızım. Can\'a söyle, atletini giysin.']],berkay:[['Berkay','Gökçe, haber mi soracaksın, türkü mü?'],['Gökçe','İkisi de olur.'],['Berkay','Akşam kahveye gel, ikisi de orada.']],riza:[['Kaptan Rıza','Gökçe, göl bugün sakin. Fotoğraf çekeceksen tam zamanı.'],['Gökçe','Geliyorum kaptan.']],usta:[['Usta','Selim Oto. Yolda mı kaldın Gökçe Hanım? Bekle, kurtarıcı hazır.']],taksi:[['Taksi durağı','Taksi durağı buyurun. Nereye gidiyoruz Gökçe Hanım?']],can:[['Can','Efendim Gökçe?'],['Gökçe','Neredesin?'],['Can','Buralardayım. Haritaya işaretledim, istersen gel.']]};
 export const telefon=k=>ben()?TR[k]||null:null;
-export const rehberde=k=>!ben()?k!='can':!/^(gokce|alev|umay|osman)$/.test(k);
+export const rehberde=k=>!ben()?k!='can':!/^(gokce|alev|umay|osman|eymen)$/.test(k);
 export function telBitti(k){if(k!='can'||!ben())return false;const n=G.npc?.can;if(n){G.setWp?.(n.x,n.z);H.toast('Can haritada işaretlendi')}return true}
 // Can: oyuncu uzaklaşınca bıraktığı yerde dikilmez, kahvenin önüne ya da eve geçer (gece aile.js eve sokar)
 const YK=[[4,6],[-4,6],[6,3],[-6,4],[7,-5],[-7,-5],[9,8]];

@@ -96,14 +96,14 @@ export function* kalk(){const P=G.P;let b=P.otS;if(!b)return;P.otS=null;b=bosYer
 // yakın plan: masanın karşı çaprazından
 export const yakin=(d=1.3,s=.2,h=1.5,f=40)=>{let t=0;return(dt,cam)=>{const P=G.P;t+=dt;const a=P.a+s+Math.sin(t*.25)*.12,x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,y=P.y+h,k=Math.max(.45,ray(P.x,y,P.z,x,y,z,.12));cam(P.x+(x-P.x)*k,y,P.z+(z-P.z)*k,P.x,P.y+(P.ry<-.1?.96:1.2),P.z,f/Math.pow(k,.6),t<.05?99:5,dt)}};
 // Tek kişilik yemek: s koltuk ya da null (ayakta, tabak elde)
-export function* ye(tur,o={}){const P=G.P;P.v=0;let y;G.sCam=yakin(o.d,o.s);const yk=YEMEK[tur]||YEMEK.kuru;
-  if(o.masa){const s=Math.sin(P.a),q=Math.cos(P.a),f=o.f??.46,yer=V(P.x+s*f,o.masa,P.z+q*f),by=V(P.x+s*(f+.14)+q*.2,o.masa,P.z+q*(f+.14)-s*.2);y=new Yiyen(P.rig,{tabak:tabak(tur),yer,bardak:bardak(o.b||'su'),by,ekmek:!yk.kase||1,ses:1,gec:.5,n:o.n||8})}
+export function* ye(tur,o={}){const P=G.P;P.v=0;let y;G.sCam=yakin(o.d,o.s,o.h);const yk=YEMEK[tur]||YEMEK.kuru;
+  if(o.masa){if(!G.room)o={...o,masa:(P.mY??P.y)+o.masa+.008};const s=Math.sin(P.a),q=Math.cos(P.a),f=o.f??.46,yer=V(P.x+s*f,o.masa,P.z+q*f),by=V(P.x+s*(f+.14)+q*.2,o.masa,P.z+q*(f+.14)-s*.2);y=new Yiyen(P.rig,{tabak:tabak(tur),yer,bardak:bardak(o.b||'su'),by,ekmek:!yk.kase||1,ses:1,gec:.5,n:o.n||8})}
   else y=new Yiyen(P.rig,{tabak:tabak(tur),elde:1,ses:1,gec:.5,n:o.n||7});
   let t=0,i=0;while(y.suruyor&&t<60){const dt=yield;t+=dt;H.bar?.(yk.n,1-y.tabak.u);if(o.laf&&t>5+i*7&&i<o.laf.length){const[a,b]=o.laf[i++],k=kisi(a);if(k){const s=VO.say(b,k===P?P.id:k.spk,null);k.rig.talk=s.dur;H.sub(a,b,s.dur+.6)}}}
   H.bar?.(null);yield*w(.4);need({tok:o.tok??.9,su:o.masa?.35:.05,hp:45});if(G.stat)G.stat.ye=(G.stat.ye||0)+1;P.rig.smile=.8;y.sil();G.sCam=null}
 // eski yemek() yerine: lokanta masası, evin masası ya da ayakta
 const AD=Object.fromEntries(Object.entries(YEMEK).map(([k,v])=>[v.n,k]));
-function* yemek(ne){const P=G.P,m=G.room?.R.masa;if(typeof ne=='string'){yield*ye(AD[ne]||ne,{masa:.772,f:.5,b:'ayran'});H.toast('Ellerine sağlık, doydun');return}
+function* yemek(ne){const P=G.P,m=G.room?.R.masa;if(typeof ne=='string'){yield*ye(AD[ne]||ne,{masa:.772,f:.5,b:'ayran',...(G.room?{}:{d:1.45,s:.55,h:1.8,...(P.mY!=null?{f:.58}:{})})});H.toast('Ellerine sağlık, doydun');return}
   const tur='menemen';if(m&&!P.car){if(sf)yield*fadeRun(topla,.3);const s=m.k[0];yield*sandalye(s);yield*ye(tur,{masa:m.y,f:s.f});yield*kalk()}else yield*ye(tur,{});H.toast('Ellerine sağlık, doydun')}
 // ---------- aile sofrası ----------
 const RA='Ramazan',SE='Sevda',LE='Leyla',KE='Kemal',CA='Can',GO='Gökçe';
