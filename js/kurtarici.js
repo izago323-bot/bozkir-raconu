@@ -3,7 +3,7 @@ import * as T from 'three';import {patch,canvasTex,clamp,lerp,sm,adiff} from './
 const PI=Math.PI,R=Math.random,sin=Math.sin,cos=Math.cos,pick=a=>a[R()*a.length|0],D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),TL=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
 let G,C,H,EV=null,S=null,ev0=null,ipM=null,son=null;const EVX=284,EVZ=121,EVA=-PI/2,IN_=[290,108],SLOT=[[297,104],[297,110],[297,117],[288,100]];
 const PY=1.0,PZ=-3,KUY=.9,KAY=2.5,UZ=5.3,EG=.325;// mafsal y,z; kuyruk payı, kayma, platform boyu, eğim
-const agir=c=>c.s.boat||/^(tir|kamyon|kurtarici|dolmus|itfaiye|ambulans|bicer|traktor)$/.test(c.k);
+const agir=c=>c.s.boat||/^(tir|kamyon|kurtarici|dolmus|itfaiye|ambulans|cevik|bicer|traktor)$/.test(c.k);
 // ---------- araç: platform, vinç, tepe lambası ----------
 let g1=null,g2=null,yz=null,yk=null;
 SPEC.kurtarici.sus=c=>{const sr='#e8b01c',k='#1d1f22',m0='#8e979c',o={roughness:.45,metalness:.3};
@@ -73,7 +73,7 @@ function servisTick(dt){const s=S,c=s.c,q=s.q,P=G.P,uz=D(c,P);s.t+=dt;if(s.fd>0&
   else{if(uz>60||s.t>18){eve();return}if(!s.ev){if(git(dt,[[EVX+5,EVZ]],12,.4))s.ev=1}else{c.vx=c.vz=0;const k=Math.min(1,dt*2);c.x=lerp(c.x,EVX,k);c.z=lerp(c.z,EVZ,k);c.a+=adiff(c.a,EVA)*k;c.place(0);if(Math.hypot(c.x-EVX,c.z-EVZ)<.1&&Math.abs(adiff(c.a,EVA))<.02)eve()}}}
 // ---------- eylemler ----------
 const uygun=c=>{let b=null,bd=19;for(const q of cars){if(q===c||agir(q)||q.fiyat||q.cop||q.tasi||q.isAriza==2||q.mode!='park'||q.speed>.6)continue;const dx=q.x-c.x,dz=q.z-c.z,d=Math.hypot(dx,dz)+(q.isAriza?-6:0);if(d<bd){bd=d;b=[q,dx*sin(c.a)+dz*cos(c.a),dx*cos(c.a)-dz*sin(c.a)]}}return b};
-function sahne(c,g,f){basla(c,g,f);G.LF.act((function*(){let t=0;G.sCam=(dt,cam)=>{const a=c.a+PI*.66+t*.05,r=11.5;cam(c.x+sin(a)*r,c.y+4.2,c.z+cos(a)*r,c.x-sin(c.a)*3.6,c.y+1.1,c.z-cos(c.a)*3.6,46,t<.05?99:4,dt)};while(c.seq&&t<60)t+=yield})(),{noskip:1})}
+function sahne(c,g,f){basla(c,g,f);G.LF.act((function*(){let t=0;G.sCam=(dt,cam)=>{const a=c.a+PI*.66+t*.05,r=11.5;cam(c.x+sin(a)*r,c.y+4.2,c.z+cos(a)*r,c.x-sin(c.a)*3.6,c.y+1.1,c.z-cos(c.a)*3.6,46,t<.05?99:4,dt)};while(c.seq&&t<60)t+=yield;G.cam.yaw=c.a})(),{noskip:1})}
 export function eylem(){const c=G.P.car;if(c?.k!='kurtarici'||c.speed>1.2||G.room||c.seq)return null;const is=G.jobs?.c?.id=='kurtarma';if(c.yuk){const A=yer(c,PZ-KUY-KAY-3),tm=Math.hypot(c.x-296,c.z-108)<32;if(is&&c.yuk.c.isAriza&&!tm)return null;return['Arabayı indir',()=>{if(collide(A.x,A.z,1.1,c.y+.4).hit||cars.some(q=>q!==c&&Math.hypot(q.x-A.x,q.z-A.z)<3.6)){H.toast('Arkanda yer yok, biraz ilerle');return}const q=c.yuk.c;sahne(c,indirS(c),()=>{if(is&&q.isAriza)G.jobs.krIndi(q);else if(tm&&bozuk(q))H.toast('Usta bakar: aracı Oto sanayi yazısına çek')})}]}
   const b=uygun(c);if(!b)return null;const[q,f,y]=b;if(!q.isAriza&&(is||Math.hypot(f,y)>12||f>-4))return null;return['Arabayı yükle',()=>{if(f>-q.s.L/2-2.2){H.toast('Aracın önüne geç, arkanı ona ver',3600);return}sahne(c,yukleS(c,q),()=>{if(q.isAriza)G.jobs.krBin(q)})}]}
 export function yaya(){const P=G.P;if(G.room||P.car||P.sw?.on)return null;if(S&&(S.s==2||S.s==3&&S.c.speed<2)&&D(S.c,P)<17)return['Kurtarıcıya bin',()=>{S.bin=1;G.LF.act(binS(),{noskip:1})}];if(S)return null;const c=cars.find(c=>bozuk(c)&&!agir(c)&&!c.isAriza&&!c.fiyat&&(c.own||c.kay||c===son?.c)&&D(c,P)<(c.batik?9:5));if(!c||doors.some(d=>Math.hypot(d.x-P.x,d.z-P.z)<1.6))return null;return['Kurtarıcı çağır',menu]}

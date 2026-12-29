@@ -169,4 +169,4 @@ body:has(.pane:not([hidden])) #ntf,body:has(#menu:not([hidden])) #ntf{visibility
 #drb{position:absolute;inset:0;pointer-events:none;overflow:hidden}#drb[hidden]{display:none}#drb svg{position:absolute;inset:0;width:100%;height:100%}#drb>b{position:absolute;left:50%;top:calc(12px + var(--st));translate:-50%;color:#e8f3d8;font-size:18px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000;white-space:nowrap}#drb>div{position:absolute;left:50%;bottom:calc(10px + var(--sb,0px));translate:-50%;display:flex;gap:10px;align-items:center;pointer-events:auto}#drb button{min-width:52px;min-height:48px;padding:0 16px;border-radius:24px;border:1.5px solid rgba(251,243,228,.4);background:rgba(20,13,10,.72);color:#fbf3e4;font-size:22px;font-weight:700}#drb #drK{font-size:17px}#drb span{min-width:46px;text-align:center;color:#fbf3e4;font-size:20px;font-weight:700}
 
 /* dürbünde bildirim görünmez, dokunuşu da tutmaz */
-body:has(#drb:not([hidden])) #ntf{visibility:hidden;transition:none}
+body:has(#drb:not([hidden]),#dress:not([hidden])) #ntf{visibility:hidden;transition:none}

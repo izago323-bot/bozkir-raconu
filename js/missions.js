@@ -6,7 +6,7 @@ const PI=Math.PI;
 // Sonradan sahneye giren hikâye kişileri: G.npc'de yoksa ilk gerektiğinde G.ped ile kurulur
 export const CAST={riza:{n:'Kaptan Rıza',m:'ciftci',p:[385,-422.4,0]},osman:{n:'Osman Bey',m:'esnaf',p:[234.6,94.6,PI/2]},
  // yalnız kendi görevlerinde dışarı çıkanlar
- kemal:{n:'Kemal',m:'sivil',p:[208.6,15.4,PI],g:1,o:{spk:'m3'}},leyla:{n:'Leyla',m:'defne',p:[216,-14.6,.2],g:1,o:{spk:'aylin',look:{sacr:[.42,.24,.13],body:'ofis'}}},alev:{n:'Alev',m:'alev',p:[207,-14.6,0],g:1,o:{spk:'f3',look:{body:'ofis'}}},selim:{n:'Tamirci Selim',m:'esnaf',p:[284.5,106,0],g:1}};
+ kemal:{n:'Kemal',m:'sivil',p:[208.6,15.4,PI],g:1,o:{spk:'m3'}},leyla:{n:'Leyla',m:'leyla',p:[216,-14.6,.2],g:1,o:{spk:'aylin',look:{sacr:[.42,.24,.13],body:'ofis'}}},alev:{n:'Alev',m:'alev',p:[207,-14.6,0],g:1,o:{spk:'f3',look:{body:'ofis'}}},selim:{n:'Tamirci Selim',m:'esnaf',p:[284.5,106,0],g:1}};
 const WHO={sevda:'annen Sevda',berkay:'Berkay',gokce:'Gökçe',yusuf:'Çiftçi Yusuf',ramazan:'baban',riza:'Kaptan Rıza',osman:'Osman Bey',hasan:'Fırıncı Hasan',kemal:'kardeşin Kemal, okulun önünde',leyla:'kardeşin Leyla, hastanenin önünde',alev:'Alev, hastanenin önünde',selim:'Tamirci Selim'};
 export class Story{
   constructor(G){this.G=G;this.i=0;this.s=-1;this.d={}}

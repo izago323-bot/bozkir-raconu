@@ -31,7 +31,7 @@ function yorgan(w,l,c){const g=new T.PlaneGeometry(w,l,14,18).rotateX(-PI/2),p=g
   const k=new T.Mesh(new T.PlaneGeometry(w*.98,.24,10,1).rotateX(-PI/2),patch(new T.MeshStandardMaterial({color:'#f3ece0',roughness:.95,side:2})));const q=k.geometry.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i)/(w/2);q.setY(i,.012+.29*(1-Math.pow(Math.abs(x),3.2)))}k.geometry.computeVertexNormals();k.position.z=-l/2+.13;m.add(k);return m}
 // yatak yerleri: x,z,a,yükseklik,yorgan rengi
 const YER={buyuk1:[-4.48,-3.3,0,.46,'#9c3b2f'],buyuk2:[-3.7,-3.3,0,.46,'#9c3b2f'],tek:[5.15,-3.35,0,.46,'#3f6b72'],kanepe:[-3.35,3.66,PI/2,.42,'#6a7a4a'],koltuk:[-5.24,1.95,0,.42,'#b06a3a']};
-const EVDE={can:[['sevda','Sevda','buyuk1',[-5.22,1.55,PI/2]],['ramazan','Ramazan','buyuk2',[-2.72,3.62,PI]],['defne','Leyla','koltuk',null],['sivil','Kemal','kanepe',null]]};
+const EVDE={can:[['sevda','Sevda','buyuk1',[-5.22,1.55,PI/2]],['ramazan','Ramazan','buyuk2',[-2.72,3.62,PI]],['leyla','Leyla','koltuk',null],['sivil','Kemal','kanepe',null]]};
 function koy(r,p,yer,uyu){const[x,z,a,y]=yer,[X,Z]=r.w(x,z);p.yed??={x:p.x,z:p.z,a:p.a,sit:p.sit,pose:p.pose,y0:p.y0,sohbet:p.sohbet};Object.assign(p,uyu?{sit:0,pose:'lie',y0:y+.12,uyur:1}:{sit:-.43,pose:'couch',y0:0,uyur:0},{x:X,z:Z,hx:X,hz:Z,a:a+r.rot,ha:a+r.rot,so:undefined,up:0,v:0});p.rig.setPose(p.pose);p.rig.ik=[null,null];p.place();p.rig.update(3,0)}
 function geri(p){if(!p.yed)return;const o=p.yed;Object.assign(p,{x:o.x,hx:o.x,z:o.z,hz:o.z,a:o.a,ha:o.a,sit:o.sit,pose:o.pose,y0:o.y0,uyur:0,so:undefined,up:0});p.yed=null;p.rig.setPose(p.pose);p.place()}
 function goster(p,v){p.rig.root.visible=v;const i=G.peds.indexOf(p);if(v&&i<0)G.peds.push(p);if(!v&&i>=0)G.peds.splice(i,1)}

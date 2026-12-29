@@ -31,7 +31,7 @@ const INN={bavyera:['#17181b','#6a3620','#3c2015','#26282c','#cfccc4'],makam:['#
 const rod3=(a,b,r,c,n=8)=>{a=new T.Vector3(...a);b=new T.Vector3(...b);const d=b.clone().sub(a),g=new T.CylinderGeometry(r,r,d.length(),n);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);return ni(col(g,c))};
 const quad=(...p)=>{const g=new T.BufferGeometry(),v=[];for(const k of[0,1,2,0,2,3])v.push(...p[k]);g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals();return ni(g)};
 const rbx=(w,h,d,x,y,z,c,rx=0,b=.02)=>{const sh=new T.Shape(),a=w/2-b,e=h/2-b;sh.moveTo(-a,-e);sh.lineTo(a,-e);sh.lineTo(a,e);sh.lineTo(-a,e);sh.closePath();const g=new T.ExtrudeGeometry(sh,{depth:Math.max(.001,d-b*2),bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:2}).translate(0,0,-(d-b*2)/2);if(rx)g.rotateX(rx);return ni(toCreasedNormals(ni(col(g.translate(x,y,z),c)),.9))};
-function build(k){const s=SPEC[k];if(cache[k])return cache[k];if(s.moto)return cache[k]=motoKur(s);if(s.tractor)return cache[k]=tractor(s);if(/^(dolmus|ambulans|kamyon|kurtarici|itfaiye|tir)$/.test(k))return cache[k]=agirKasa(k,s);
+function build(k){const s=SPEC[k];if(cache[k])return cache[k];if(s.moto)return cache[k]=motoKur(s);if(s.tractor)return cache[k]=tractor(s);if(/^(dolmus|ambulans|cevik|kamyon|kurtarici|itfaiye|tir)$/.test(k))return cache[k]=agirKasa(k,s);
   const gl=s.wr-.09,f=s.top[0][0],b=s.top.at(-1)[0],ar=s.wr*1.2,W=s.W,[A1,A2,A3,A4]=s.cab,tum=.32,yt=s.wr+ar+.03,fl=gl+.06,IC=INN[k]||INN.sahin,ch='#c9ccd0';
   const tY=z=>{const t=s.top;if(z>=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(z>=t[i][0])return lerp(t[i][1],t[i-1][1],(z-t[i][0])/(t[i-1][0]-t[i][0]||1));return t.at(-1)[1]};
   const zf=A1[0]-.09,zr=A4[0]+.08,arcs=[s.wb[0],s.wb[1]],inA=z=>arcs.some(w=>z>w-ar-.03&&z<w+ar+.03);
@@ -120,7 +120,7 @@ export class Car{
     scene.add(G);this.place(0);cars.push(this);s.sus?.(this)}
   get speed(){return Math.hypot(this.vx,this.vz)}get vf(){return this.vx*Math.sin(this.a)+this.vz*Math.cos(this.a)}
   paint(c){this.color=c;this.pm.color.set(c)}
-  get pose(){return this.s.moto?'jet':this.k=='dolmus'||this.s.tractor?'drive':'surus'}get rootY(){return this.s.moto?-.1:this.s.tractor?this.s.ry||.2:this.s.belt-1.34}
+  get pose(){return this.s.moto?'jet':this.k=='dolmus'||this.s.van||this.s.tractor?'drive':'surus'}get rootY(){return this.s.moto?-.1:this.s.tractor?this.s.ry||.2:this.s.belt-1.34}
   // kapı: ilk açılışta ayrı parçaya geçer
   setDoor(v){if(!this.geo.dP)return;if(v&&!this.dr){const g=this.geo,m=mats();this.mP.geometry=g.paintO;this.mT.geometry=g.trimO;this.mG.geometry=g.glassO;this.dr=new T.Group();this.dr.position.set(...g.H);const a=(q,t)=>{const e=new T.Mesh(q,t);e.castShadow=true;this.dr.add(e);return e};a(g.dP,this.pm);a(g.dT,m.trim);this.dG=a(g.dG,this.mG.material);this.dG.castShadow=false;this.dG.renderOrder=2;this.body.add(this.dr)}this.doorT=v}
   doorTick(dt){if(!this.dr)return;this.door=damp(this.door,this.doorT,this.doorT?7:10,dt);this.dr.rotation.y=-this.door*1.12;if(!this.doorT&&this.door<.01){this.dr.removeFromParent();this.dr=null;const g=this.geo;this.mP.geometry=g.paint;this.mT.geometry=g.trim;this.mG.geometry=g.glass;this.door=0}}
@@ -131,7 +131,7 @@ export class Car{
   eye(o=new T.Vector3){const s=this.s;return this.body.localToWorld(o.set(this.sagda?this.yer2()[0]:s.seat[0],(s.tractor?1.82+(s.ry?.8:0):s.belt+.335)+(this.sagda&&s.tractor?this.yer2()[1]-this.rootY:0),s.seat[1]+(s.tractor?.05:.0)+(this.sagda&&s.tractor?this.yer2()[2]+.12-s.seat[1]:0)))}
   // direksiyonu tutan eller; vites değişirken sağ el vitese gider
   hands(rig,dt){const s=this.s,ry=this.rootY,rz=s.seat[1]-.12,w=s.moto?[0,1.0,.36,.9,.3]:s.tractor?[0,1.5,-.12,.7,.2]:[s.seat[0],s.belt+.05,s.seat[1]+.5,...(s.dr||[.42,.178])],wa=-clamp(this.st*5,-.85,.85);this.duzT=Math.abs(this.st)<.02?(this.duzT||0)+dt:0;for(const i of[0,1]){const a=(i?Math.PI-.2:.2)+wa,py=Math.sin(a)*w[4],o=this['h'+i]??=new T.Vector3;if(i&&(this.shT>0||this.duzT>1.6&&!(this.dkT>0))&&s.gz)o.set(s.gz[0]-s.seat[0],s.gz[1]+.03-ry,s.gz[2]-rz-.06);else if(i&&this.dkT>0)o.set(-s.seat[0],s.belt-.14-ry,this.geo.df-rz-.13);else o.set(w[0]-s.seat[0]+Math.cos(a)*(w[4]+.01),w[1]+py*Math.cos(w[3])-ry+.015,w[2]+py*Math.sin(w[3])-rz-.075);rig.ik[i]=o}rig.grip[0]=rig.grip[1]=.85;this.shT-=dt;this.dkT=(this.dkT||0)-dt}
-  start(){if(this.on||this.stT>0)return;if(this.hp<=0||this.fuel<=0){AU.fx.mars?.();this.stT=1.1;return}AU.fx.mars?.();this.stT=.75}
+  start(){if(this.on||this.stT>0)return;if(this.hp<=0||this.fuel<=0){AU.fx.mars?.(this.k);this.stT=1.1;return}AU.fx.mars?.(this.k);this.stT=.75}
   kontak(){if(this.on){this.on=false;AU.fx.tik?.()}else this.start()}
   farlar(){const n=U.uNight.value>.35||U.uWet.value>.5;this.hl=this.hl===null?(n?2:1):(this.hl+1)%3;AU.fx.tik?.()}
   signal(d){this.sig=this.sig==d?0:d;this.sgT=0;AU.fx.tik?.()}

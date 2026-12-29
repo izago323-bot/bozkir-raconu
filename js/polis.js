@@ -1,6 +1,6 @@
 // Polis: ekip aracı durur, memurlar iner, kovalar, yakalar; silah çekilirse siper alıp çatışır, kaçılırsa araca binip sürer
 import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {patch,clamp,lerp,damp,sm,adiff,TAU,canvasTex} from './util.js';import {collide,ray,nearRoad,route,LAKE} from './world.js';import {Car,cars,chase} from './cars.js';import {Ped} from './npc.js';import {lib_} from './people.js';import * as SI from './silah.js';import * as VO from './voice.js';import * as AU from './audio.js';
+import {vanSus} from './agir.js';import {patch,clamp,lerp,damp,sm,adiff,TAU,canvasTex} from './util.js';import {collide,ray,nearRoad,route,LAKE} from './world.js';import {Car,cars,chase} from './cars.js';import {Ped} from './npc.js';import {lib_} from './people.js';import * as SI from './silah.js';import * as VO from './voice.js';import * as AU from './audio.js';
 const R=Math.random,pick=a=>a[R()*a.length|0],hyp=Math.hypot,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),kat=SI.kat,bx=SI.bx;let G,C,H;
 export function initPolis(g,ctx){g.uniforma=p=>giydir(p,0);G=g;C=ctx;H=ctx.H;G.ekip=ekip}
 const ekip=[],saha=[],havuz=[];let csT=0,dgT=0,pdT=0,ilkA=-9,hitT=0,tesT=0,yak=null,klp=null,lvO=0,gerT=0,sozT=0,kursT=0;
@@ -95,8 +95,8 @@ function siperBul(m,ide){const P=G.P;let b=null,bs=1e9;const dene=(x,z,t,px,pz)=
 const soz=(p,t)=>{if(p&&p.dist>45)return;const s=VO.say(t,'polis',p?{x:p.x,z:p.z}:null);if(p)p.rig.talk=s.dur;H.sub('Polis',t,s.dur+.5)};const uyarSoz=(p,l)=>{if(G.time<pdT)return;pdT=G.time+4.5+R()*3.5;soz(p,pick(l))};
 const fr=new T.Frustum,fm=new T.Matrix4;const gorunur=(x,y,z,r=1.5)=>{const c=C.cam;fr.setFromProjectionMatrix(fm.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));return fr.intersectsSphere(new T.Sphere(V(x,y,z),r))&&ray(c.position.x,c.position.y,c.position.z,x,y+.4,z,.1)>.93};
 // ---------- ekip ----------
-let kirM=null,mavM=null,dsG=null;
-function destekSus(c){if(!dsG){const top=c.s.cab?.[1]?.[1]??2.25,W=c.s.W,by=(c.s.belt||1.2)-.32;kirM=new T.MeshBasicMaterial({color:'#f22',fog:false,toneMapped:false});mavM=new T.MeshBasicMaterial({color:'#22f',fog:false,toneMapped:false});const p=(w,h,x,y,z,r)=>new T.PlaneGeometry(w,h).rotateY(r).translate(x,y,z);dsG={t:mergeGeometries([bx(1.2,.05,.26,0,top+.045,1.1,'#15161a',.3),bx(.03,.13,4.6,W/2+.004,by,-.1,'#1f49b0'),bx(.03,.13,4.6,-W/2-.004,by,-.1,'#1f49b0')]),k:bx(.5,.12,.2,.3,top+.12,1.1,'#fff').deleteAttribute('mt'),m:bx(.5,.12,.2,-.3,top+.12,1.1,'#fff').deleteAttribute('mt'),y:mergeGeometries([p(1.5,.375,W/2+.012,by+.34,-1.3,Math.PI/2),p(1.5,.375,-W/2-.012,by+.34,-1.3,-Math.PI/2)])}}const a=(g,m)=>{const e=new T.Mesh(g,m);c.body.add(e);return e};a(dsG.t,SI.malzeme());a(dsG.y,yazi());c.tepe=[a(dsG.k,kirM),a(dsG.m,mavM)]}
+let dsG=null;
+function destekSus(c){c.tepeM=vanSus(c.body,'polis')}
 class Ekip{
   constructor(c,k,n,ozel){this.c=c;this.k=k;this.n=n;this.st='gel';this.t=0;this.adam=[];this.ozel=ozel;this.yan=R()<.5?1:-1;this.surer()}
   surer(){this.c.setDriver(this.n>0?'polis':null);if(this.k!='destek')this.c.setPassenger?.(this.n>1?'polis':null)}
@@ -121,7 +121,7 @@ class Ekip{
     else if(this.st=='bin'){c.mode='park';for(const p of this.adam)if(p.hp>0&&p.du=='saha')p.du='bin';if(W&&!hizli&&this.t>1&&sag.some(p=>p.dist<16&&p.du=='bin')){for(const p of sag)if(p.du=='bin'){p.du='saha';p.bek=0}this.st=this.n>0?'in':'saha';this.iT=.2;this.t=0;return}
       for(const p of[...this.adam])if((p.hp<=0?p.dist>35:p.bek>14||p.dist>90)&&!gorunur(p.x,p.y+.8,p.z))this.birak(p);const kal=this.adam.filter(p=>p.hp>0||!W);if(!kal.length||this.t>(W?9:22)){if(this.t>(W?9:22)&&!W){this.sil();return}if(this.n<=0){this.n=0;if(!W||!this.adam.length){this.sil();return}this.st='saha';this.t=0;return}c.setDoor(0);c.on=true;this.st=W?'gel':'git';this.t=0;c.mode='ai';c.path=null}}
     else if(this.st=='git'){if(W){this.st='gel';this.t=0;return}c.mode='ai';c.siren=false;if(!this.hd){const a=Math.atan2(c.x-P.x,c.z-P.z)+(R()-.5);const q=nearRoad(c.x+Math.sin(a)*160,c.z+Math.cos(a)*160);this.hd=q||{x:c.x+Math.sin(a)*160,z:c.z+Math.cos(a)*160};c.path=route(c.x,c.z,this.hd.x,this.hd.z);c.pi=1}while(c.pi<c.path.length-1&&hyp(c.path[c.pi][0]-c.x,c.path[c.pi][1]-c.z)<11)c.pi++;const q=c.path[c.pi]||[this.hd.x,this.hd.z];c.tune=.6;chase(c,dt,q[0],q[1],{thr:c.speed>10?0:.7,fx:null});if(D>95||this.t>7&&!gorunur(c.x,c.y+1,c.z,3)||this.t>26)this.sil()}
-    if(c.tepe){c.tepe[0].visible=c.tepe[1].visible=true;const f=c.siren&&Math.sin(G.time*14)>0;kirM.color.setRGB(f?6:.5,.05,.05);mavM.color.setRGB(.05,.08,c.siren&&!f?7:.5)}}
+    if(c.tepeM){const f=Math.sin(G.time*14)>0;c.tepeM.forEach((m,q)=>m.emissiveIntensity=c.siren?(q?!f:f)?6:.1:.4)}}
   fren(dt,yan){const c=this.c;c.drive(dt,{thr:c.vf>.8?-1:c.vf<-.8?1:0,st:yan&&c.speed>3?this.yan*.7:0,hb:c.speed<9,nos:false},G.fx.crash);if(c.speed<1){c.vx*=.8;c.vz*=.8}}
   geri(){this.st='bin';this.t=0;this.hd=null;for(const p of this.adam){p.bek=0;if(p.hp<=0&&!(G.wanted>0)){p.hp=60;p.fd=0;p.kalk();p.yp=undefined;p.stun=1.3;p.rig.setPose(null)}if(p.hp>0)p.du='bin'}}}
 const EN=()=>G.Q.peds<6?5:G.Q.peds<9?6:8;
@@ -136,7 +136,7 @@ export function polis(dt){const P=G.P;if(P.gazli>0){P.gazli-=dt;P.v=Math.min(P.v
   const L=lv();if(L>lvO){if(L>=3&&lvO<3&&lvO>0)G.after(()=>{if(G.wanted>2&&!G.room)H.sub('Telsiz',L>=4?'Bütün ekipler, özel harekât yolda!':'Merkez, destek istiyoruz, tekrar ediyorum, destek!',3)},900);lvO=L}
   tesT=!P.armed&&!P.car&&P.v<.6&&!(P.atk>0)?tesT+dt:0;
   // ekip çağır
-  csT-=dt;const canli=ekip.filter(u=>!u.cal&&u.canli>0&&u.c.hp>0||u.adam.some(p=>p.hp>0)),want=Math.min(3,L);if(canli.length<want&&csT<0){csT=canli.length?3.2:1.6;const des=L>=3&&!canli.some(u=>u.k=='destek')&&canli.length>0;for(let i=0;i<14;i++){const a=R()*TAU,r=95,q=nearRoad(P.x+Math.sin(a)*r,P.z+Math.cos(a)*r);if(!q||hyp(q.x-P.x,q.z-P.z)<55||i<9&&gorunur(q.x,1,q.z,2.5)||cars.some(c=>hyp(c.x-q.x,c.z-q.z)<7))continue;const c=new Car(C.scene,des?'dolmus':'polis',q.x,q.z,Math.atan2(P.x-q.x,P.z-q.z),{mode:'ai',fuel:999,...(des?{color:'#eef0f2'}:{})});c.cop=true;c.siren=true;c.arm=.5;if(des)destekSus(c);ekip.push(new Ekip(c,des?'destek':'ekip',des?L>=4?4:3:2,des&&L>=4||L>=4&&canli.length==2));break}}
+  csT-=dt;const canli=ekip.filter(u=>!u.cal&&u.canli>0&&u.c.hp>0||u.adam.some(p=>p.hp>0)),want=Math.min(3,L);if(canli.length<want&&csT<0){csT=canli.length?3.2:1.6;const des=L>=3&&!canli.some(u=>u.k=='destek')&&canli.length>0;for(let i=0;i<14;i++){const a=R()*TAU,r=95,q=nearRoad(P.x+Math.sin(a)*r,P.z+Math.cos(a)*r);if(!q||hyp(q.x-P.x,q.z-P.z)<55||i<9&&gorunur(q.x,1,q.z,2.5)||cars.some(c=>hyp(c.x-q.x,c.z-q.z)<7))continue;const c=new Car(C.scene,des?'cevik':'polis',q.x,q.z,Math.atan2(P.x-q.x,P.z-q.z),{mode:'ai',fuel:999,...(des?{color:'#eef0f2'}:{})});c.cop=true;c.siren=true;c.arm=.5;if(des)destekSus(c);ekip.push(new Ekip(c,des?'destek':'ekip',des?L>=4?4:3:2,des&&L>=4||L>=4&&canli.length==2));break}}
   if(ekip.length>5){const u=ekip.find(u=>!u.canli&&hyp(u.c.x-P.x,u.c.z-P.z)>30);u?.sil()}
   let nd=1e9,nc=null;for(const u of ekip){if(u.cal||!u.c.siren)continue;const d=hyp(u.c.x-P.x,u.c.z-P.z);if(d<nd){nd=d;nc=u}}
   let vis=nc&&nc.n>0&&nd<75&&(nd<28||ray(P.x,P.y+1.5,P.z,nc.c.x,1.5,nc.c.z)>.95);const sg=saha.find(p=>p.hp>0&&p.gor);if(sg)vis=true;G.seen=vis?0:G.seen+dt*(P.cr?1.6:1);

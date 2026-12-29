@@ -2,7 +2,7 @@
 import {clamp,lerp,damp,adiff,TAU} from './util.js';import {height,collide,onRoad} from './world.js';import {makePerson} from './people.js';import * as AU from './audio.js';import {bark as line} from './lines.js';import {say,grunt,stopTalk} from './voice.js';import {selam as gkSelam} from './gokce.js';
 const R=Math.random,pick=a=>a[R()*a.length|0],d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);let G,C,vm=0,vf=0;
 export function initNpc(g,ctx){G=g;C=ctx;G.ped=G.mkPed=(k,x,z,a,o)=>new Ped(k,x,z,a,o);G.bark=bark}
-const FEM=/^(sevda|gokce|ayla|defne|melis|selda|alev)$/,SP={sevda:'sevda',ramazan:'ramazan',berkay:'berkay',gokce:'gokce',can:'can',hasan:'hasan',yusuf:'yusuf',pompaci:'pompaci',bakkal:'bakkal',tilki:'tilki',riza:'riza',osman:'osman'};
+const FEM=/^(sevda|gokce|ayla|defne|melis|selda|alev|leyla)$/,SP={sevda:'sevda',ramazan:'ramazan',berkay:'berkay',gokce:'gokce',can:'can',hasan:'hasan',yusuf:'yusuf',pompaci:'pompaci',bakkal:'bakkal',tilki:'tilki',riza:'riza',osman:'osman',leyla:'aylin',alev:'f3'};
 let gT=0,aT=0;
 // boş konuşma seyrek olsun: yalnız yakındaki kişi, arada uzun sessizlik
 const BOS_LAF=/^(selam|laf|laf_uno|gece|yagmur|kar|firtina|sicak|plaj|pavyon|kahve|balikci|pazar)$/;
