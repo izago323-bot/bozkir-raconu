@@ -71,7 +71,7 @@ export function kasa(k,s,o){
   const deck=(e,zc)=>{const Zs=(e?Z.filter(z=>z<=zc+1e-3).reverse():Z.filter(z=>z>=zc-1e-3)),z1=e?b+m.Db:f-m.Df;let V=Zs.map(z=>clamp((z-zc)/(z1-zc)));if(V.length<4||e&&zc<z1+.05)V=[0,.25,.5,.75,1];V[0]=0;V[V.length-1]=1;const U=[...As.map(a=>-a),...As.slice(0,-1).reverse()];
     const at=(x,v,o=0)=>{const q=stE(x,e),d=lerp(.015,.03,q.nz*q.nz)+r,X=q.x-q.nx*d,zE=q.z-q.nz*d,z0=e?Math.max(zc,zE+.001):Math.min(zc,zE-.001),z=lerp(z0,zE,v),u=Math.abs(X)/wm;let y=Ht(z)+.026*(1-u*u)*(1-v*v*v);if(!e)y+=(m.krom?.007:.004)*sm(.62,.54,u)*(1-v**6);return[X,y+o,z]};
     P(grid(U.length,V.length,(i,j)=>at(U[i]*wm,V[j]),[0,-5,0]).pick());return at};
-  const hood=deck(0,A1[0]-.03),boot=deck(1,A4[0]+.03);
+  const kp0=paint.length,hood=deck(0,A1[0]-.03),kp1=paint.length,boot=deck(1,A4[0]+.03);
   // panel aralığı: yüzey üstünde koyu ince şerit
   const seam=(pts,w=.008,c=RB)=>{const V=pts.map(p=>new T.Vector3(...p[0])),N=pts.map(p=>new T.Vector3(...p[1])),A=[],B=[];for(let i=0;i<V.length;i++){const t=V[Math.min(i+1,V.length-1)].clone().sub(V[Math.max(0,i-1)]).normalize(),x=t.cross(N[i]).normalize().multiplyScalar(w/2),p=V[i].clone().addScaledVector(N[i],.0022);A.push(p.clone().add(x).toArray());B.push(p.sub(x).toArray())}const c0=V[0].clone().sub(N[0]);return col(strip(A,B,c0.toArray(),false),c)};
   const wS=(q,y)=>[wP(q,y),[q.nx,0,q.nz]],vert=(z,sd,y0,y1,w)=>seam([0,.15,.3,.45,.6,.72,.8,.88,1].map(t=>wS(stS(z,sd),lerp(y0,y1,t))),w),hor=(y,z0,z1,sd,w,n=10)=>seam(Array.from({length:n+1},(_,i)=>wS(stS(lerp(z0,z1,i/n),sd),y)),w);
@@ -133,13 +133,13 @@ export function kasa(k,s,o){
   // --- tamponlar: plan hattı boyunca kesit süpürme
   const sweep=(e,zE,sec,y,c,cre=.55,lim=1)=>{const X=[];const[z0,D,d]=En[e],q=[];const zc=z0-d*D;for(const t of[1,.5])if((zE-zc)*d<0)q.push(stS(lerp(zc,zE,t),1));for(const a of As)if(a<=lim)q.push(stE(a*wm,e));for(const p of q)X.push(p);for(let i=q.length-2;i>=0;i--)X.push({...q[i],x:-q[i].x,nx:-q[i].nx});const g=grid(X.length,sec.length,(i,j)=>{const p=X[i],ed=Math.min(i,X.length-1-i),t=ed?1:.5;return[p.x+p.nx*sec[j][0]*t,y+sec[j][1],p.z+p.nz*sec[j][0]*t]},[0,y,z0-d*.8]).pick();return c?ni(toCreasedNormals(col(g,c),cre)):ni(toCreasedNormals(g,cre))};
   const by=gl+.215,fE=s.wb[0]+ar+.02,rE=s.wb[1]-ar-.02;const ob=(d,h,rr=.02)=>[[-.03,-h/2],[d-rr,-h/2],[d-rr*.3,-h/2+rr*.3],[d,-h/2+rr],[d,h/2-rr],[d-rr*.3,h/2-rr*.3],[d-rr,h/2],[-.03,h/2]];let bo=.07;
-  const at=(g,x,y,e,off=0,yaw=1)=>{const q=stE(x,e),p=wP(q,y,off);return g.rotateY(yaw?Math.atan2(q.nx,q.nz):(e?Math.PI:0)).translate(...p)},put=(A,g,...a)=>A.push(at(g,...a));
-  for(const e of[0,1]){const zE=e?rE:fE,Q=(sec,y,c,cr,l)=>{const g=sweep(e,zE,sec,y,c,cr,l);c?T0.push(g):P(g)};
+  const at=(g,x,y,e,off=0,yaw=1)=>{const q=stE(x,e),p=wP(q,y,off);return g.rotateY(yaw?Math.atan2(q.nx,q.nz):(e?Math.PI:0)).translate(...p)},put=(A,g,...a)=>A.push(at(g,...a)),TP=[];
+  for(const e of[0,1]){const n0=T0.length,m0=paint.length;TP[e]=[T0,n0,0,paint,m0,0];const zE=e?rE:fE,Q=(sec,y,c,cr,l)=>{const g=sweep(e,zE,sec,y,c,cr,l);c?T0.push(g):P(g)};
     if(m.bump=='plastik'){Q(ob(.075,.19,.035),by,'#1c1d20');Q(ob(.079,.012,.004),by+.03,'#0b0b0c');Q(ob(.05,.1,.02),by-.14,k=='uno'?0:'#151517')}
     else if(m.bump=='krom'){Q(ob(.075,.12,.03),by+.01,CH);Q(ob(.088,.045,.012),by+.01,'#121214');for(const x of[-.42,.42]){const q=stE(x*s.W/1.62,e);T0.push(rnd(.05,.17,.05,'#121214',.015,.012).rotateY(Math.atan2(q.nx,q.nz)).translate(q.x+q.nx*.08,by+.01,q.z+q.nz*.08))}Q(ob(.02,.12,.02),by-.13,'#18181a')}
     else if(m.bump=='ince'){bo=.066;Q(ob(.07,.085,.028),by+.02,CH);for(const x of[-.38,.38]){const q=stE(x,e);T0.push(rnd(.045,.15,.05,CH,.018,.014).translate(q.x+q.nx*.07,by+.02,q.z+q.nz*.07))}Q(ob(.016,.12,.016),by-.12,'#18181a')}
     else if(m.bump=='modern'){Q(ob(.07,.25,.07),by-.005,0);Q(ob(.08,.045,.014),by-.15,'#101012');put(T0,rnd(e?.95:.72,.07,.02,'#0b0b0d',.02,.006),0,by-.075,e,.066,0);if(e)for(const x of[-.52,.52]){put(T0,rnd(.17,.05,.05,CH,.02,.008),x,by-.125,1,.07,0);put(T0,rnd(.14,.032,.01,'#060607',.014,.003),x,by-.125,1,.093,0)}else for(const x of[-1,1]){put(T0,rnd(.2,.1,.02,'#0b0b0d',.03,.006),x*s.W*.36,by-.055,0,.062);put(T0,rnd(.2,.01,.02,trimC,.004,.003),x*s.W*.36,by-.1,0,.072)}}
-    else{Q(ob(.075,.2,.04),by+.01,0);Q(ob(.079,.028,.008),by+.045,'#101012');Q(ob(.085,.06,.02),by-.12,'#111113');if(!e)Q([[.0,-.012],[.12,-.012],[.125,0],[.12,.01],[0,.012]],by-.15,'#0c0c0e',.3)}}
+    else{Q(ob(.075,.2,.04),by+.01,0);Q(ob(.079,.028,.008),by+.045,'#101012');Q(ob(.085,.06,.02),by-.12,'#111113');if(!e)Q([[.0,-.012],[.12,-.012],[.125,0],[.12,.01],[0,.012]],by-.15,'#0c0c0e',.3)}TP[e][2]=T0.length;TP[e][5]=paint.length}
 
   // --- ön yüz
   const gt=by+(m.bump=='plastik'||m.bump=='boya'?.115:.085),ht=nose-.035,gyc=(gt+ht)/2,gh=ht-gt;
@@ -183,4 +183,5 @@ export function kasa(k,s,o){
   // egzoz, alt gövde
   T0.push(ni(col(new T.CylinderGeometry(.026,.026,.24,14,1,true).rotateX(Math.PI/2).translate(-wm*.55,gl+.02,b-.02),'#8d9196')),disc(.02,.01,'#050505',12).translate(-wm*.55,gl+.02,b-.12));
   if(m.spo){const y=yh+.075;P(rnd(s.W*.82,.022,.16,'#fff',.01,.008).rotateX(-.06).translate(0,y,b+.13));for(const x of[-.5,.5])P(rnd(.03,.075,.09,'#fff',.008,.006).translate(x,y-.04,b+.14));T0.push(rnd(.3,.014,.012,'#c21010',.004,.003).translate(0,y,b+.048));for(const sd of[-1,1])T0.push(disc(.03,.1,CH,16).translate(-wm*.55+sd*.04,gl+.02,b-.07))}
-  return{paint,dP,dT,dG,glass,T0,lf,lr,sg,pl,wP,stS,stE,roof,topOf,by,bo,wm}}
+  const say=(A,n)=>{let t=0;for(let i=0;i<n;i++)t+=A[i].attributes.position.count;return t},tmp=[...TP.map(q=>[say(T0,q[1]),say(T0,q[2]),say(paint,q[4]),say(paint,q[5])]),[say(paint,kp0),say(paint,kp1)]];
+  return{tmp,paint,dP,dT,dG,glass,T0,lf,lr,sg,pl,wP,stS,stE,roof,topOf,by,bo,wm}}

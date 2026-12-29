@@ -206,7 +206,7 @@ export function at(){const P=G.P,k=P.armed,g=GUNS[k],e=el(P);if(atT>0||e.cek<.8|
     h_.copy(o_).addScaledVector(d_,bt);if(d_.y<0){const y=C.ground(h_.x,h_.z,h_.y+1);if(h_.y<y){const q=(o_.y-y)/-d_.y;if(q>s&&q<bt){bt=q;b=null;h_.copy(o_).addScaledVector(d_,q)}}}
     if(j<(n>1?3:1)&&(j||R()<.75))iz(a_,h_);if(bt<far-.5||b)for(let i=0;i<(n>1?2:6);i++)G.fx.add(h_.x,h_.y,h_.z,(R()-.5)*3,R()*2,(R()-.5)*3,.4,.05,.03,b?.rig?[.8,.7,.6]:[4,2.2,.7],1,7);if(!b&&bt<far-.5)G.fx.add(h_.x,h_.y,h_.z,0,.5,0,.7,.08,.4,[.7,.64,.55],.3,-.1);
     if(b){const dm=g.dm*(n>1?clamp(1.25-bt/g.mz*.8,.35,1):1)*(bas?1.6:1);V_.set(b,(V_.get(b)||0)+dm)}}
-  for(const[b,dm]of V_)if(b.rig){const onc=b.hp;if(b.enemy)b.agro=true;else if(!b.polis&&!b.foe)any=1;b.hurt(b.boss?dm*.75:dm,P.x,P.z,'p');vurdu(b.hp<=0&&onc>0)}else{b.hp-=dm*.42;if(b.mode=='traffic'){b.panic=6;any=Math.max(any,.6)}else if(b.mode=='ai'||b.cop)any=Math.max(any,.12)}
+  for(const[b,dm]of V_)if(b.rig){const onc=b.hp;if(b.enemy)b.agro=true;else if(!b.polis&&!b.foe)any=1;b.hurt(b.boss?dm*.75:dm,P.x,P.z,'p');vurdu(b.hp<=0&&onc>0)}else{b.hp-=dm*.42;if(b.geo?.glass&&R()<.4)G.hasar?.cam(b,1,(P.x-b.x)*Math.sin(b.a)+(P.z-b.z)*Math.cos(b.a)<0);if(b.mode=='traffic'){b.panic=6;any=Math.max(any,.6)}else if(b.mode=='ai'||b.cop)any=Math.max(any,.12)}
   for(let i=0;i<3;i++)G.fx.add(a_.x,a_.y,a_.z,D0.x*1.4,.3+R()*.3,D0.z*1.4,.5+R()*.4,.05,.32,[.75,.73,.7],.2,-.15);
   if(any)G.crime(any);else if((G.room||C.inTown?.())&&G.time>crT){crT=G.time+1.6;G.crime(G.wanted<1.6?.3:.05)}duyur(P.x,P.z,g.oto||k=='tabanca'?30:42)}
 const vurdu=ol=>{const x=H.$('cross');hv=.12;x?.classList.add('vur');x?.classList.toggle('ol',ol)};

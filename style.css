@@ -41,6 +41,7 @@ label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;
 #load{height:8px;width:min(340px,70cqw);background:rgba(20,8,6,.45);border-radius:2px;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--ink)}#lt{display:block;margin-top:8px;font-weight:600}#go{display:flex;flex-wrap:wrap;gap:12px}
 #go button{min-height:58px;padding:0 30px;font-weight:700;font-size:24px;border-radius:4px;background:var(--red);color:var(--ink)}#go #fresh{background:rgba(26,12,10,.66);font-size:19px}
 #kilim{position:absolute;left:0;bottom:0;width:100%;height:calc(24px + var(--sb))}
+#kop{position:fixed;inset:0;display:grid;place-items:center;background:#15100c;color:#f0e2c8;font-size:18px;z-index:20}#kop[hidden]{display:none}
 #err{position:fixed;inset:auto 12px 12px;background:#2a1610;padding:14px 16px;border-radius:4px;border-left:0;z-index:9}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @container (orientation:portrait) and (max-width:640px){#radio{top:calc(172px + var(--st));left:14px;translate:none;text-align:left}#toast{top:calc(262px + var(--st))}#big{top:22%}.wide header h2{flex:1}.wide header nav{order:3;flex:1 0 100%;justify-content:space-between}}

@@ -1,6 +1,6 @@
 // Karakterler: model yükleme, kafa takma, iskelet animasyonu
 import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import * as SK from 'three/addons/utils/SkeletonUtils.js';
-import {patch as yamala,clamp,lerp,damp,sm} from './util.js';const patch=(m,o={})=>yamala(m,{...o,karsiz:1});
+import {AYAR,patch as yamala,clamp,lerp,damp,sm} from './util.js';const patch=(m,o={})=>yamala(m,{...o,karsiz:1});
 const lib={};let AN=null,B=null,IX={};
 const X=new T.Vector3(1,0,0),NX=new T.Vector3(-1,0,0),DN=new T.Vector3(0,-1,0);
 const PAR={Spine:'Hips',Spine1:'Spine',Spine2:'Spine1',Neck:'Spine2',Head:'Neck'};for(const s of['Left','Right'])Object.assign(PAR,{[s+'Shoulder']:'Spine2',[s+'Arm']:s+'Shoulder',[s+'ForeArm']:s+'Arm',[s+'Hand']:s+'ForeArm',[s+'UpLeg']:'Hips',[s+'Leg']:s+'UpLeg',[s+'Foot']:s+'Leg',[s+'ToeBase']:s+'Foot'});
@@ -11,6 +11,7 @@ export async function loadPeople(base,onBytes){
   const glb=async f=>(await G.parseAsync((f=='can.glb'?await get(f):await ac(f)).buffer,'')).scene;
   const [an,can,kz,hd,gk]=await Promise.all([get('anim.json').then(b=>JSON.parse(new TextDecoder().decode(b))),glb('can.glb'),glb('kizlar.glb'),glb('heads.glb'),glb('gokce.glb')]);
   B=an.bones;B.forEach((b,i)=>IX[b]=i);AN=an.clips;for(const c of Object.values(AN)){const s=atob(c.q),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);c.q=new Int16Array(u.buffer)}
+  if(AYAR.hafif){const y=new Set;for(const s of[kz,hd,gk])s.traverse(o=>{const m=o.material;if(m)for(const k of['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){const t=m[k],i=t?.image;if(!i||y.has(t)||i.width<1000)continue;y.add(t);const c=document.createElement('canvas');c.width=i.width/2;c.height=i.height/2;c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.source=new T.Source(c);i.close?.();t.needsUpdate=true}})}
   for(const s of[can,kz,hd,gk])s.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material,n=o.name;if(!m.userData.p){m.userData.p=1;
     if(/hair|brow|lash|beard/.test(n)){m.side=T.DoubleSide;m.envMapIntensity=.7;if(m.alphaTest)m.alphaTest=.3}
     if(/lash|brow|eye|beard/.test(n))o.castShadow=false;patch(m)}else if(/lash|brow|eye|beard/.test(n))o.castShadow=false});

@@ -35,5 +35,7 @@ export function pbr(size,fn,str=2,rep=1){
   for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i++){const l=h[y*size+(x+size-1)%size],r=h[y*size+(x+1)%size],u=h[((y+size-1)%size)*size+x],d=h[((y+1)%size)*size+x];let nx=(l-r)*k,ny=(u-d)*k;const q=1/Math.hypot(nx,ny,1);n[i*4]=nx*q*127+128;n[i*4+1]=ny*q*127+128;n[i*4+2]=q*127+128;n[i*4+3]=255}
   const mk=(a,srgb)=>{const t=new T.DataTexture(a,size,size);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;t.repeat.set(rep,rep);t.needsUpdate=true;return t};
   return{map:mk(c,true),normalMap:mk(n,false)}}
-export function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+// hafif: zayıf telefonda büyük resimler yarı boy çizilir (bellek dolup oyun donmasın)
+export const AYAR={hafif:0};
+export function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas'),k=AYAR.hafif&&w*h>=131072&&!/ImageData|setTransform|\.canvas/.test(draw+'')?.5:1;c.width=w*k|0;c.height=h*k|0;const g=c.getContext('2d');if(k<1)g.scale(k,k);draw(g,w,h);const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);

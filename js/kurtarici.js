@@ -41,7 +41,7 @@ function* indirS(c){const q=c.yuk.c,L=q.s.L;ses('hava',c);c.vx=c.vz=0;c.hk=c.yuk
 const basla=(c,g,f)=>{c.seq=g;c.seqSon=f;g.next()};
 // ---------- Selim Oto servisi ----------
 const kasko=()=>(G.ev.kasko||0)>(G.ev.gun||0),bozuk=c=>c.batik||c.hp<=0||c.fuel<=0,hal=c=>c.batik?'suda':c.hp<=0?'motoru bitti':c.fuel<=0?'yakıtsız':'çalışıyor',ad=c=>c===G.uno?'Uno':c.s.n;
-function saglam(c){c.hp=100;c.deadS=c.noF=c.noU=c.batik=c.batT=c.yU=c.pat=0;c.yan=undefined;c.fuel=Math.max(c.fuel,40);c.pm.color.set(c.color);c.on=false;c.keep=true}
+function saglam(c){c.hp=100;G.hasar?.onar(c);c.deadS=c.noF=c.noU=c.batik=c.batT=c.yU=c.pat=0;c.yan=undefined;c.fuel=Math.max(c.fuel,40);c.pm.color.set(c.color);c.on=false;c.keep=true}
 const bosSlot=()=>SLOT.find(([x,z])=>!cars.some(c=>Math.hypot(c.x-x,c.z-z)<4.4)&&Math.hypot(G.P.x-x,G.P.z-z)>3)||SLOT[0];
 function adaylar(){const P=G.P,o=[];for(const c of cars){if(agir(c)||c.fiyat||c.cop||c.tasi||c.mode=='traffic'||c.mode=='ai'||c.isAriza)continue;const d=D(c,P);if(c.own||c.kay||c===G.uno||c===son?.c&&d<260||bozuk(c)&&d<45&&!c.keep)o.push([bozuk(c)?0:1,d,c])}return o.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,5).map(q=>q[2])}
 function menu(){if(S){H.toast('Kurtarıcı zaten yolda, haritada turuncu');return}const uc=kasko();G.shop('Selim Oto','Kurtarıcı hazır, aracı alıp tamirhaneye çeker. '+(uc?'Kaskon var, çekici ve tamir bizden.':'Çekici ve tamir birlikte ₺350.'),()=>{const f=uc?0:Math.min(350,Math.max(0,Math.floor(G.money)));return[...adaylar().map(c=>[ad(c)+' ('+hal(c)+', '+Math.round(D(c,G.P)/10)*10+' m): tamirciye çektir',f,()=>{C.closeShop();cagir(c)}]),...(!G.uno.tasi&&G.P.car!==G.uno?[['Uno\'yu ayağıma getir '+(uc?'(kasko, ücretsiz)':'(₺150)'),0,()=>{C.closeShop();C.unoGetir()}]]:[])]},2)}
