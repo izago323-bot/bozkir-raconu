@@ -11,7 +11,7 @@ const K=[
  {e:1,z:C('#2a68ba'),h:C('#b4d0e6'),g:C('#fff6e4'),s:C('#fff6ea'),si:4.8,hi:1.7,x:.8}];
 export class Sky{
   constructor(scene,renderer,q){
-    this.scene=scene;this.r=renderer;this.hour=17.6;this.cloud=.42;this.cloudT=.42;this.rain=0;this.rainT=0;this.speed=1/75;this.lastEnv=-9;
+    this.scene=scene;this.r=renderer;this.hour=17.6;this.cloud=.42;this.cloudT=.42;this.rain=0;this.rainT=0;this.speed=1/180;this.lastEnv=-9;
     this.zen=C('#000');this.hor=C('#000');this.exposure=1;
     this.u={zen:{value:this.zen},hor:{value:this.hor},glow:U.uGlow,sun:U.uSun,sunC:{value:C('#fff')},moon:{value:new T.Vector3()},t:U.uTime,night:U.uNight,cov:{value:.4},env:{value:0}};
     const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:false,fog:false,toneMapped:false,uniforms:this.u,

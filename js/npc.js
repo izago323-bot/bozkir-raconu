@@ -48,12 +48,12 @@ export class Ped{
     else if(this.talking){this.v=damp(this.v,0,10,dt);if(!this.sit)this.a+=adiff(this.a,Math.atan2(P.x-this.x,P.z-this.z))*Math.min(1,dt*8)}
     else if(this.watch){this.wT-=dt;const w=this.watch,d=Math.hypot(w.x-this.x,w.z-this.z);if(d>7)this.move(dt,w.x,w.z,2.6);else{this.v=damp(this.v,0,8,dt);this.a+=adiff(this.a,Math.atan2(w.x-this.x,w.z-this.z))*Math.min(1,dt*6);if(R()<dt*.25)bark(this,'seyirci');if(R()<dt*.3)this.rig.play([[pick(['cheer','talk','wave']),.9],[null,.3]])}if(this.wT<0||d>30){this.watch=null;this.wp=null}}
     else if(this.soh){const c=this.soh;c.t-=dt;this.v=damp(this.v,0,8,dt);this.a+=adiff(this.a,Math.atan2(c.o.x-this.x,c.o.z-this.z))*Math.min(1,dt*6);if(c.lead&&(c.n-=dt)<0){c.n=2.6+R()*2;c.w=!c.w;const s=c.w?this:c.o;if(s.rig){s.rig.play([['talk',1.6],[null,.4]]);if(D<14)bark(s,pick(['kahve','laf','selam']))||(s.rig.talk=1.6)}}if(c.t<0){this.soh=null;this.wp=null;this.noC=25}}
-    else if(this.tel>0){this.tel-=dt;this.v=damp(this.v,0,8,dt);this.rig.setPose('tel');if(this.tel<=0){this.rig.setPose(null);if(this.ihbar){this.ihbar=0;if(this.hp>0&&D<60){G.crime(1);C.toast?.('Biri polisi aradı')}}}}
+    else if(this.tel>0){this.tel-=dt;this.v=damp(this.v,0,8,dt);this.rig.setPose('tel');if(this.tel<=0){this.rig.setPose(null);if(this.ihbar){this.ihbar=0;if(this.hp>0&&D<60){G.crime(.6);C.toast?.(G.wanted>0?'Biri polisi aradı':'Biri seni şikâyet etti, uslu dur')}}}}
     else if(this.walk)this.stroll(dt,D);
     else{if(this.sit&&this.up){const hd=Math.hypot(this.x-this.hx,this.z-this.hz);if(hd>.6)this.move(dt,this.hx,this.hz,1.5);else{this.up=0;this.x=this.hx;this.z=this.hz;this.a=this.ha;this.rig.setPose(this.pose)}}
       else{const hd=Math.hypot(this.x-this.hx,this.z-this.hz);if(hd>.6&&!this.fixed){this.move(dt,this.hx,this.hz,1.4)}else{this.v=damp(this.v,0,8,dt);const near=D<3.4&&!P.car&&!this.sit&&!this.fixed;const ta=near?Math.atan2(P.x-this.x,P.z-this.z):this.ha;this.a+=adiff(this.a,ta)*Math.min(1,dt*4)}}}
     if((this.sT-=dt)<0){this.sT=.3+R()*.2;this.duy(D)}
-    const f=this.foe||P,la=adiff(this.a,Math.atan2(f.x-this.x,f.z-this.z));this.rig.look=damp(this.rig.look,D<6&&Math.abs(la)<1.4?la*.7:0,5,dt);
+    const f=this.foe||P,la=adiff(this.a,Math.atan2(f.x-this.x,f.z-this.z));this.rig.look=damp(this.rig.look,this.rig.selam?this.rig.selam*.95:D<6&&Math.abs(la)<1.4?la*.7:0,5,dt);
     this.place();const sk=D>55?4:D>26?2:1;this.fr=(this.fr||0)+1;this.ad=(this.ad||0)+dt;if(rt.visible&&this.fr%sk==0){this.rig.update(this.ad,this.v);this.ad=0}}
   // çevreyi algıla: selam, laf, silah, korna, hava
   duy(D){const P=G.P;if(D>16||this.enemy||this.foe||this.flee>0||this.hup>0||G.mode!='play'&&G.mode!='scene')return;const c=P.car;

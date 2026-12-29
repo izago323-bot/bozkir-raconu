@@ -34,7 +34,7 @@ const araba=(o,r=.34)=>{for(const c of cars){const ex=o.x-c.x,ez=o.z-c.z;if(Math
 class Polis extends Ped{
   constructor(k,x,z,a,ozel){super(k.kadin?'polisK':'polis',x,z,a,{model:k.m,mk:k.m,spk:k.kadin?'f2':k.s,kis:'sakin',polis:1,name:'Polis',kadin:k.kadin});this.tk=k;this.ozel=ozel;giydir(this,ozel);this.el=new SI.Elde(this.rig);this.cmd=this.beyin}
   sifirla(u,kol,rol){Object.assign(this,{u,kol,rol,du:'in',tm:0,yo:0,hp:100,fd:0,fly:null,yp:undefined,da:undefined,eg:0,yat:0,stun:0,kx:0,kz:0,foe:G.P,gone:false,egik:0,sp:null,alt:'kos',at:0,cyc:0,mer:0,gor:false,grT:R()*.2,gT:9,cd:1,gazT:3+R()*3,vurt:0,sersem:0,v:0,yol_:null,yT:0,hz:.92+R()*.12,rk:0,ay:0,bek:0,kay:0});this.rig.act=null;this.rig.grip=[.3,.3];this.rig.ik=[null,null];this.rig.root.rotation.x=0;return this}
-  kizdir(n,c){if(this.hp>0)G.crime(.25)}kac(){}saldir(){}seyret(){}duy(){}
+  kizdir(n,c){if(this.hp>0&&c!='carpma')G.crime(.25)}kac(){}saldir(){}seyret(){}duy(){}
   hurt(dm,x,z,by){if(this.hp<=0)return;super.hurt(dm*(this.ozel?.62:.85),x,z,'n');this.vurt=1;this.rig.ik=[null,null];if(this.hp<=0){this.el.al(null,1);this.egik=0;this.sp=null}if(by=='p')G.crime(this.hp<=0?1:.4);if(by=='p'&&this.hp<=0&&G.time>sozT){sozT=G.time+6;const o=saha.find(q=>q!==this&&q.hp>0&&q.dist<40);o&&G.after(()=>soz(o,pick(['Arkadaşımız vuruldu!','Yaralımız var, destek gönderin!','Siper al, siper al!'])),500)}}
   place(){super.place();if(this.yo)this.rig.root.position.y+=this.yo}
   update(dt){if(this.hp<=0)this.downT=Math.min(this.downT||0,7);super.update(dt);const y=this.dist<16;if(y!==this.yk){this.yk=y;for(const m of this.ince)m.visible=y}}
@@ -141,7 +141,7 @@ export function polis(dt){const P=G.P;if(P.gazli>0){P.gazli-=dt;P.v=Math.min(P.v
   let nd=1e9,nc=null;for(const u of ekip){if(u.cal||!u.c.siren)continue;const d=hyp(u.c.x-P.x,u.c.z-P.z);if(d<nd){nd=d;nc=u}}
   let vis=nc&&nc.n>0&&nd<75&&(nd<28||ray(P.x,P.y+1.5,P.z,nc.c.x,1.5,nc.c.z)>.95);const sg=saha.find(p=>p.hp>0&&p.gor);if(sg)vis=true;G.seen=vis?0:G.seen+dt*(P.cr?1.6:1);
   if(vis&&nd<40&&nc?.n>0&&P.car)uyarSoz(null,['Sağa çek, sağa çek!','Kaçma, etrafın sarıldı!',...(P.car.k=='uno'?['Gri Uno, dur!']:[])]);
-  if(G.seen>7){G.wanted=Math.max(0,G.wanted-dt*.28);if(G.wanted<=0){H.toast('İzini kaybettirdin');AU.fx.ok()}}
+  const vaz=L<=1&&G.time-(G.sucT??-99)>28&&G.story?.step?.t!='escape';if(G.seen>(L>1?8:5)||vaz){G.wanted=Math.max(0,G.wanted-dt*(vaz?.12:L>1?.22:.42));if(G.wanted<=0){H.toast(vaz&&G.seen<5?'Polis peşini bıraktı':'İzini kaybettirdin');AU.fx.ok()}}
   // yakalama: memur elinden tutmuşsa dolar, kurtulunca boşalır
   if(G.bustB){if(!(G.bust>0)&&G.time>gerT+8){gerT=G.time;H.toast('Yakalanıyorsun! Koş ya da vur, kurtul')}G.bust=(G.bust||0)+dt}else G.bust=Math.max(0,(G.bust||0)-dt*1.6);G.bustB=0;if(G.bust>1.25&&G.mode=='play'){G.bust=0;C.busted()}
   AU.siren(clamp(1-nd/110,0,1))}
