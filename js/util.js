@@ -39,7 +39,7 @@ export function pbr(size,fn,str=2,rep=1){
   const mk=(a,srgb)=>{const t=new T.DataTexture(a,size,size);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;t.repeat.set(rep,rep);t.needsUpdate=true;return t};
   return{map:mk(c,true),normalMap:mk(n,false)}}
 // hafif: zayıf telefonda büyük resimler yarı boy çizilir (bellek dolup oyun donmasın)
-export const AYAR={hafif:0};
+export const AYAR={hafif:0,tel:0,kucuk:0,bekle:60};
 export function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas'),k=AYAR.hafif&&w*h>=131072&&!/ImageData|setTransform|\.canvas/.test(draw+'')?.5:1;c.width=w*k|0;c.height=h*k|0;const g=c.getContext('2d');if(k<1)g.scale(k,k);draw(g,w,h);const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 // Gerçek yüzey taramaları (assets/tx, Poly Haven ve ambientCG, CC0). hafif telefonda yarı boy küme yüklenir
 export const TX={yol:'assets/tx/',k:0};const txl=new T.TextureLoader(),txk={},KCK=/^(duvar|mobilya|karo|mermer|havuz|kumas|beton|ahsap|kayac)$/;

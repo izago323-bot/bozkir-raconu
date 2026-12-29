@@ -19,7 +19,7 @@ if(I.touch&&O.q=='mid'&&devicePixelRatio>=3&&Math.max(screen.width,screen.height
 // telefonda elle Yüksek seçildiyse: tam çözünürlüğe yakın, 4x kenar yumuşatma
 if(I.touch&&O.q=='high'&&devicePixelRatio>=3&&!ZAYIF)Object.assign(Q,{pr:2.5,shadow:3072,shadowR:62});
 // orta sınıf Android ve daha önce kısılmış telefon: hafif gölge, kenar yumuşatma yok
-if(I.touch&&O.q=='mid'&&(ZAYIF||KIS)){Object.assign(Q,{pr:Math.min(Q.pr,ZAYIF?1.35:1.7),shadow:1024,shadowR:44,msaa:0,grass:14000,grassR:28,leaf:.7,peds:13,traffic:11,lights:4});if(KIS>1)Object.assign(Q,{bloom:0,rays:0,pr:1.15,peds:10,traffic:8})}if(O.q=='low'&&(ZAYIF==2||KIS))Object.assign(Q,{peds:9,traffic:7,hafif:1});if(I.touch&&(ZAYIF||KIS))Q.golge2=1;if(O.q=='low'&&ZAYIF==2)AYAR.hafif=1;
+if(I.touch&&O.q=='mid'&&(ZAYIF||KIS)){Object.assign(Q,{pr:Math.min(Q.pr,ZAYIF?1.35:1.7),shadow:1024,shadowR:44,msaa:0,grass:14000,grassR:28,leaf:.7,peds:13,traffic:11,lights:4});if(KIS>1)Object.assign(Q,{bloom:0,rays:0,pr:1.15,peds:10,traffic:8})}if(O.q=='low'&&(ZAYIF==2||KIS))Object.assign(Q,{peds:9,traffic:7,hafif:1});if(I.touch&&(ZAYIF||KIS))Q.golge2=1;if(O.q=='low'&&ZAYIF==2)AYAR.hafif=1;if(I.touch){AYAR.tel=1;AYAR.bekle=12}
 const cv=$('c'),r=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.25,5200);
 const R=Math.random,pick=a=>a[R()*a.length|0],d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
