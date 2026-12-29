@@ -1,5 +1,5 @@
 // Karakterler: model yükleme, kafa takma, iskelet animasyonu
-import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import * as SK from 'three/addons/utils/SkeletonUtils.js';
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import * as SK from 'three/addons/utils/SkeletonUtils.js';import {eklenti,bekle as dokuAc} from './tembel.js';
 import {AYAR,canvasTex,patch as yamala,clamp,lerp,damp,sm} from './util.js';const patch=(m,o={})=>yamala(m,{...o,karsiz:1});
 const lib={};let AN=null,B=null,IX={};
 const X=new T.Vector3(1,0,0),NX=new T.Vector3(-1,0,0),DN=new T.Vector3(0,-1,0);
@@ -8,10 +8,9 @@ export async function loadPeople(base,onBytes){
   const G=new GLTFLoader(),DEP=Promise.race([Promise.resolve().then(async()=>{const c=await caches.open('bozkir-2.8');for(const k of await caches.keys())if(/^bozkir-/.test(k)&&k!='bozkir-2.8')caches.delete(k);return c}).catch(()=>null),new Promise(q=>setTimeout(q,400,null))]),get=async(f)=>{const D=await DEP;let r=await D?.match(base+f).catch(()=>null);if(!r){r=await fetch(base+f);if(r.ok&&D)D.put(base+f,r.clone()).catch(()=>{})}if(!r.ok)throw Error(f+' '+r.status);const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onBytes(value.length)}const o=new Uint8Array(n);let p=0;for(const c of ch){o.set(c,p);p+=c.length}return o};
   // küçük paket: .gz.glb (tarayıcı açamıyorsa düz dosya)
   const ac=async f=>{if(typeof DecompressionStream=='undefined')return get(f);const u=await get(f.replace('.glb','.gz.glb'));if(u[0]!=0x1f)return u;return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
-  const glb=async f=>(await G.parseAsync((f=='can.glb'?await get(f):await ac(f)).buffer,'')).scene;
+  const GT=new GLTFLoader().register(eklenti),glb=async f=>(await (f=='can.glb'?G:GT).parseAsync((f=='can.glb'?await get(f):await ac(f)).buffer,'')).scene;
   const [an,can,kz,hd,gk,yk]=await Promise.all([get('anim.json').then(b=>JSON.parse(new TextDecoder().decode(b))),glb('can.glb'),glb('kizlar.glb'),glb('heads.glb'),glb('gokce.glb'),glb('kadin.glb')]);
   B=an.bones;B.forEach((b,i)=>IX[b]=i);AN=an.clips;for(const c of Object.values(AN)){const s=atob(c.q),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);c.q=new Int16Array(u.buffer)}
-  if(AYAR.hafif){const y=new Set;for(const s of[kz,hd,gk,yk])s.traverse(o=>{const m=o.material;if(m)for(const k of['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){const t=m[k],i=t?.image;if(!i||y.has(t)||i.width<1000)continue;y.add(t);const c=document.createElement('canvas');c.width=i.width/2;c.height=i.height/2;c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.source=new T.Source(c);i.close?.();t.needsUpdate=true}})}
   for(const s of[can,kz,hd,gk,yk])s.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material,n=o.name;if(!m.userData.p){m.userData.p=1;
     if(/hair|brow|lash|beard/.test(n)){m.side=T.DoubleSide;m.envMapIntensity=.7;if(m.alphaTest)m.alphaTest=.3}
     if(/lash|brow|eye|beard/.test(n))o.castShadow=false;patch(m)}else if(/lash|brow|eye|beard/.test(n))o.castShadow=false});
@@ -103,6 +102,7 @@ export const lib_=()=>lib;
 // çocuk gövdesi: göğüs düz, bel ve omuz düz iner
 function cocukGovde(o){const p=o.geometry.attributes.position,n=o.geometry.attributes.normal;if(o.geometry.userData.cg)return;o.geometry.userData.cg=1;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),ax=Math.abs(x);if(y<-.55||y>.72||ax>.6||z<.02)continue;const k=Math.min(1,(y+.55)/.35)*Math.min(1,(.72-y)/.2)*Math.min(1,(.6-ax)/.15),t=Math.min(1,ax/.5),on=(.335-.07*Math.max(0,y-.1)/.5)*Math.sqrt(1-t*t*.8);p.setZ(i,z+(Math.min(z,on)-z)*k);if(n&&k>0){const q=x*1.3,l=Math.hypot(q,1);n.setXYZ(i,n.getX(i)*(1-k)+q/l*k,n.getY(i)*(1-k*.85),n.getZ(i)*(1-k)+k/l)}}p.needsUpdate=true;if(n)n.needsUpdate=true}
 const KIDS=new Set(['umay','ogrenci','cocuk','eymen']);export const OZEL={},kiz_=(k,l)=>kiz(k,l);
+let bakeA=0;
 export function makePerson(kind,look){
   const g=new T.Group();let m;
   if(kind=='can')m=SK.clone(lib.can); // Can: kullanıcı modeli, olduğu gibi
@@ -110,7 +110,7 @@ export function makePerson(kind,look){
   else if(KDEF[kind]){const yn=YKISI(kind,look);m=yn?yeniKiz(kind,yn):kiz(kind,look);const k=.1*KBOY[kind];m.scale.setScalar(k);m.position.y=-m.userData.foot*k;
     if(look?.scarf){g.add(m);m.updateMatrixWorld(true);let nk;m.traverse(o=>{if(o.isBone&&/^Neck/.test(o.name))nk=o});const sc=scarf(look.scarf);nk.getWorldPosition(sc.position);sc.position.y+=.012;sc.position.z+=.012;sc.scale.set(1.12,1.1,1.12);g.add(sc);sc.updateMatrixWorld(true);nk.attach(sc)}}
   else{m=SK.clone(lib.heads[kind]||lib.heads.sivil);const f=m.userData.foot;m.scale.setScalar(.1);m.position.y=-f*.1;}
-  g.add(m);const rig=new Rig(g,m,kind);
+  if(!bakeA)dokuAc(m);g.add(m);const rig=new Rig(g,m,kind);
   if(/_c$/.test(m.userData.kiy||'')||KIDS.has(kind))rig.b[5].scale.setScalar(1.13); // çocuk oranı: baş gövdeye göre iri
   return OZEL[kind]?OZEL[kind].son(rig):rig}
 
@@ -232,7 +232,7 @@ export class Rig{
 export function hold(rig,obj,bone,pos,rot){const b=rig.b[IX[bone]];const s=new T.Vector3;b.updateWorldMatrix(true,false);b.getWorldScale(s);obj.scale.multiplyScalar(1/s.x);obj.position.set(...pos).multiplyScalar(1/s.x);obj.rotation.set(...rot);b.add(obj);return obj}
 
 // Skinned kişiyi tek, köşe renkli sabit geometriye pişirir (trafik sürücüleri)
-export function bakePerson(kind,pose){const g=makePerson(kind);g.setPose(pose);for(let i=0;i<50;i++)g.update(.05,0);g.root.updateMatrixWorld(true);const P=[],N=[],C=[],V=new T.Vector3,cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d',{willReadFrequently:true});
+export function bakePerson(kind,pose){bakeA=1;let g;try{g=makePerson(kind)}finally{bakeA=0}g.setPose(pose);for(let i=0;i<50;i++)g.update(.05,0);g.root.updateMatrixWorld(true);const P=[],N=[],C=[],V=new T.Vector3,cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d',{willReadFrequently:true});
   g.root.traverse(m=>{if(!m.isSkinnedMesh||!m.visible||/_(lash|eye|shoes)/.test(m.name))return;m.skeleton.update();const G=m.geometry,p=G.attributes.position,u=G.attributes.uv,ix=G.index;let px=null;const mp=m.material.map,co=m.material.color;if(mp?.image&&u){try{x.clearRect(0,0,256,256);x.drawImage(mp.image,0,0,256,256);px=x.getImageData(0,0,256,256).data}catch{}}
     const W=[];for(let i=0;i<p.count;i++){V.fromBufferAttribute(p,i);m.applyBoneTransform(i,V);V.applyMatrix4(m.matrixWorld);W.push(V.clone())}const c=new T.Color;const n=ix?ix.count:p.count;for(let t=0;t<n;t+=3){const a=[0,1,2].map(k=>ix?ix.getX(t+k):t+k);const e=W[a[1]].clone().sub(W[a[0]]).cross(W[a[2]].clone().sub(W[a[0]])).normalize();for(const i of a){P.push(W[i].x,W[i].y,W[i].z);N.push(e.x,e.y,e.z);if(px){const X=((u.getX(i)%1+1)%1*255)|0,Y=((u.getY(i)%1+1)%1*255)|0,q=(Y*256+X)*4;if(px[q+3]<60){c.copy(co).multiplyScalar(.3)}else c.setRGB(px[q]/255,px[q+1]/255,px[q+2]/255,T.SRGBColorSpace).multiply(co)}else c.copy(co);C.push(c.r,c.g,c.b)}}});
   // köşe kümeleme: ~2,2 cm ızgara
