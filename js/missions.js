@@ -97,6 +97,8 @@ export class Story{
   constructor(G){this.G=G;this.i=0;this.s=-1;this.d={}}
   get m(){return MISSIONS[this.i]}get step(){return this.m?.steps[this.s]}
   begin(){const m=this.m;if(!m)return;this.s=0;this.G.say=null;big(m.n,'Bölüm '+(this.i+1));this.enter()}
+  // kayıttan dönüş: bölüm başa sarmaz
+  devam(s){const m=this.m;if(!m)return;this.s=Math.min(s,m.steps.length-1);this.G.say=null;this.enter()}
   enter(){const s=this.step,G=this.G,d=this.d={t:0};if(!s)return this.done();G.pathT=0;d.ev={};s.go?.(G);const P=G.P;if(s.who){const n=this.npc(s.who);if(n&&s.pos){n.x=n.hx=s.pos[0];n.z=n.hz=s.pos[1];n.a=n.ha=s.pos[2]}}
     if(s.t=='herd')d.f=new Flock(G,s);if(s.t=='boat'&&!G.boats?.length)toast('Kaptan Rıza seni götürüyor');
     if(s.t=='say')G.dialog(s.l,null,()=>this.next());
