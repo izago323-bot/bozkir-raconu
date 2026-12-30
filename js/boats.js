@@ -1,6 +1,6 @@
 // Deniz araçları: ahşap balıkçı teknesi, jet ski; su fiziği, dümen suyu, iskeleler, yüzme
 import * as T from 'three';import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
-import {patch,canvasTex,clamp,lerp,damp,sm,adiff,TAU,U} from './util.js';import {height,collide,LAKE,SALT,ISL,BS,BEACH,shoreX,solid} from './world.js';import * as PP from './people.js';import * as AU from './audio.js';
+import {patch,canvasTex,clamp,lerp,damp,sm,adiff,TAU,U} from './util.js';import {height,collide,LAKE,SALT,ISL,adaUz,BS,BEACH,shoreX,solid} from './world.js';import * as PP from './people.js';import * as AU from './audio.js';
 const L3=(x,y,z)=>new T.Vector3(x,y,z).normalize(),WY=LAKE.y;let G=null,scene=null;
 // Oturuş/yüzüş pozları (people.js addPose verirse)
 export const POSES={jet:{hy:.98,sp:[.3,0,0],hd:[-.2,0,0],LA:L3(.3,-.55,.75),LF:L3(-.05,-.05,1),RA:L3(-.3,-.55,.75),RF:L3(.05,-.05,1),LU:L3(.5,-.62,.62),LL:L3(-.12,-.92,-.42),RU:L3(-.5,-.62,.62),RL:L3(.12,-.92,-.42)},
@@ -25,7 +25,7 @@ export function floorY(x,z,py){let y=height(x,z);if(x>2000)return y;if(Math.abs(
 export const depth=(x,z)=>x>2000?-9:WY-height(x,z);
 export const inWater=(x,z,py)=>{if(depth(x,z)<1.02||Math.hypot(x-LAKE.x,z-LAKE.z)>LAKE.r+60)return false;const d=deckY(x,z);return d===null||py!==undefined&&py<d-1.05};
 // Yüzme sınırı: şamandıra hattı, ada çevresi, iskele ve tekne yakını
-export function swimOK(x,z,from){let ok=depth(x,z)<5||Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+40;if(!ok)for(const i of ISL)if(Math.hypot(x-i.x,z-i.z)<i.r+12)ok=true;if(!ok)for(const d of DK)if(Math.hypot(Math.max(d[0]-x,0,x-d[2]),Math.max(d[1]-z,0,z-d[3]))<7)ok=true;if(!ok)for(const b of boats)if(Math.hypot(b.x-x,b.z-z)<14)ok=true;if(ok)return{ok,vx:0,vz:0};let tx,tz;if(from)[tx,tz]=from;else{const o=[[shoreX(clamp(z,-540,-335)),clamp(z,-540,-335)],...ISL.map(i=>[i.x,i.z])].sort((a,b)=>Math.hypot(a[0]-x,a[1]-z)-Math.hypot(b[0]-x,b[1]-z))[0];[tx,tz]=o}const l=Math.hypot(tx-x,tz-z)||1,k=clamp(l*.28,.5,3);return{ok,vx:(tx-x)/l*k,vz:(tz-z)/l*k,d:l}}
+export function swimOK(x,z,from){let ok=depth(x,z)<5||Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+40;if(!ok)if(adaUz(x,z)[0]<12)ok=true;if(!ok)for(const d of DK)if(Math.hypot(Math.max(d[0]-x,0,x-d[2]),Math.max(d[1]-z,0,z-d[3]))<7)ok=true;if(!ok)for(const b of boats)if(Math.hypot(b.x-x,b.z-z)<14)ok=true;if(ok)return{ok,vx:0,vz:0};let tx,tz;if(from)[tx,tz]=from;else{const o=[[shoreX(clamp(z,-540,-335)),clamp(z,-540,-335)],...ISL.map(i=>[i.x,i.z])].sort((a,b)=>Math.hypot(a[0]-x,a[1]-z)-Math.hypot(b[0]-x,b[1]-z))[0];[tx,tz]=o}const l=Math.hypot(tx-x,tz-z)||1,k=clamp(l*.28,.5,3);return{ok,vx:(tx-x)/l*k,vz:(tz-z)/l*k,d:l}}
 
 // ---------- geometri yardımcıları ----------
 const paint=(g,c)=>{const C=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([C.r,C.g,C.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
