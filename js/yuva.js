@@ -12,7 +12,7 @@ export function alevKonu(){const e=E(),q=s();if(G.P.id!='can')return[];if(es()==
   if(q.sev){if(q.bag>=80)o.push(['Evlenme teklif et · yüzük ₺5.000',0,()=>teklifAlev(),G.money<5000]);o.push(['Arkadaş kalalım',[['Can','Galiba biz arkadaş olarak daha iyiyiz.'],['Alev','Belki de. Umay için yine aynı masada oturalım, yeter.']],()=>{q.sev=0;AL.bag(-10)}])}
   return o}
 function* teklifAlev(){G.money-=5000;G.phone.log('Tek taş yüzük',-5000);yield*de('Can','Alev, bir kere yarım bıraktım. Tamamlamak istiyorum. Benimle yeniden evlenir misin?');yield*de('Alev','Nöbetten yeni çıktım, saçım başım dağınık, sen bunu şimdi mi soruyorsun?');yield*de('Can','Tam da şimdi.');yield*de('Alev','Evet Can. Evet.');snd('alkis');const u=G.peds.find(p=>p.name=='Umay'&&!p.uyur);if(u){u.rig.play([['cheer',1.4],[null,.3]]);yield*de('Umay','Anne! Baba! Üçümüz mü olacağız yine?')}
-  const e=E();e.a=1;e.k='alev';e.m=0;e.g=gun()+1;while(e.g%3)e.g++;G.save();H.big('Alev evet dedi!',(e.g-gun())+' gün sonra akşam yedide Altın Saray\'dasınız');sms('Annem','Oğlum Alev aradı. Bu sefer sıkı tut elini!')}
+  const e=E();e.a=1;e.k='alev';e.m=0;e.y=1;e.g=gun()+(G.sky.hour<18?0:1);G.save();H.big('Alev evet dedi!',(e.g>gun()?'Yarın':'Bu')+' akşam yedide Altın Saray\'dasınız');sms('Annem','Oğlum Alev aradı. Bu sefer sıkı tut elini!')}
 // ---------- yuva seçimi ve ışınlanma ----------
 const evler=()=>[['villa','Huzur Adası\'ndaki villan'],...EVLER.filter(q=>G.ev.ev?.[q.k]).map(q=>[q.k,q.n]),['can','Can\'ın evi (annen ve babanla)'],...(kim()=='gokce'?[['gkev','Gökçe\'nin evi']]:[])];
 const kapi=k=>doors.find(d=>d.k==k&&!d.gi)||doors.find(d=>d.k==k);

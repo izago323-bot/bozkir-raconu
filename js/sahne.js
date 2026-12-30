@@ -72,7 +72,7 @@ export class Sahne{
     if(e.rol=='zurna'){const m=r.agiz(e.az??=V()),q=.62-.12*Math.sin(b*PI)*g;B0.set(0,-q,.8).normalize();e.m.visible=true;if(g<.1){B0.set(.1,-.95,.25).normalize();S(1,-.16,1.02,.24);k[0]=null;e.m.position.set(-.13,1.02,.3);e.m.quaternion.setFromUnitVectors(UP,B0);return}e.m.position.copy(m);e.m.quaternion.setFromUnitVectors(UP,B0);S(0,m.x+.075,m.y+B0.y*.2-.1,m.z+B0.z*.2-.03);S(1,m.x-.075,m.y+B0.y*.3-.1,m.z+B0.z*.3-.03);return}
     if(e.rol=='davul'){const u=Math.pow(Math.abs(Math.sin(b*PI/2)),3)*g,v=Math.pow(Math.abs(s1),2)*g;S(1,-.42-.1*u,1.13+.2*u,.33);S(0,.4+.03*v,1.16+.05*v,.3);const h=r.root.worldToLocal(r.palm(1,A0.set(0,0,0)));e.t.position.copy(h);e.t.quaternion.setFromUnitVectors(UP,B0.set(-.17-.12*u,1.02+.16*u,.44).sub(h).normalize());const j=r.root.worldToLocal(r.palm(0,A0.set(0,0,0)));e.c.position.copy(j);e.c.quaternion.setFromUnitVectors(UP,B0.set(.17+.05*v,.98,.42).sub(j).normalize());e.c.scale.y=.3;p.a+=0;return}
     if(e.rol=='darbuka'){const u=Math.max(0,s1)*g,v=Math.max(0,-Math.sin(b*PI*4+.6))*g;S(1,-.05-.03*u,1.2+.09*u,.32+.02*u);S(0,.27,1.31+.05*v,.24+.02*v)}}
-  soz(){return this.d=='cal'&&PRC[this.pr]?.soz?.[this.t|0]=='1'||this.d=='cal'&&this.kendi&&Math.sin(this.t*.6)>-.4}
+  soz(){if(this.d=='cal'&&this.yayin)return Math.sin(this.t*.55)>-.45;return this.d=='cal'&&PRC[this.pr]?.soz?.[this.t|0]=='1'||this.d=='cal'&&this.kendi&&Math.sin(this.t*.6)>-.4}
   // sıradaki numara; 'berkay' verilirse ilk Berkay numarasına atlar
   sonraki(k){if(this.d!='cal')return;this.atla=k=='berkay'?1:-1;this.bitir()}
   bitir(){AU.sahneDur?.();this.d='alkis';this.bek=1.6;AU.fx.alkis?.();const e=this.k[this.on_?'berkay':'solist'];e?.p.rig.play([['wave',.9],[null,.3]])}
@@ -82,7 +82,7 @@ export class Sahne{
   panoYaz(a,b){this.pan?.(a,b)}
   tick(dt){if(!this.k.berkay)return;this.bek-=dt;if(this.d=='bekle'){if(this.bek<0)this.gec();return}
     if(this.d=='alkis'){if(this.bek<0)this.gec();return}
-    if(this.d=='gir'){const h=['solist','berkay'].every(r=>!this.k[r]||this.k[r].vardi);if(h||this.bek<0){this.d='cal';this.t=0;this.son=PRC[this.pr].soz?.length||66;this.kendi=AU.tracks().length;if(this.kendi){this.son=75;AU.pavyonMusic(true,0)}else{const no=this.no=(this.no||0)+1;AU.pavyonMusic(false);AU.sahneCal?.(this.pr).then(s=>{if(this.no!=no)return;if(s)this.son=s-.4})}}return}
+    if(this.d=='gir'){const h=['solist','berkay'].every(r=>!this.k[r]||this.k[r].vardi);if(h||this.bek<0){this.d='cal';this.t=0;this.son=PRC[this.pr].soz?.length||66;this.kendi=AU.tracks().length;if(this.kendi){this.son=75;AU.pavyonMusic(true,0)}else{const no=this.no=(this.no||0)+1;AU.pavyonMusic(false);const kay=()=>AU.sahneCal?.(this.pr).then(s=>{if(this.no!=no)return;if(s)this.son=s-.4});this.yayin=0;if(this.on_){this.son=170;AU.sahneYayin().then(v=>{if(this.no!=no||this.d!='cal')return;if(v){this.yayin=1;this.t=0;this.son=160;this.panoYaz(KIM.berkay,'Radyo Seymen canlı')}else{this.t=0;this.son=PRC[this.pr].soz?.length||66;kay()}})}else kay()}}return}
     this.t+=dt;if(this.t>this.son)this.bitir()}
 }
 // Işıklı isim panosu
