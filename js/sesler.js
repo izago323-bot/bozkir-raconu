@@ -28,7 +28,7 @@ const P={
  jetski:{sl:3,r:[1700,8200],vt:[1],fm:[[800,3,14],[1900,2.6,12],[3300,2,8]],dv:3,pr:.5,vu:[0,3000],lp:[1500,5200],g:.9,su:1,ko:[[880],'square',4000,.7],ms:15},
  tekne:{sl:1,r:[420,1050],vt:[1],fm:[[420,6,18],[800,5,14],[1500,3,7]],dv:3,pr:.7,vu:[.9,1300],lp:[1100,1700],g:1.15,su:1,ko:[[139,175],'sawtooth',2000,1.5],ms:4}};
 // telefonda eşit duyulsun: ölçülmüş düzey düzeltmesi [rölanti, tam gaz]
-const DZ={uno:[4.5,1.64],sahin:[3.71,0.86],dogan:[2.34,1.24],kartal:[4.5,1.07],toros:[3.02,1.8],taksi:[4.5,2.4],polis:[4.5,0.86],dolmus:[2.69,1.88],ambulans:[4.26,1.85],cevik:[3.1,1.6],kamyon:[2.17,1.31],tir:[1.76,0.8],itfaiye:[2.08,1.37],kurtarici:[1.69,1.45],makam:[4.5,0.41],bavyera:[4.5,0.9],cip:[2.82,0.41],poyraz:[4.5,0.88],motor:[2.79,1.12],traktor:[1.37,1.45],bicer:[1.68,1.6],jetski:[3.27,1.55],tekne:[1.34,1.85]};for(const k in P)P[k].dz2=DZ[k]||[1,1];
+const DZ={uno:[4.5,1.64],sahin:[3.71,0.86],dogan:[2.34,1.24],kartal:[4.5,1.07],toros:[3.02,1.8],taksi:[4.5,2.4],polis:[4.5,0.86],dolmus:[2.69,1.88],ambulans:[4.26,1.85],cevik:[3.1,1.6],kamyon:[2.17,1.31],tir:[1.76,0.8],itfaiye:[2.08,1.37],kurtarici:[1.69,1.45],makam:[4.5,0.41],bavyera:[4.5,0.9],cip:[2.82,0.41],poyraz:[4.5,0.88],motor:[2.79,1.12],traktor:[1.37,1.45],bicer:[1.68,1.6],jetski:[3.27,1.55],tekne:[1.34,1.85]};for(const k in P)P[k].dz2=DZ[k]||[1,1];P.traktorK=P.traktor;
 export const PROFIL=P,profil=k=>P[k]||P.sahin;
 // ---------- motor: 12 çevrimlik vuruş dizisi, devir = çalma hızı ----------
 const mb=new WeakMap();

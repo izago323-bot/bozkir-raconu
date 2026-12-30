@@ -3,7 +3,7 @@ import * as T from 'three';import {patch,canvasTex,clamp,lerp,sm,adiff} from './
 const PI=Math.PI,R=Math.random,sin=Math.sin,cos=Math.cos,pick=a=>a[R()*a.length|0],D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),TL=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
 let G,C,H,EV=null,S=null,ev0=null,ipM=null,son=null;const EVX=284,EVZ=121,EVA=-PI/2,IN_=[290,108],SLOT=[[297,104],[297,110],[297,117],[288,100]];
 const PY=1.0,PZ=-3,KUY=.9,KAY=2.5,UZ=5.3,EG=.325;// mafsal y,z; kuyruk payı, kayma, platform boyu, eğim
-const agir=c=>c.s.boat||/^(tir|kamyon|kurtarici|dolmus|itfaiye|ambulans|cevik|bicer|traktor)$/.test(c.k);
+const agir=c=>c.s.boat||/^(tir|kamyon|kurtarici|dolmus|itfaiye|ambulans|cevik|bicer|traktorK?)$/.test(c.k);
 // ---------- araç: platform, vinç, tepe lambası ----------
 let g1=null,g2=null,yz=null,yk=null;
 SPEC.kurtarici.sus=c=>{const sr='#e8b01c',k='#1d1f22',m0='#8e979c',o={roughness:.45,metalness:.3};

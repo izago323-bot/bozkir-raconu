@@ -74,7 +74,7 @@ class Batch{
   flush(scene,mats){for(const c of cells.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(c.p,3));g.setAttribute('normal',sikN(c.n));g.setAttribute('uv',new T.Float32BufferAttribute(c.u,2));g.setAttribute('color',sikC(c.c));g.setIndex(c.i);const M=new T.Mesh(g,c.m=='cali'?CALM:c.m=='cimen'?CIMM:mats[c.m]);const fl=/road|walk|mark/.test(c.m);M.castShadow=!fl&&!/glass|vit|lit|bulb|neon|ao|tulle/.test(c.m);M.receiveShadow=true;M.matrixAutoUpdate=false;if(c.m=='mark')M.renderOrder=1;if(c.m=='ao'){M.receiveShadow=false;M.renderOrder=1}if(c.m=='tulle')M.renderOrder=3;if(c.s){if(c.s<2)M.castShadow=false;g.computeBoundingSphere();const b=g.boundingSphere;UFAK.push({M,x:b.center.x,y:b.center.y,z:b.center.z,r:b.radius,f:c.s<2?42:c.s<3?88:c.s>3?(AYAR.tel?150:240):135})}scene.add(M)}cells.clear()}
 }
 // sonradan kurulan evlerin arsası: ağaç ve ot konmaz [x0,z0,x1,z1]
-export const BOS=[[-176,616,-154.6,631.6],[-157,549,-146,580],[208,686,233,711],[141,698,161,713]];const bos=(x,z)=>BOS.some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3]);
+export const BOS=[[-176,616,-154.6,631.6],[-157,549,-146,580],[208,686,233,711],[141,698,161,713],[138,684,155,706]];const bos=(x,z)=>BOS.some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3]);
 const YAR=new T.SphereGeometry(1,7,5);export const lamps=[],npcSpots=[],parking=[];export const BS={seat:[],bed:[],towel:[],shower:[]};
 const at=(x,z,r=0,y=0)=>new T.Matrix4().makeRotationY(r).setPosition(x,y,z),mul=(M,x,y,z,r=0)=>M.clone().multiply(at(x,z,r,y));
 
