@@ -1,5 +1,5 @@
 // Nakliye: yolda çalışan dört tır, tuz yükleme bandı, ilçe sınırındaki demir kapılar ve tüneller
-import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {U,patch,canvasTex,clamp,damp,adiff} from './util.js';import {height,solid,lamps,nodes,edges,HW} from './world.js';import {Car,cars,Traffic} from './cars.js';import {teker} from './agir.js';import {Kit} from './yasam.js';import {govde} from './tir.js';
+import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {U,patch,canvasTex,clamp,damp,adiff} from './util.js';import {height,solid,lamps,nodes,edges,HW,AYOL,AKX,AKZ} from './world.js';import {Car,cars,Traffic} from './cars.js';import {teker} from './agir.js';import {Kit} from './yasam.js';import {govde} from './tir.js';
 const PI=Math.PI,R0=Math.random,PIM=6.2,TEK=-1.95,B0=-2.75,B1=6.95,KZ=640,TZ=712;
 let G,H,W=[],KP=[],terk=[],BN=null,bT=0;export const sayac={giren:0,cikan:0};
 const M=(o={})=>patch(new T.MeshStandardMaterial({roughness:.7,...o}));
@@ -7,7 +7,7 @@ const M=(o={})=>patch(new T.MeshStandardMaterial({roughness:.7,...o}));
 const bul=(x,z)=>nodes.findIndex(n=>n.x==x&&n.z==z),dug=(x,z,w)=>nodes.push({x,z,w,e:[]})-1;
 const kenar=(a,b,w,o={})=>{const A=nodes[a],B=nodes[b],l=Math.hypot(B.x-A.x,B.z-A.z);return{a,b,w,l,dx:(B.x-A.x)/l,dz:(B.z-A.z)/l,...o}};
 const OZ=new Map(),anh=(a,b)=>a<b?a+'_'+b:b+'_'+a,ken=(a,b)=>OZ.get(anh(a,b))||nodes[a].e.find(e=>e.a==b||e.b==b);
-function sinirKur(sc,yon,ad,alt){const g=new T.Group(),d='#23282c',y=height(HW,yon*KZ);g.position.set(HW,y,yon*KZ);g.rotation.y=yon<0?0:PI;sc.add(g);
+function sinirKur(sc,yon,ad,alt,X=HW,Z0=yon*KZ,son=[HW,yon*660]){const g=new T.Group(),d='#23282c',y=height(X,Z0);g.position.set(X,y,Z0);g.rotation.y=yon<0?0:PI;sc.add(g);
   // demir çit
   const k=new Kit();for(const q of[-1,1]){for(let x=9.4;x<42;x+=.34)k.b(.045,2.3,.045,d,q*x,1.45,0).k(0,.05,.16,'#c9a23a',q*x,2.68,0);for(const h of[.42,1.5,2.42])k.b(32.6,.07,.07,d,q*25.7,h,0);for(let x=9.2;x<43;x+=4.1)k.b(.46,2.9,.46,'#b9ad98',q*x,1.45,0).b(.6,.14,.6,'#8c8272',q*x,2.95,0);k.b(33.4,.36,.3,'#a59a86',q*25.7,.18,0);
     k.b(.42,8.9,.42,'#4a5258',q*9.9,4.45,.7).b(1.1,.5,1.1,'#8c8272',q*9.9,.25,.7)}
@@ -24,9 +24,9 @@ function sinirKur(sc,yon,ad,alt){const g=new T.Group(),d='#23282c',y=height(HW,y
   const kk=new Kit();for(const q of[-1,1])for(let i=0;i<=12;i++){const a=i/12*PI;kk.b(.5,.86,.35,i==6?'#d8ccb4':'#8a7d68',q*4.6+Math.cos(a)*4.3,2.7+Math.sin(a)*4.3,Z+.1,0,0,a-PI/2)}for(const q of[-1,1])kk.b(.24,.24,.1,'#ffd23a',q*8.95,3.2,Z+.1);g.add(kk.mesh());
   const tg=new T.PlaneGeometry(68,60,34,20).rotateX(-PI/2),tp=tg.attributes.position,tc=new Float32Array(tp.count*3);for(let i=0;i<tp.count;i++){const x=tp.getX(i),z=tp.getZ(i)-30,h=te(x)*(1-T.MathUtils.smoothstep(-z,22,58));tp.setY(i,h+(h>.5&&z<-1?.5*Math.sin(x*.9+z*.4)*Math.sin(z*.7):0)-(h<.1?.6:0));tp.setZ(i,z);const u=.86+.14*Math.sin(x*2.1+z*1.3)*Math.sin(z*1.9);tc.set([.52*u,.4*u,.2*u],i*3)}tg.setAttribute('color',new T.BufferAttribute(tc,3));tg.computeVertexNormals();const tm2=new T.Mesh(tg,M({vertexColors:true,roughness:1}));tm2.position.z=Z-.9;tm2.receiveShadow=true;g.add(tm2);
   const kr=new T.MeshBasicMaterial({color:'#050608',fog:false}),ks=new T.MeshBasicMaterial({color:'#050608',transparent:true,opacity:.3,depthWrite:false,fog:false}),pn=new T.PlaneGeometry(18,8.2);for(let i=0;i<4;i++){const m=new T.Mesh(pn,ks);m.position.set(0,3.4,Z-1.3-i*1.6);g.add(m)}const ar=new T.Mesh(pn,kr);ar.position.set(0,3.4,Z-8.4);g.add(ar);
-  for(const q of[-1,1])lamps.push(new T.Vector3(HW+q*8,y+6,yon*(KZ-3)));lamps.push(new T.Vector3(HW,y+7,yon*(TZ-4)));
-  solid(HW,yon*KZ,43,.5,0,y+4);solid(HW,yon*(TZ+29),34,29,0,y+9);
-  const u=bul(HW,yon*660),n=dug(HW,yon*(TZ+36),16),e=kenar(u,n,16,{son:1});nodes[n].son=1;nodes[u].e.push(e);nodes[n].e.push(e);edges.push(e);Traffic.uc.push(n);KP.push({z:yon*KZ,kap,a:0,tm,ad:yon<0?'Ankara yolu':'Aksaray yolu'});return n}
+  for(const q of[-1,1])lamps.push(new T.Vector3(X+q*8,y+6,Z0-yon*3));lamps.push(new T.Vector3(X,y+7,Z0+yon*68));
+  solid(X,Z0,43,.5,0,y+4);solid(X,Z0+yon*101,34,29,0,y+9);
+  const u=bul(...son),n=dug(X,Z0+yon*108,16),e=kenar(u,n,16,{son:1});nodes[n].son=1;nodes[u].e.push(e);nodes[n].e.push(e);edges.push(e);Traffic.uc.push(n);KP.push({x:X,z:Z0,kap,a:0,tm,ad:ad=='ANKARA YOLU'?'Ankara yolu':ad=='KULU YOLU'?'Kulu yolu':'Aksaray yolu'});return n}
 // ---------- tuz tarafı: dönüş halkası, bant ----------
 let YK;
 function tuzKur(sc){const p=[[-326,-2],[-336,-24],[-336,-92],[-328,-118],[-310,-118],[-300,-96]].map(([x,z])=>dug(x,z,4)),n=bul(-300,0),o=[n,...p,n];for(let i=1;i<o.length;i++)OZ.set(anh(o[i-1],o[i]),kenar(o[i-1],o[i],5));YK=p[2];
@@ -72,15 +72,15 @@ class Tir{constructor(rota,q,o){Object.assign(this,{R:rota,q,i:0,m:0,bek:0,car:n
     if(dol&&e.l-this.m<5)this.yuk=Math.min(1,this.yuk+dt/16);else{this.m+=this.hiz(e)*.85*dt;if(this.m>=e.l-nodes[this.R[this.i+1]].w/2&&!this.sonra())return}this.yer();
     if(ic)return;const d=Math.hypot(this.x-P.x,this.z-P.z),sh=Math.abs(P.x)<215&&Math.abs(P.z)<215,tun=this.i==0&&this.m<10;if(d>(sh?165:tun?262:245)||!tun&&(d<(sh?70:110)||this.m<17||this.e.l-this.m<14))return;if(cars.some(c=>Math.hypot(c.x-this.x,c.z-this.z)<14||Math.hypot(c.x-this.x+this.dx*9,c.z-this.z+this.dz*9)<6))return;this.ac()}}
 export const tirlar=()=>W;
-export function initNakliye(g,ctx){G=g;H=ctx.H;const sc=ctx.scene,A=sinirKur(sc,-1,'ANKARA YOLU','148 km'),K=sinirKur(sc,1,'AKSARAY YOLU','76 km');tuzKur(sc);
+export function initNakliye(g,ctx){G=g;H=ctx.H;const sc=ctx.scene,A=sinirKur(sc,-1,'ANKARA YOLU','148 km',AKX,AKZ,AYOL[AYOL.length-1]),K=sinirKur(sc,1,'AKSARAY YOLU','76 km');tuzKur(sc);sinirKur(sc,-1,'KULU YOLU','58 km');
   // yol devamında ot bitmesin
-  {const t=g.world?.cim,d=t?.image;if(d){for(const s of[-1,1])for(let z=656;z<=745;z+=1.5)for(let x=HW-10;x<=HW+10;x+=1.5)d.data[(((s*z+900)/1800*d.height|0)*d.width+((x+900)/1800*d.width|0))*4]=0;t.needsUpdate=true}}
-  const n=(...p)=>p.map(([x,z])=>bul(x,z)),ku=n([HW,-660],[HW,-420],[HW,-160]),gu=n([HW,160],[HW,300],[HW,420],[HW,660]),or=n([HW,0]),se=n([160,0],[80,0],[0,0],[-80,0],[-160,0]),h0=bul(-300,0),hl=[h0];for(let i=0;i<6;i++)hl.push(YK-2+i);hl.push(h0);
+  {const t=g.world?.cim,d=t?.image;if(d){for(const s of[-1,1])for(let z=656;z<=745;z+=1.5)for(let x=HW-10;x<=HW+10;x+=1.5)d.data[(((s*z+900)/1800*d.height|0)*d.width+((x+900)/1800*d.width|0))*4]=0;for(let z=748;z<=838;z+=1.5)for(let x=AKX-10;x<=AKX+10;x+=1.5)d.data[(((900-z)/1800*d.height|0)*d.width+((x+900)/1800*d.width|0))*4]=0;t.needsUpdate=true}}
+  const n=(...p)=>p.map(([x,z])=>bul(x,z)),ku=n(...AYOL.slice().reverse(),[HW,-160]),gu=n([HW,160],[HW,300],[HW,420],[HW,660]),or=n([HW,0]),se=n([160,0],[80,0],[0,0],[-80,0],[-160,0]),h0=bul(-300,0),hl=[h0];for(let i=0;i<6;i++)hl.push(YK-2+i);hl.push(h0);
   const oto=[A,...ku,...or,...gu,K],tz=[A,...ku,...or,...se,...hl,...se.slice().reverse(),...or,...gu,K];
   W=[new Tir(tz,romork('tuz','#a8b0b6'),{tuz:hl,renk:'#1f4f8a',kim:'esnaf'}),new Tir(tz,romork('tuz','#8c9aa4'),{tuz:hl,renk:'#e8e4da',kim:'ciftci'}),new Tir(oto,romork('branda','#1f3f6e'),{renk:'#c9281e',kim:'sivil'}),new Tir([...oto].reverse(),romork('tanker','#c9ced2'),{renk:'#f0eee8',kim:'esnaf'})];
   // başlangıçta yola dağıt
   [150,95,20,60].forEach((s,i)=>{for(let k=0;k<s;k++)W[i].tick(1,{x:9e4,z:9e4},1)})}
 export function nakliyeTick(dt){if(!G||!W.length)return;const P=G.P;for(const t of W)t.tick(dt,P,!!G.room);const n=U.uNight.value;lbM.emissiveIntensity=.15+n*2;
-  if(G.room)return;for(const k of KP){if(Math.abs(P.z-k.z)>420)continue;const a=cars.some(c=>c.mode=='traffic'&&Math.abs(c.x-HW)<9&&Math.abs(c.z-k.z)<(c.rota?34:30));k.a=damp(k.a,a?1:0,a?2.6:1.4,dt);k.kap[0].position.x=-k.a*8.6;k.kap[1].position.x=k.a*8.6;k.tm.emissiveIntensity=.04+n*.75;
-    if(Math.abs(P.z-k.z)<15&&Math.abs(P.x-HW)<44&&!(bT>G.time)){bT=G.time+25;H.toast(k.ad+' yakında açılacak. Şimdilik yalnız nakliyeciler geçiyor',4200)}}
+  if(G.room)return;for(const k of KP){if(Math.abs(P.z-k.z)>420||Math.abs(P.x-k.x)>420)continue;const a=cars.some(c=>c.mode=='traffic'&&Math.abs(c.x-k.x)<9&&Math.abs(c.z-k.z)<(c.rota?34:30));k.a=damp(k.a,a?1:0,a?2.6:1.4,dt);k.kap[0].position.x=-k.a*8.6;k.kap[1].position.x=k.a*8.6;k.tm.emissiveIntensity=.04+n*.75;
+    if(Math.abs(P.z-k.z)<15&&Math.abs(P.x-k.x)<44&&!(bT>G.time)){bT=G.time+25;H.toast(k.ad+' yakında açılacak. Şimdilik yalnız nakliyeciler geçiyor',4200)}}
   for(const t of[...terk]){Traffic.ek.push([t.x,t.z]);govde(t,null);if(Math.hypot(t.x-P.x,t.z-P.z)>210){t.g.removeFromParent();terk.splice(terk.indexOf(t),1)}}}

@@ -57,7 +57,7 @@ const oda=s=>()=>{const r=EKODA.tasOda?EKODA.tasOda(s):EKODA.koy(s==0?4:1);r.npc
   for(const n of[DE,NI]){const q={x:0,z:0,r:1.15,y:0,t:n+' ile konuş',f:'',fn:function*(){yield;const p=kisi(n);if(p)G.after(()=>menu(p),60)},var:()=>G.P.id=='can'&&!!kisi(n)};r.spots.unshift(q);r.up.push(()=>{const p=r.peds?.find(p=>p.name==n);if(p){q.x=p.x;q.z=p.z}})}
   let t=0;r.up.push(dt=>{if((t-=dt)>0||!r.peds)return;t=2;const h=G.sky.hour;if(G.mode=='play'&&(h>=22||h<6.2)!=r.agGece)evKur(r,G.room.k);if(G.mode=='play'&&aile()&&S().kr!==gun()&&kisi(NI))act(karsila())});return r};
 EKODA.aga=oda(0);EKODA.agakis=oda(1);
-export function initAga(g,c){G=g;C=c;H=c.H;D=doors.find(d=>d.k=='aga');K=doors.filter(d=>d.k=='koy').sort((a,b)=>Math.hypot(a.x+20,a.z-344)-Math.hypot(b.x+20,b.z-344))[0];if(!D||!K)return;K.k='agakis';K.n='Kemal Ağa\'nın kışlık evi';G.aga={kisin,ziyaret,giydir,kapi:()=>kisin()?K:D};
+export function initAga(g,c){G=g;C=c;H=c.H;D=doors.find(d=>d.k=='aga');K=doors.filter(d=>d.k=='koy').sort((a,b)=>Math.hypot(a.x-179,a.z-721)-Math.hypot(b.x-179,b.z-721))[0];if(!D||!K)return;K.k='agakis';K.n='Kemal Ağa\'nın kışlık evi';G.aga={kisin,ziyaret,giydir,kapi:()=>kisin()?K:D};
   const eh=C.evHali;C.evHali=(r,d)=>{eh?.(r,d);if(/^aga/.test(d.k))evKur(r,d.k)};
   const ek=C.evKapi;C.evKapi=d=>{if(d.k=='aga'&&kisin()){AU.fx.kilit?.();H.toast('Kapıda not var: "Kışın köydeki evdeyiz evladım." Köy haritada işaretlendi',4600);G.setWp(K.x,K.z);return false}if(d.k=='agakis'&&!kisin()){AU.fx.kilit?.();H.toast('Kimse yok. Dedenler havalar güzelken adada oturuyor',3600);G.setWp(D.x,D.z);return false}return ek?ek(d):true};
   const m=G.marks;G.marks=()=>{const o=m(),d=kisin()?K:D;if(G.P.id=='can')o.push([d.x,d.z,'#7a5a9a',8]);return o}

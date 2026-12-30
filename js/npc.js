@@ -53,7 +53,7 @@ export class Ped{
     else{if(this.sit&&this.up){const hd=Math.hypot(this.x-this.hx,this.z-this.hz);if(hd>.6)this.move(dt,this.hx,this.hz,1.5);else{this.up=0;this.x=this.hx;this.z=this.hz;this.a=this.ha;this.rig.setPose(this.pose)}}
       else{const hd=Math.hypot(this.x-this.hx,this.z-this.hz);if(hd>.6&&!this.fixed){this.move(dt,this.hx,this.hz,1.4)}else{this.v=damp(this.v,0,8,dt);const near=D<3.4&&!P.car&&!this.sit&&!this.fixed;const ta=near?Math.atan2(P.x-this.x,P.z-this.z):this.ha;this.a+=adiff(this.a,ta)*Math.min(1,dt*4)}}}
     if((this.sT-=dt)<0){this.sT=.3+R()*.2;this.duy(D)}
-    const f=this.foe||P,la=adiff(this.a,Math.atan2(f.x-this.x,f.z-this.z));this.rig.look=damp(this.rig.look,this.rig.selam?this.rig.selam*.95:D<6&&Math.abs(la)<1.4?la*.7:0,5,dt);
+    const f=this.foe||this.bak||P,la=adiff(this.a,Math.atan2(f.x-this.x,f.z-this.z));this.rig.look=damp(this.rig.look,this.rig.selam?this.rig.selam*.95:D<6&&Math.abs(la)<1.4?la*.7:0,5,dt);
     this.place();const sk=D>55?4:D>26?2:1;this.fr=(this.fr||0)+1;this.ad=(this.ad||0)+dt;const sk1=this.hp>0&&!this.fly&&!this.foe&&!this.enemy&&!(this.v>.25)&&!(this.fd>0);this.rig.hayat=sk1?1:0;if(sk1&&D<22&&!this.cmd&&!this.talking&&!this.soh&&!(this.tel>0)&&!(this.stun>0)&&!(this.hup>0))this.oyalan(dt);if(rt.visible&&this.fr%sk==0){this.rig.update(this.ad,this.v);this.ad=0}}
   // yerinde duran kişi oyalanır: yanındakiyle konuşur, çayını yudumlar, elini oynatır
   oyalan(dt){if((this.oyT=(this.oyT??1+R()*4)-dt)>0)return;this.oyT=3+R()*6;const r=this.rig,p=r.pose;if(r.act||r.talk>.1)return;const u=R();

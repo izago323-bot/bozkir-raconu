@@ -3,7 +3,7 @@ import * as T from 'three';import {patch,canvasTex,clamp,lerp,damp,adiff,TAU} fr
 const {w,tw,hand,snd,sitAt,fadeRun}=EVX,PI=Math.PI,R=Math.random,pick=a=>a[R()*a.length|0],V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);let G,C,H,grp=[],kit;
 // g: garaj [x,z,yön]; ağzı yerel -z tarafında. m: mangal [x,z,yön], önü yerel +z. t: masa
 export const AVLU=[
- {k:'baba',n:'Baba evi garajı',g:[-70.2,362.2,0],m:[-49.3,362.4,-PI/2],t:[-50.6,357.6]},
+ {k:'baba',n:'Baba evi garajı',g:[127,728.2,0],m:[158.3,698.5,0],t:[158.3,702]},
  {k:'ev1',n:'Merkez daire garajı',g:[17.2,28.6,PI/2],m:[24.4,26.6,PI],t:[25.6,29.9]},
  {k:'ev2',n:'Köy evi garajı',g:[104.9,403.9,PI],m:[82.6,401,PI/2],t:[86.5,405.1],mv:1},
  {k:'ev3',n:'Göl evi garajı',g:[341.4,-557.6,PI/2],m:[350.6,-558.6,0],t:[350.6,-553.8]},

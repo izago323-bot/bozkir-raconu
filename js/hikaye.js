@@ -7,12 +7,12 @@ export const MISSIONS=[
   {t:'say',l:[[C,'Yıllar oldu be… Bozkırın kokusu hiç değişmemiş.'],[C,'Hadi beyaz kızım, eve az kaldı. Benzin de bitmek üzere.']]},
   {t:'drive',p:[300,66],r:9,x:'Bozkır Petrol\'e gir',go:G=>{if(G.P.car)G.P.car.fuel=Math.max(G.P.car.fuel,16)}},
   {t:'act',p:[300,66],r:10,x:'Depoyu doldur',fuel:1,lab:'Yakıt al',f:G=>{G.money-=60;if(G.P.car)G.P.car.fuel=100;AU.fx.cash()}},
-  {t:'drive',p:[-66,350],r:7,x:'Gülhüyük\'teki baba evine sür'},
+  {t:'drive',p:[159,718],r:8,x:'Gülhüyük\'teki baba evine sür'},
   {t:'talk',who:'ramazan',x:'Babanla konuş',l:[[R,'Can! Oğlum… Hoş geldin memleketine.'],[C,'Hoş bulduk baba. Uno yolda bırakmadı, sağ olsun.'],[R,'Muhtarlık zor iş. Tilki Cemal diye biri tuz ocağına çökmüş, milletin ekmeğiyle oynuyor.'],[C,'Hele bir soluklanayım, bakarız icabına.'],[R,'Annen içeride gözyaşı döküyor. Önce onun gönlünü al.']]}]},
  {id:'ekmek',n:'Taze ekmek',at:'sevda',pay:300,steps:[
   {t:'talk',who:'sevda',x:'Annenle konuş',l:[[S,'Kuzum benim! Nasıl zayıflamışsın.'],[C,'Anne, sadece kazak bol.'],[S,'Taş Fırın\'dan sıcak ekmek al gel, sofrayı kuruyorum. Soğutma ha!']]},
   {t:'talk',who:'hasan',x:'Çarşıdaki Taş Fırın\'a git',l:[[H,'Vay, muhtarın oğlu! Ekmek fırından şimdi çıktı.'],[C,'Eline sağlık Hasan abi. Borcum?'],[H,'Para istemem ama tadı eksik gelirse kızma. Ocak kapanalı tuz bulamıyorum.'],[C,'Tuz Gölü\'nün dibinde tuz mu yok?'],[H,'Var da Tilki\'nin fiyatına yok. Annene selam söyle. Koş, soğumasın!']]},
-  {t:'goto',p:[-66,352],r:7,x:'Ekmeği soğumadan eve yetiştir',time:130,late:'Ekmek soğudu, Hasan abi bir tane daha verdi'},
+  {t:'goto',p:[159,717],r:7,x:'Ekmeği soğumadan eve yetiştir',time:130,late:'Ekmek soğudu, Hasan abi bir tane daha verdi'},
   {t:'talk',who:'sevda',x:'Ekmeği annene ver',l:[[S,'Mis gibi! Ellerine sağlık oğlum.'],[S,'Berkay seni sormaya geldi. Köy kahvesindeymiş, sesi pek iyi gelmiyordu.']]}]},
  {id:'saz',n:'Berkay\'ın sazı',at:'berkay',pay:600,steps:[
   {t:'talk',who:'berkay',x:'Kahvede Berkay\'ı bul',l:[[B,'Can kardeşim! Dönmüşsün ama ben sazsız kaldım.'],[C,'Saz nerede Berkay?'],[B,'Tilki\'nin adamları aldı. "Kahvede çalmak haraca bağlı" dediler. Parkın arkasındalar.'],[C,'Dedenin sazı o. Alıp geleceğim.']]},
@@ -34,9 +34,9 @@ export const MISSIONS=[
   {t:'race',x:'Tilki\'yi geç',pts:[[-470,-20],[-590,-90],[-700,-40],[-760,90],[-690,220],[-560,250],[-450,170],[-390,60]]},
   {t:'say',l:[[T,'Bu… bu külüstür nasıl… Motorunda ne var senin?'],[C,'Raconu var.'],[T,'Bu iş burada bitmedi Arslan.']]}]},
  {id:'koli',n:'Kapı kapı',at:'kemal',pay:900,saat:[8.5,17,10],steps:[
-  {t:'talk',who:'kemal',x:'Okulun önünde kardeşin Kemal\'i bul',l:[[KE,'Abi! Yarışı bütün okul anlatıyor. Müdür duymasın, ben de anlattım.'],[C,'Yarış parasının bir işe yaramasını istiyorum.'],[KE,'Ocak kapanınca işçilerin çocukları beslenmesiz gelmeye başladı. Koliler Bakkal Ali\'de hazır, taşıyan yok.'],[C,'Taşıyan geldi.']]},
-  {t:'act',p:[-106,369.5],r:4,yaya:1,lab:'Kolileri yükle',x:'Bakkal Ali\'den kolileri al',f:()=>{AU.fx.pick();HU.toast('Dört koli tamam')}},
-  {t:'dagit',kap:'^koy$',c:[-60,330],n:4,lab:'Koliyi bırak',x:'Kolileri evlere dağıt',s:['Allah razı olsun evladım, muhtara selam.','Oğlan sevinecek, içinde bisküvi var!','Beyim ocaktan çıkarıldı, üç aydır evde.','Geceleri ocaktan kamyon geçiyor, uyku yok bize.']},
+  {t:'talk',who:'kemal',x:'Okulun önünde kardeşin Kemal\'i bul',l:[[KE,'Abi! Yarışı bütün okul anlatıyor. Müdür duymasın, ben de anlattım.'],[C,'Yarış parasının bir işe yaramasını istiyorum.'],[KE,'Ocak kapanınca işçilerin çocukları beslenmesiz gelmeye başladı. Koliler Bakkal Nuri\'de hazır, taşıyan yok.'],[C,'Taşıyan geldi.']]},
+  {t:'act',p:[-141.6,645.3],r:4,yaya:1,lab:'Kolileri yükle',x:'Bakkal Nuri\'den kolileri al',f:()=>{AU.fx.pick();HU.toast('Dört koli tamam')}},
+  {t:'dagit',kap:'^koy$',c:[-130,625],n:4,lab:'Koliyi bırak',x:'Kolileri evlere dağıt',s:['Allah razı olsun evladım, muhtara selam.','Oğlan sevinecek, içinde bisküvi var!','Beyim ocaktan çıkarıldı, üç aydır evde.','Geceleri ocaktan kamyon geçiyor, uyku yok bize.']},
   {t:'say',l:[[C,'Kemal, kolilerin hepsi yerinde. Ocak kapalı diyorsun ama gece kamyon geçiyormuş.'],[KE,'Kapalı ocaktan kamyon mu çıkar abi?'],[C,'Çıkmaz. Çıkıyorsa kaçak çıkar.']]}]},
  {id:'fren',n:'Fren tutmuyor',at:null,auto:1,pay:700,steps:[
   {t:'drive',any:1,r:9999,p:[290,112],x:'Aracına bin'},
@@ -151,7 +151,7 @@ export const MISSIONS=[
   {t:'takip',k:'sahin',from:[256,70,3.14],to:[254,-288],x:'Osman\'ın adamını takip et, seni Kemal\'e götürsün',lok:[256,130]},
   {t:'fight',p:[232,-280],n:4,x:'Depodaki adamları kov',taunt:'"Öğretmen sınav kâğıdı okuyor, rahatsız etme!"'},
   {t:'talk',who:'kemal',pos:[222,-276,1.2],x:'Kemal\'in yanına git',l:[[KE,'Abi! Adama kırk dakika bileşik kelimeleri anlattım, en sonunda ağladı.'],[C,'Bir şey yaptılar mı sana?'],[KE,'Yanlış yazılmış sözleşme imzalattılar. Mürekkebi silinen kalemle attım imzayı.'],[C,'Öğretmen dediğin böyle olur. Hadi, annem çay koydu.']]},
-  {t:'goto',p:[-66,350],r:9,yanK:1,x:'Kemal\'i baba evine götür'},
+  {t:'goto',p:[159,717],r:9,yanK:1,x:'Kemal\'i baba evine götür'},
   {t:'say',l:[[S,'Kemal! Kulağını çekeceğim ama önce sarılayım.'],[KE,'Anne, sözleşmenin fotokopisini de aldım. Osman\'ın imzası altında.'],[C,'İşte manşet bu. Gökçe\'yi arıyorum.']]}]},
  {id:'gazete',n:'Bozkır baskısı',at:'gokce',pay:2200,saat:[7,17,8],steps:[
   {t:'talk',who:'gokce',x:'Meydanda Gökçe\'yle konuş',l:[[G_,'Tapu, makbuz, sözleşme. Hepsi birinci sayfada. Ama Osman dağıtımı satın almış.'],[C,'Dağıtım dediğin iki kol, dört teker.'],[G_,'Beş deste var. Öğleden önce çarşının her köşesinde olsun.'],[C,'Paket servise alışığım, soğumaz bu.']]},
