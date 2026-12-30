@@ -31,8 +31,9 @@ export const GLM=`uniform sampler2D yT;uniform float yV;uniform vec4 mm;
 // her karede: v=(göz, çene, gülüş, yara)
 export function mimikTick(r,v,dt){r.bl-=dt;if(r.bl<-.17)r.bl=1.7+Math.random()*4.2;let b=r.shut?1:r.bl<0?Math.sin(clamp(-r.bl/.17)*Math.PI):0,j=0;
   // lokma ağza gelince açılır, çekilince çiğner
-  let d=9;for(let i=0;i<2;i++)if(r.ik[i]&&!r.fpEl){const m=r.agiz(r.mA??=new T.Vector3),e=r.palm(i,r.mB??=new T.Vector3);r.root.worldToLocal(e);d=Math.min(d,e.distanceTo(m))}
-  if(d<.2){r.lok=.25;j=clamp((.2-d)/.06)*.62}else if(r.lok>0&&(r.lok-=dt)<=0)r.cig=2.6;
+  let d=9;for(let i=0;i<2;i++)if(r.ik[i]&&r.ikw[i]>.5&&!r.fpEl)d=Math.min(d,r.ikt[i].distanceTo(r.agiz(r.mA??=new T.Vector3)));
+  // uzun süre ağız yanında duran el lokma değildir (telefon, düşünme)
+  if(d<.27){r.lok=(r.lok||0)+dt;if(r.lok<.9)j=clamp((.27-d)/.07)*.62}else{if(r.lok>.12&&r.lok<2.6)r.cig=2.6;r.lok=0}
   if(r.talk>.1)j=Math.max(j,clamp(.26+.30*Math.sin(r.t*15.3)+.22*Math.sin(r.t*26.1+1)+.1*Math.sin(r.t*7.1))*.72);else if(r.cig>0){r.cig-=dt;j=Math.max(j,.10+.10*Math.sin(r.t*10.5))}
   if(r.aci>.05){j=Math.max(j,Math.min(.6,r.aci));b=Math.max(b,Math.min(.8,r.aci*1.5))}
   v.x=b;v.y=damp(v.y,j,24,dt);v.z=damp(v.z,r.smile||0,4,dt)}
