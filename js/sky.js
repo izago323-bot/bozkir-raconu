@@ -6,9 +6,9 @@ const K=[
  {e:-.28,z:C('#050915'),h:C('#101a30'),g:C('#16213c'),s:C('#8fa8dc'),si:.85,hi:1.5,x:1.75},
  {e:-.08,z:C('#142348'),h:C('#5a4668'),g:C('#c0543c'),s:C('#8fa0d0'),si:.6,hi:1.7,x:1.55},
  {e:.02,z:C('#2c4680'),h:C('#d58a6a'),g:C('#ff8038'),s:C('#ff7a38'),si:2,hi:1.7,x:1.25},
- {e:.18,z:C('#3769ad'),h:C('#e2bf9a'),g:C('#ffb870'),s:C('#ffb672'),si:4.2,hi:1.8,x:1.02},
- {e:.5,z:C('#2f70bf'),h:C('#b9d2e4'),g:C('#fff0d4'),s:C('#fff0da'),si:4.6,hi:1.7,x:.84},
- {e:1,z:C('#2a68ba'),h:C('#b4d0e6'),g:C('#fff6e4'),s:C('#fff6ea'),si:4.8,hi:1.7,x:.8}];
+ {e:.18,z:C('#406da8'),h:C('#e2bf9a'),g:C('#ffb870'),s:C('#ffb672'),si:4.2,hi:1.8,x:1.02},
+ {e:.5,z:C('#4480bd'),h:C('#c3d2db'),g:C('#fff0d4'),s:C('#fff0da'),si:4.6,hi:1.7,x:.84},
+ {e:1,z:C('#3f7ab8'),h:C('#bfd0dc'),g:C('#fff6e4'),s:C('#fff6ea'),si:4.8,hi:1.7,x:.8}];
 export class Sky{
   constructor(scene,renderer,q){
     this.scene=scene;this.r=renderer;this.hour=17.6;this.cloud=.42;this.cloudT=.42;this.rain=0;this.rainT=0;this.speed=1/180;this.lastEnv=-9;
