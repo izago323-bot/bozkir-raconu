@@ -256,7 +256,7 @@ document.addEventListener('visibilitychange',()=>{gorT=performance.now();AU.susp
 // ---------- kurulum ----------
 const mkP=(id,x,z,a)=>{const rig=makePerson(id);const o={id,rig,x,z,a,y:ground(x,z),v:0,vy:0,hp:100,st:1,car:null,combo:0,ct:0,atk:0,regen:0,guardT:0,ry:0,armed:null};o.shadow=blob(rig.root);rig.root.position.set(x,o.y,z);return o};
 async function boot(){H.ekran();
-  const bar=$('load').firstElementChild,tot=13839957;let got=0;const pr=(v,t)=>{bar.style.width=v*100+'%';if(t)$('lt').textContent=t};const idle=()=>new Promise(q=>setTimeout(q,20));
+  const bar=$('load').firstElementChild,tot=18263301;let got=0;const pr=(v,t)=>{bar.style.width=v*100+'%';if(t)$('lt').textContent=t};const idle=()=>new Promise(q=>setTimeout(q,20));
   const pp=loadPeople('assets/',n=>{got+=n;pr(Math.min(.8,got/tot*.8),'Karakterler yükleniyor, '+(got/1048576).toFixed(1)+' MB')});
   import('./hayvan_veri.js');
   await Promise.race([document.fonts?.load('800 40px "Barlow Condensed"').catch(()=>{}),new Promise(q=>setTimeout(q,900))]);

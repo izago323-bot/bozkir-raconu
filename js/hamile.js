@@ -1,5 +1,5 @@
 // Aile büyüyor: Alev'in hamileliği (haber, aşerme, doktor kontrolü, beşik, doğum) ve çocuğun bebeklikten itibaren büyümesi. Umay da her yıl büyür
-import * as T from 'three';import {sm,patch} from './util.js';import {collide} from './world.js';import {EVX,act} from './life.js';import {Ped,speak} from './npc.js';import {de} from './sofra.js';import {sms} from './phone.js';import {OZEL,kiz_} from './people.js';import {bebekMesh} from './kardes.js';import {isinla,yuvam,es} from './yuva.js';import * as AL from './alev.js';import * as AU from './audio.js';
+import * as T from 'three';import {sm,patch} from './util.js';import {collide} from './world.js';import {EVX,act} from './life.js';import {Ped,speak} from './npc.js';import {de} from './sofra.js';import {sms} from './phone.js';import {bebekMesh,kucakla,kucakYer,kucakBit} from './kardes.js';import {isinla,yuvam,es} from './yuva.js';import * as AL from './alev.js';import * as AU from './audio.js';
 const {w,need,snd}=EVX,PI=Math.PI,R=Math.random,pick=a=>a[R()*a.length|0];let G,C,H;
 const E=()=>G.ev.evl??={a:0},gun=()=>G.ev.gun||0,GEBE=6; // gebelik altı oyun günü sürer
 export const var_=()=>{const e=E();return es()=='alev'&&!!e.h&&!e.c};
@@ -14,9 +14,6 @@ const boyut=()=>var_()?[0,.16,.36,.58,.78,.94,1][Math.min(GEBE,Math.max(0,kac())
 // ---------- çocuk: bebek, yeni yürüyen, küçük çocuk, büyük çocuk ----------
 export const evre=()=>{const e=E();if(!e.c)return-1;const n=gun()-(e.cd??=gun());return n<5?0:n<11?1:n<20?2:3};
 const YAS=['yeni doğdu','yürümeye başladı','kreşe gidiyor','okula başladı'],OL=[0,.6,.76,.9],LF=[[],['Baba!','Agu… top!','Anne, bak!'],['Baba, bu neden mavi?','Ben kendim yaparım!','Umay ablam benimle oynadı.'],['Baba, bugün harf öğrendik!','Uno\'ya ne zaman bineceğiz?','Ablam kadar uzadım mı?']];
-// oğlan: kız kardeşinin yüzü, kısa saç, mavi tişört
-OZEL.ogul=()=>{OZEL.eymen();const m=kiz_('umay',{body:'kot:#4a7ab0'}),k=.098;m.scale.setScalar(k);m.position.y=-m.userData.foot*k;m.updateMatrixWorld(true);let src,sk;const e0=OZEL.eymen();e0.traverse(o=>{if(o.name=='eymen_hair')src=o});m.traverse(o=>{if(o.isSkinnedMesh){sk??=o.skeleton;if(/_hair$/.test(o.name))o.visible=false}});
-  if(src){const mt=patch(src.material.clone());mt.color.set('#5a4232');const e=new T.SkinnedMesh(src.geometry,mt);e.name='ogul_hair';e.frustumCulled=false;e.castShadow=true;m.add(e);const ters=sk.bones.map(b=>b.matrixWorld.clone().invert());e.bind(new T.Skeleton(sk.bones,ters),new T.Matrix4())}return m};OZEL.ogul.son=r=>r;
 export function cocukPed(x,z,a,o={}){const e=E(),v=Math.max(1,evre()),p=new Ped(e.cin=='erkek'?'ogul':'umay',x,z,a,{name:e.c,spk:'f1',dokunma:1,story:true,sohbet:LF[v],look:e.cin=='erkek'?undefined:{body:'kot:#e8c25a',sacr:[1.35,.95,.62]},...o});boyla(p,v);return p}
 const boyla=(p,v)=>{p.rig.root.scale.setScalar(OL[v]);p.rig.b[5].scale.setScalar(v==1?1.22:v==2?1.1:1);p.evre=v;p.sohbet=LF[v]};
 // evin içinde yavaş yavaş gezinir
@@ -43,11 +40,11 @@ function* dogum(){const e=E(),P=G.P;e.dg=1;const ev=G.room?.k==yuvam();if(ev&&ki
   AU.fx.kapi?.();const a=yield*hastaneye(),r=G.room.R;let bb=null;try{a.rig.root.visible=false;const i=G.peds.indexOf(a);if(i>=0)G.peds.splice(i,1);
     // koridorda bekleyiş
     const[x,z]=r.w(0,1.2);P.x=x-1.5;P.z=z;let t=0;G.sCam=(dt,cam)=>cam(x+.6,1.7,z+2.9,x,1.15,z-.4,54,5,dt);H.sub('Leyla','Abi otur, yeri aşındırdın. Her şey yolunda.',3.4);while(t<7){const dt=yield;t+=dt;const s=Math.sin(t*.9);P.a=Math.cos(t*.9)>0?PI/2:-PI/2;P.x=x+s*1.6;P.v=Math.abs(Math.cos(t*.9))*1.4;if(t>3.6&&t-dt<=3.6)H.sub('Can','Kaç dakika oldu? Saat mi durdu?',2.6)}P.v=0;H.sub('','(İçeriden bir ağlama sesi: Ingaa!)',3);AU.fx.bebek?.();P.rig.play([['cheer',1.4],[null,.3]]);yield*w(2.4);
-    C.fade(1);yield*w(.6);a.rig.root.visible=true;G.peds.push(a);karin(a,0);const[X,Z]=r.w(9.45,-2.6);Object.assign(P,{x:X,z:Z,a:-PI/2+.55});bb=bebekMesh();G.scene.add(bb);P.rig.ik[0]=new T.Vector3(.13,1.06,.27);P.rig.ik[1]=new T.Vector3(-.13,1.02,.29);P.rig.smile=a.rig.smile=1;t=0;G.sCam=(dt,cam)=>{t+=dt;const q=r.w(9.0,-.7);cam(q[0],1.6,q[1],a.x+.45,1.05,a.z+.25,46,t<.1?99:5,dt);const f=[Math.sin(P.a),Math.cos(P.a)];bb.position.set(P.x+f[0]*.29,P.y+1.03,P.z+f[1]*.27);bb.rotation.set(.25,P.a-PI/2,0,'YXZ')};C.fade(0);yield*w(.6);
+    C.fade(1);yield*w(.6);a.rig.root.visible=true;G.peds.push(a);karin(a,0);const[X,Z]=r.w(9.45,-2.6);Object.assign(P,{x:X,z:Z,a:-PI/2+.55});bb=bebekMesh();G.scene.add(bb);kucakla(P);P.rig.smile=a.rig.smile=1;t=0;G.sCam=(dt,cam)=>{t+=dt;const q=r.w(9.0,-.7);cam(q[0],1.6,q[1],a.x+.45,1.05,a.z+.25,46,t<.1?99:5,dt);const f=[Math.sin(P.a),Math.cos(P.a)];kucakYer(P,bb);};C.fade(0);yield*w(.6);
     yield*de('Doktor Tarık','Gözünüz aydın! Anne de bebek de çok iyi. '+(e.cin=='kiz'?'Nur topu gibi bir kızınız':'Aslan gibi bir oğlunuz')+' oldu.');yield*de('Alev','Bak, kaşlarını çattı. Aynı sen.');yield*de('Can','Hoş geldin ufaklık. Bozkıra hoş geldin.');
     // ad seçimi
     let ad=null;G.shop('Bebeğinizin adı ne olsun?',e.cin=='kiz'?'Bir kız':'Bir oğlan',()=>ADK[e.cin||'kiz'].map(n=>[n,0,()=>{ad=n;C.closeShop()}]),1);while(!ad&&G.mode=='shop')yield;G.mode='scene';ad??=ADK[e.cin||'kiz'][0];e.c=ad;e.cd=gun();e.bs=1;e.ev1=0;snd('alkis');H.big('Hoş geldin '+ad,'Ailen büyüdü');yield*w(2)}
-  finally{bb?.removeFromParent();a.remove();P.rig.ik=[null,null];G.sCam=null;P.rig.setPose(null)}
+  finally{bb?.removeFromParent();a.remove();kucakBit(P);G.sCam=null;P.rig.setPose(null)}
   AL.bag(10);G.save();yield*isinla(yuvam());const u=kisi('Umay');if(u)yield*de('Umay','Çok küçük bu! Ama benim kardeşim.');sms('Annem','Torunum '+e.c+'! Babanla yola çıktık, geliyoruz.');sms('Leyla','Hala oldum yine! '+e.c+' maşallah çok güzel.');H.toast('Beşik üst katta, küçük odada. Bebeği kucağına alabilirsin, günler geçtikçe büyüyecek',6000)}
 // ---------- Umay'ın büyümesi: on iki oyun günü bir yaş ----------
 const YG=12,umY=()=>{const u=G.ev.umB??={g:gun(),y:0};return u};export const umYas=()=>8+umY().y;
