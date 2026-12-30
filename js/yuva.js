@@ -16,7 +16,7 @@ function* teklifAlev(){G.money-=5000;G.phone.log('Tek taş yüzük',-5000);yield
 // ---------- yuva seçimi ve ışınlanma ----------
 const evler=()=>[['villa','Huzur Adası\'ndaki villan'],...EVLER.filter(q=>G.ev.ev?.[q.k]).map(q=>[q.k,q.n]),['can','Can\'ın evi (annen ve babanla)'],...(kim()=='gokce'?[['gkev','Gökçe\'nin evi']]:[])];
 const kapi=k=>doors.find(d=>d.k==k&&!d.gi)||doors.find(d=>d.k==k);
-function* isinla(k){const d=kapi(k);if(!d)return;C.fade(1);yield*w(.6);if(G.room)disari();G.P.x=d.x;G.P.z=d.z;yield;iceri(d);yield*w(.4);C.fade(0);yield*w(.5)}
+export function* isinla(k){const d=kapi(k);if(!d)return;C.fade(1);yield*w(.6);if(G.room)disari();G.P.x=d.x;G.P.z=d.z;yield;iceri(d);yield*w(.4);C.fade(0);yield*w(.5)}
 export function yuvaSec(ilk){const e=E();G.shop(ilk?'Yeni yuvanız':'Taşınalım',AD[kim()]+' soruyor: "Nerede oturacağız?"',()=>evler().map(([k,n])=>[n+(e.ev==k&&!ilk?' · şu an burası':''),0,()=>{e.ev=k;C.closeShop();G.save();act((function*(){yield*isinla(k);const p=esi();if(ilk){yield*de(AD[kim()],'Hoş geldik evimize Can.');if(p)p.rig.smile=1;H.big('Yuvanıza hoş geldiniz',n)}else H.toast('Artık burada oturuyorsunuz')})(),{noskip:1})}]),ilk?1:0)}
 // ---------- evdeki aile ----------
 const goster=(p,v)=>{p.rig.root.visible=v;const i=G.peds.indexOf(p);if(v&&i<0)G.peds.push(p);if(!v&&i>=0)G.peds.splice(i,1)};
@@ -37,9 +37,9 @@ function kur(r,d){const k=es();if(G.P.id!='can')return;
     const S=(t,fn,v)=>{const q={x:0,z:0,r:1.1,t,f:'',fn,y:0,var:()=>r.es&&es()==r.es.k&&G.P.id=='can'&&v()};r.spots.unshift(q);r.up.push(()=>{const p=r.es?.p||r.peds.find(p=>p.name==AD[r.es?.k]);if(p&&!YO.yaninda(r.es.k)){q.x=p.x;q.z=p.z}else{q.x=r.entry[0];q.z=r.entry[1]}});return q};
     if(!r.yuvaS){r.yuvaS=1;S(()=>AD[r.es.k]+(YO.yaninda(r.es.k)?', evde kalalım':'\'yle konuş').replace('Alev\'yle','Alev\'le'),function*(){yield;G.after(()=>YO.yaninda(r.es.k)?evdeKal():evMenu(),60)},()=>YO.yaninda(r.es.k)||G.peds.some(p=>p.name==AD[r.es.k]&&!p.uyur))}}
   tazele(r)}
-function tazele(r){const q=r.es;if(!q)return;const u=uyku(),k=q.k;if(q.p){const yok=YO.yaninda(k)||u||k=='alev'&&mesai();goster(q.p,!yok)}if(q.u)goster(q.u,!(YO.yaninda('umay')||u||mesai()))}
+function tazele(r){const q=r.es;if(!q)return;const u=uyku(),k=q.k;if(q.p){const yok=YO.yaninda(k)||u||k=='alev'&&mesai()&&!G.hamile?.izin()&&!(E().c&&G.hamile?.evre()==0);goster(q.p,!yok)}if(q.u)goster(q.u,!(YO.yaninda('umay')||u||mesai()))}
 function evdeKal(){YO.birak(E().k||'gokce')?.remove?.();if(kim()=='alev')YO.birak('umay')?.remove?.();if(kim()=='gokce'){const n=G.npc.gokce;n.rig.root.visible=false;n.evde=1}const r=G.room?.R;if(r)tazele(r);if(r&&G.room.k=='gkev'){const p=r.peds.find(p=>p.name=='Gökçe');if(p)goster(p,true)}H.toast('Eve döndünüz, herkes yerinde')}
-function evMenu(){const k=kim(),ad=AD[k];G.shop(ad,'Evinizdesiniz. Ne yapalım?',()=>[
+function evMenu(){const k=kim(),ad=AD[k];G.shop(ad,'Evinizdesiniz. Ne yapalım?',()=>[...(G.hamile?.menu()||[]),
   ['Ailece gezelim (Umay da gelsin)',0,()=>{C.closeShop();gez(1)}],['İkimiz çıkalım',0,()=>{C.closeShop();gez(0)}],['Başka eve taşınalım',0,()=>{C.closeShop();G.after(()=>yuvaSec(0),60)}],['Boşanmak istiyorum',0,()=>{C.closeShop();G.after(bosanSor,60)}]],2)}
 function gez(aile){const k=kim(),r=G.room?.R,P=G.P,h=G.sky.hour;if(G.wanted>0){H.toast('Polis peşindeyken aileni çıkarma');return}
   if(aile&&(h>=20.5||h<7)){H.toast('Umay için geç oldu. Gündüz ailece çıkın');aile=0}if(aile&&k!='alev'&&s().bag<20){H.toast('Alev, Umay\'ı şu an vermiyor. Önce arayı düzelt');aile=0}
@@ -48,14 +48,14 @@ function gez(aile){const k=kim(),r=G.room?.R,P=G.P,h=G.sky.hour;if(G.wanted>0){H
   act((function*(){yield*de(AD[k],aile?'Hadi bakalım, herkes ayakkabısını giysin!':'Bir dakika, çantamı alayım.');if(aile)yield*de('Umay','Yaşasın! Nereye gidiyoruz?')})());H.toast((aile?'Ailen':AD[k])+' yanında. Araba, tekne, lunapark, sahil... Eve dönünce burada kalırlar',5200)}
 // ---------- boşanma ----------
 const MASRAF=10000;
-function bosanSor(){const k=kim();G.shop('Boşanma davası','Avukat ve mahkeme '+TL(MASRAF)+'. Emin misin?',()=>[['Vazgeçtim, konuşalım',0,()=>{C.closeShop();H.sub(AD[k],'Konuşalım Can. Yarım bırakmayalım.',3)}],['Boşan',0,()=>{C.closeShop();act(bosan(),{noskip:1})},G.money<MASRAF]],2)}
+function bosanSor(){const k=kim();if(G.hamile?.var()){H.toast('Alev hamile. Şimdi değil Can, yanında ol');return}G.shop('Boşanma davası','Avukat ve mahkeme '+TL(MASRAF)+'. Emin misin?',()=>[['Vazgeçtim, konuşalım',0,()=>{C.closeShop();H.sub(AD[k],'Konuşalım Can. Yarım bırakmayalım.',3)}],['Boşan',0,()=>{C.closeShop();act(bosan(),{noskip:1})},G.money<MASRAF]],2)}
 function* bosan(){const k=kim(),ad=AD[k],e=E();yield*de('Can',ad+', bu evlilik yürümüyor. Ayrılalım.');yield*de(ad,k=='alev'?'İkinci kez aynı cümle. Umay\'a bunu birlikte anlatacağız Can.':'Bunu bekliyordum galiba. Kavga etmeden bitirelim Can.');G.money-=MASRAF;G.phone.log('Boşanma davası',-MASRAF);YO.birak(k);if(k=='alev'){YO.birak('umay')?.remove?.();s().sev=0;s().bag=Math.min(s().bag,40);s().son=gun()}
-  G.ev.evl={a:0,i:1,c:e.c,h:e.c?e.h:0,bos:gun()};yield*fadeRun(()=>{const r=G.room?.R;if(r?.es)bosalt(r)},.5);G.save();H.big('Boşandınız',k=='alev'?'Alev ve Umay kendi evine döndü':'Gökçe kendi evine döndü');sms('Annem','Oğlum duydum. Kapım açık, yemek de var.')}
+  G.ev.evl={a:0,i:1,c:e.c,h:e.c?e.h:0,cin:e.cin,cd:e.cd,ev1:e.ev1,bs:e.bs,bos:gun()};yield*fadeRun(()=>{const r=G.room?.R;if(r?.es)bosalt(r)},.5);G.save();H.big('Boşandınız',k=='alev'?'Alev ve Umay kendi evine döndü':'Gökçe kendi evine döndü');sms('Annem','Oğlum duydum. Kapım açık, yemek de var.')}
 // ---------- bağlantı ----------
 let t=0;export function yuvaTick(dt){if((t-=dt)>0||!G?.ev)return;t=1;
   if(!GOKCE_ASK&&G.ev.evl?.a>0&&kim()=='gokce'){G.ev.evlG=G.ev.evl;G.ev.evl={a:0,i:1}} // eski kayıttaki evlilik saklanır, silinmez
   const r=G.room?.R;if(r?.es&&G.mode=='play'&&!G.LF.scene())tazele(r);
   const a=YO.yaninda('alev');if(a&&(G.wanted>0||G.P.hp<=0||G.peds.some(p=>p.foe===G.P&&p.hp>0&&p.dist<14))){YO.birak('alev')?.remove?.();if(es()=='alev')YO.birak('umay')?.remove?.();sms('Alev','Biz eve geçtik Can. Sen de işini bitir, gel.');H.toast('Alev eve döndü')}}
-export function initYuva(g,c){G=g;C=c;H=c.H;G.yuva={es,yuvam,kim};const eh=C.evHali;C.evHali=(r,d)=>{eh?.(r,d);kur(r,d)};
+export function initYuva(g,c){G=g;C=c;H=c.H;G.yuva={es,yuvam,kim,kapi};const eh=C.evHali;C.evHali=(r,d)=>{eh?.(r,d);kur(r,d)};
   const ek=C.evKapi;C.evKapi=d=>{if(G.P.id=='can'&&es()=='alev'&&d.k=='alev'){H.toast('Alev ile Umay artık sizin evde oturuyor',3200);return false}return ek?ek(d):true};
   const m=G.marks;G.marks=()=>{const o=m(),k=yuvam(),d=k&&G.P.id=='can'&&kapi(k);if(d)o.push([d.x,d.z,'#e0405a',10]);return o}}

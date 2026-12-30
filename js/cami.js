@@ -47,6 +47,6 @@ function* namaz(){const P=G.P,can=P.id=='can',X=can?0:-.6,Z=can?-6:-1.2,im=[IM.x
     de('İmam efendi','Allahu ekber.');yield*hepsi('nRuku',2.2);yield*hepsi(null,1);
     for(let i=0;i<2;i++){de('İmam efendi','Allahu ekber.');yield*hepsi('nKade',.35);yield*hepsi('nSecde',2.1);yield*hepsi('nKade',1)}
     yield*w(2);for(const s of[-1,1]){for(const r of hep){r.look=s*.9;r.selam=s}yield*w(1.5)}
-    for(const r of hep){r.look=0;r.selam=0}yield*hepsi('dua',2.4);need({hp:20,uyku:.05,nese:.1});H.toast('Allah kabul etsin. İçin huzurla doldu')}
+    for(const r of hep){r.look=0;r.selam=0}yield*hepsi('dua',2.4);need({hp:20,uyku:.05,nese:.1});if(can&&G.bayram?.namazSonu())yield*G.bayram.namazBitti();else H.toast('Allah kabul etsin. İçin huzurla doldu')}
   finally{G.sCam=null;for(const r of hep)r.setPose(null);for(const[p,k]of CE)p.rig.setPose(k);kon(...im);if(baslik)baslik.removeFromParent();for(const m of sac)m.visible=true}}
 export function initCami(g,c){G=g;C=c;H=c.H}
