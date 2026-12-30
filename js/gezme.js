@@ -26,7 +26,7 @@ function sohbetTik(dt){const s=st.s;if(!s)return;if((s.t-=dt)>0)return;if(s.i>=s
 // ---------- içeride ----------
 function oturt(y,r){const c=y.k=='umay',q=basla(y.p,r,{rol:c?'mcoc':y.k=='eymen'?'mgen':'mis',yol:y});q.t=.2+R()*1.4;y.mis=q}
 function giris(r,k){st={r,t:0,n:0,x:G.P.x,z:G.P.z,uz:0,ev:null,soy:st?.soy||[],ara:6+R()*4,s:null};
-  if(k!='kahve'&&k!='lokanta'&&k!='cafe')st.ev=G.peds.filter(p=>!p.esl&&hos(p)&&p.name&&!/^(Umay|Eymen|Aza Selim)$/.test(p.name)&&!r.ck?.gone&&p!==r.ck);
+  if(k!='kahve'&&k!='lokanta'&&k!='cafe')st.ev=G.peds.filter(p=>!p.esl&&hos(p)&&p.name&&!/^(Umay|Eymen|Aza Selim|Nazire Hanım)$/.test(p.name)&&!r.ck?.gone&&p!==r.ck);
   if(EVS.test(k))for(const p of st.ev)if(!p.cmd&&!L.some(q=>q.p===p))basla(p,r,{rol:'evs'}).t=p.sit?14+R()*10:1.2+R()*2}
 function icTik(dt){const r=G.room.R,k=G.room.k,P=G.P;if(ICKI.test(k)||!EVLER.test(k)||!(r.skt?.length))return;if(!st||st.r!==r)giris(r,k);st.t+=dt;const e=r[G.room.d?.gi]||r.entry,d=Math.hypot(P.x-e[0],P.z-e[1]);if(d>2.2)st.uz=1;
   // Can kapıya yönelince herkes kalkar
