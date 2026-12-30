@@ -32,12 +32,13 @@ export class Post{
         c*=1.-smoothstep(.25,.95,length(d*vec2(min(asp,1.4),1.1)))*.42;
         c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.04,1.,.94),grey);c=mix(c,vec3(.55,.02,.0),hurt*smoothstep(.2,.75,length(d))*.7);
         c=pow(max(c,0.),vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy+fract(t)*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;gl_FragColor=vec4(c*(1.-fade),1.);}`});
-    this.c.addPass(this.f);this.f.renderToScreen=true;this.u=this.f.uniforms;if(this.ao)this.u.tAO.value=this.ao.b.texture}
+    this.c.addPass(this.f);this.f.renderToScreen=true;{const y=this.c.renderTarget1;y.depthTexture?.dispose();y.depthTexture=null;y.depthBuffer=false;y.samples=0;y.setSize(1,1)} // ikinci tampona hiç yazılmaz: yer tutmasın
+   this.u=this.f.uniforms;if(this.ao)this.u.tAO.value=this.ao.b.texture}
   // ağır efektleri oyun sırasında kapat
   kis(n){if(this.b)this.b.enabled=false;this.u.rays.value=0;this.aoKapa();if(n>1)for(const t of[this.c.renderTarget1,this.c.renderTarget2])if(t.samples){t.samples=0;t.dispose()}}
-  size(w,h,pr){this.c.setPixelRatio(pr);this.c.setSize(w,h);this.u.asp.value=w/h;this.u.px.value.set(1/(w*pr),1/(h*pr))}
+  size(w,h,pr){this.c.setPixelRatio(pr);this.c.setSize(w,h);this.c.renderTarget1.setSize(1,1);this.u.asp.value=w/h;this.u.px.value.set(1/(w*pr),1/(h*pr))}
   // AO derinliği okuyamayan telefonda ekran kararmasın: orta parçayı oku, simsiyahsa kapat
   aoSina(){if(!this.ao||!this.ao.enabled)return;const t=this.ao.b,b=new Uint8Array(1024);try{this.r.readRenderTargetPixels(t,t.width/2-8|0,t.height/2-8|0,16,16,b)}catch{return}let m=0;for(let i=0;i<1024;i+=4)m=Math.max(m,b[i]);if(m<14)this.aoKapa()}
   aoKapa(){if(this.ao){this.ao.enabled=false;this.u.ao.value=0}}
-  render(ex){const v=this.v??=new T.Vector3;this.u.ex.value=ex;v.copy(this.cam.position).addScaledVector(U.uSun.value,900).project(this.cam);const f=this.f3??=new T.Vector3;this.cam.getWorldDirection(f);const d=f.dot(U.uSun.value);this.u.sun.value.set(v.x*.5+.5,v.y*.5+.5,U.uSun.value.y>-.03?Math.max(0,d)*Math.min(1,(U.uSun.value.y+.03)*8):0);this.c.render()}
+  render(ex){const v=this.v??=new T.Vector3;this.u.ex.value=ex;v.copy(this.cam.position).addScaledVector(U.uSun.value,900).project(this.cam);const f=this.f3??=new T.Vector3;this.cam.getWorldDirection(f);const d=f.dot(U.uSun.value);this.u.sun.value.set(v.x*.5+.5,v.y*.5+.5,U.uSun.value.y>-.03?Math.max(0,d)*Math.min(1,(U.uSun.value.y+.03)*8):0);this.c.writeBuffer=this.c.renderTarget1;this.c.readBuffer=this.c.renderTarget2;this.c.render()}
 }
