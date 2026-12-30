@@ -14,9 +14,9 @@ export const wave=(x,z)=>{const t=U.uTime.value;return WY+.05*Math.sin(x*.35+t*1
 
 // ---------- iskele ve teras zeminleri ----------
 // [x0,z0,x1,z1,y,y1?,eksen?] y1 varsa rampadır (eksen 0: x, 1: z)
-const DK=[[-344.8,-1.55,-317.4,1.55,.46],[345.4,-421.65,427.6,-418.35,.4],[425.4,-428.3,428.6,-411.7,.4],[558.35,-449,561.65,-425.4,.4],[639.5,-339.55,660.6,-336.45,.4]];
+const DK=[[-344.8,-1.55,-317.4,1.55,.46],[345.4,-421.65,427.6,-418.35,.4],[425.4,-428.3,428.6,-411.7,.4],[558.35,-449,561.65,-425.4,.4],[639.5,-339.55,660.6,-336.45,.4],[628.4,-511.55,651.6,-508.45,.4]];
 const PONT=[// duba [x0,z0,x1,z1], rampa [x0,z0,x1,z1,y0,y1,eksen]
-  [[393,-425.6,408,-422.4],[380,-423.3,393,-421.7,.4,-1.72,0]],[[562,-432,565.2,-423],[561.7,-438.5,563.2,-432,.4,-1.72,1]],[[630,-336.2,640,-333],[640,-336.4,648,-334.9,-1.72,.4,0]]];
+  [[393,-425.6,408,-422.4],[380,-423.3,393,-421.7,.4,-1.72,0]],[[562,-432,565.2,-423],[561.7,-438.5,563.2,-432,.4,-1.72,1]],[[630,-336.2,640,-333],[640,-336.4,648,-334.9,-1.72,.4,0]],[[619,-508.2,629,-505],[629,-508.4,637,-506.9,-1.72,.4,0]]];
 for(const[p,r]of PONT){DK.push([...p,-1.72]);DK.push(r)}
 export function deckY(x,z){let y=null;if(x>2000)return null;for(const d of DK)if(x>=d[0]&&x<=d[2]&&z>=d[1]&&z<=d[3]){const v=d[5]===undefined?d[4]:lerp(d[4],d[5],d[6]?(z-d[1])/(d[3]-d[1]):(x-d[0])/(d[2]-d[0]));if(y===null||v>y)y=v}
   if(BS.deck&&x>BS.deck[0]&&x<BS.deck[2]&&z>BS.deck[1]&&z<BS.deck[3])y=Math.max(y??-99,BS.deck[4]);if(x>324.5&&x<329.5&&z>-549.5&&z<-329)y=Math.max(y??-99,height(x,z)+.12);return y}
@@ -152,7 +152,7 @@ export function initBoats(sc,Q,g){G=g;scene=sc;rings(sc);wake=new Wake(sc);const
     for(const s of[0,1]){const f=(u,h)=>ax?[s?r[2]-.04:r[0]+.04,lerp(r[4],r[5],u)+h,r[1]+u*l]:[r[0]+u*l,lerp(r[4],r[5],u)+h,s?r[3]-.04:r[1]+.04];Tm.push(rodG(f(.02,.95),f(.98,.95),.022,'#e9e6dd'));for(let i=0;i<4;i++)Tm.push(rodG(f(.02+i*.32,0),f(.02+i*.32,.95),.02,'#e9e6dd'))}}
   for(const[g2,mt]of[[W,m.wood],[Tm,m.trim]]){const e=new T.Mesh(mergeGeometries(g2),mt);e.castShadow=e.receiveShadow=true;sc.add(e)}
   const sx=z=>shoreX(z);new Boat(sc,'tekne',400,-427.2,Math.PI/2,{v:0,name:'KISMET',rent:150});new Boat(sc,'tekne',430.4,-420,0,{v:2,name:'HAMSİ REİS',rent:150});
-  for(const[i,z]of[-407.5,-404.2,-400.9].entries())if(i<2||Q.peds>6)new Boat(sc,'jetski',sx(z)+7.4,z,Math.PI/2+(i-1)*.08,{v:i,rent:100});new Boat(sc,'tekne',566.7,-428,0,{v:1,name:'BOZKIR KIZI'});new Boat(sc,'tekne',634.6,-331.4,-Math.PI/2,{v:0,name:'MERA'});for(const b of boats)b.fuel=80;
+  for(const[i,z]of[-407.5,-404.2,-400.9].entries())if(i<2||Q.peds>6)new Boat(sc,'jetski',sx(z)+7.4,z,Math.PI/2+(i-1)*.08,{v:i,rent:100});new Boat(sc,'tekne',566.7,-428,0,{v:1,name:'BOZKIR KIZI'});new Boat(sc,'tekne',634.6,-331.4,-Math.PI/2,{v:0,name:'MERA'});G.agaTekne=new Boat(sc,'tekne',623.6,-503.4,-Math.PI/2,{v:2,name:'KEMAL AĞA'});for(const b of boats)b.fuel=80;
   // bağlama halatları
   const R=[];for(const b of boats)if(b.k=='tekne'){for(const e of[-2.6,2.6]){const x=b.x+Math.sin(b.a)*e,z=b.z+Math.cos(b.a)*e;let q=null,qd=9;for(const[p]of PONT){const cx=clamp(x,p[0]+.12,p[2]-.12),cz=clamp(z,p[1]+.12,p[3]-.12),d=Math.hypot(cx-x,cz-z);if(d<qd){qd=d;q=[cx,-1.56,cz]}}if(q){const m2=[(x+q[0])/2,-1.75,(z+q[2])/2],a=[x,WY+.9+(e>0?.3:0),z];R.push([b,rodG(a,m2,.014,'#d8cda8'),rodG(m2,q,.014,'#d8cda8')])}}}for(const b of boats){const g3=R.filter(r=>r[0]==b).flatMap(r=>[r[1],r[2]]);if(g3.length){b.rope=new T.Mesh(mergeGeometries(g3),m.trim);sc.add(b.rope)}}return boats}
 let sprT=0;

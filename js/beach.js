@@ -140,7 +140,7 @@ function vur(){const b=bs,c=BS.court,to=pick(b.Y.filter(p=>p!==b.to&&(p.hz>c.z)!
 function topTik(dt){const b=bs;if(!b)return;b.on=b.Y.every(p=>p.hal==1&&(!p.yk||p.p.hp>0));b.m.visible=b.on&&b.to.dist<140;if(!b.on)return;b.t+=dt/b.d;const u=Math.min(1,b.t),g=height(b.x1,b.z1);b.m.position.set(b.x0+(b.x1-b.x0)*u,g+1.95+Math.sin(u*PI)*2.1,b.z0+(b.z1-b.z0)*u);b.m.rotation.x+=dt*6;b.m.rotation.z+=dt*3;if(b.t>=1){const p=b.to;p.P.rig.play([['cheer',.18],[null,.3]]);if(p.dist<40)AU.fx.clap?.();vur()}}
 // ---------- bölgeler ----------
 const kam=()=>G.cam.free||G.P,near=()=>{const c=kam();return H(Math.max(BEACH.x-50-c.x,0,c.x-BEACH.x-90),Math.max(BEACH.z0-c.z,0,c.z-BEACH.z1))},ada=I=>()=>{const c=kam();return H(c.x-I.x,c.z-I.z)-I.r};
-const BL=[{ad:'plaj',d:near,kur:kurPlaj},...ISL.filter(I=>I.k!='huzur'&&I.k!='mera').map(I=>({ad:I.k,d:ada(I),kur:()=>kurAda(I,2.72)}))];
+const BL=[{ad:'plaj',d:near,kur:kurPlaj},...ISL.filter(I=>I.k!='huzur'&&I.k!='mera'&&I.k!='aga').map(I=>({ad:I.k,d:ada(I),kur:()=>kurAda(I,2.72)}))];
 function sil(b){b.on=0;KL=KL.filter(s=>{if(s.g!=b.ad)return true;if(s.p)birak(s.p);s.m?.removeFromParent();return false});if(b.ad=='plaj'){if(hv){hv.removeFromParent();hv.geometry.dispose();hv=null}ozel=[];guard=null;bs=null;if(ball){ball.removeFromParent();ball=null}for(const a of AT){for(const m of[a.od,a.a1,a.a2,a.is])m.removeFromParent();const q=lamps.indexOf(a.L);if(q>=0)lamps.splice(q,1)}AT=[]}}
 const vakit=s=>{const h=G.sky.hour,t=h<7.2?h+24:h;return!(G.karK>.3)&&(s.yag||G.sky.rain<.35)&&s.saat.some(q=>t>=q[0]&&t<q[1])};
 let oT=0,sT=0,fr=0,sonS=null,bek=[],fx=0,fz=0,fe=0;const FV=new T.Vector3;

@@ -11,7 +11,7 @@ poz('nKade',.02,{hy:.27,sp:[.1,0,0],hd:[.3,0,0],LA:[.2,-1,.1],LF:[-.1,-.78,.62],
 // ---------- cübbe: omuzdan topuğa, gövde ve bacak kemiklerine bağlı kumaş ----------
 let CM;const cubM=()=>CM??=patch(new T.MeshStandardMaterial({roughness:.88,side:T.DoubleSide,map:canvasTex(1024,512,g=>{g.fillStyle='#191a1f';g.fillRect(0,0,1024,512);for(let i=0;i<40;i++){g.fillStyle=i%2?'rgba(255,255,255,.028)':'rgba(0,0,0,.16)';g.fillRect(i*25.6,150,11,362)}
   g.fillStyle='#efe9da';g.beginPath();g.moveTo(470,0);g.lineTo(554,0);g.lineTo(518,130);g.lineTo(506,130);g.fill();g.strokeStyle='#c9a24a';g.lineWidth=9;g.beginPath();g.moveTo(462,0);g.lineTo(505,136);g.lineTo(505,512);g.moveTo(562,0);g.lineTo(519,136);g.lineTo(519,512);g.stroke();g.fillRect(0,500,1024,5)})}));
-export function giyImam(p){const rt=p.rig.root;onluk(p,'#1b1c21');const po=p.rig.pose;rt.updateMatrixWorld(true);const Y=n=>rt.worldToLocal(p.rig.bone(n,V())).y,Z=n=>rt.worldToLocal(p.rig.bone(n,V())).z,X=n=>Math.abs(rt.worldToLocal(p.rig.bone(n,V())).x);
+export function giyImam(p,o){const rt=p.rig.root;onluk(p,o?.ic||'#1b1c21');const po=p.rig.pose;rt.updateMatrixWorld(true);const Y=n=>rt.worldToLocal(p.rig.bone(n,V())).y,Z=n=>rt.worldToLocal(p.rig.bone(n,V())).z,X=n=>Math.abs(rt.worldToLocal(p.rig.bone(n,V())).x);
   const yN=Y('Neck'),yS=Y('LeftArm'),yH=Y('Hips'),yK=Y('LeftLeg'),sx=X('LeftArm'),zh=Z('Hips'),zs=Z('LeftArm');
   // [y, yarı en, yarı derinlik, z]
   const L=[[yN+.01,.075,.075,zs+.012],[yS+.045,sx*.72,.1,zs+.01],[yS-.03,sx+.015,.145,zs+.012],[yS-.14,sx+.012,.165,zs+.014],[(yS+yH)/2,sx,.165,(zs+zh)/2+.01],[yH+.04,sx+.02,.17,zh+.01],[yH-.12,sx+.045,.19,zh+.01],[(yH+yK)/2,sx+.07,.21,zh],[yK,sx+.09,.225,zh],[yK*.55,sx+.115,.245,zh],[.07,sx+.14,.265,zh]];
@@ -22,13 +22,13 @@ export function giyImam(p){const rt=p.rig.root;onluk(p,'#1b1c21');const po=p.rig
   for(let j=0;j<L.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,b,a+1,b,b+1,a+1)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(SW,4));g.setIndex(I);g.computeVertexNormals();
   const B={};rt.traverse(o=>{if(o.isBone){const n=o.name.replace(/_\d+$/,'').replace(/^mixamorig:?/,'');B[n]??=o}});if(ad.some(n=>!B[n])){console.warn('cübbe kemik yok',ad.filter(n=>!B[n]));return}
-  const m=new T.SkinnedMesh(g,cubM());m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.name='sk_cubbe';rt.add(m);m.updateMatrixWorld(true);m.bind(new T.Skeleton(ad.map(n=>B[n])),m.matrixWorld);sapka(p,'sarik','#f7f4ec')}
+  const m=new T.SkinnedMesh(g,o?.m||cubM());m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.name='sk_cubbe';rt.add(m);m.updateMatrixWorld(true);m.bind(new T.Skeleton(ad.map(n=>B[n])),m.matrixWorld);if(!o)sapka(p,'sarik','#f7f4ec')}
 // başörtüsü: yüzü açıkta bırakıp omza inen kumaş
-let BO;function basortusu(rig){const o=olcu({rig}),rx=o.x,rz=(o.z1-o.z0)/2,zc=(o.z0+o.z1)/2,e=o.e;
+let BO;export function basortusu(rig,renk){const o=olcu({rig}),rx=o.x,rz=(o.z1-o.z0)/2,zc=(o.z0+o.z1)/2,e=o.e;
   const L=[[o.t+.014,.06,0],[o.t+.004,.5,0],[o.t-.03,.84,0],[e+.062,1.02,.12],[e+.03,1.05,.72],[e-.03,1.05,.86],[e-.08,1.02,.8],[e-.118,.95,.5],[e-.14,.9,.02],[e-.175,.88,0],[e-.215,1.06,0],[e-.27,1.5,0]],N=36,P=[],I=[];
   L.forEach(([y,k,g],j)=>{for(let i=0;i<=N;i++){const a=g+(2*PI-2*g)*i/N,d=1+(j>8?.05*Math.sin(a*7+j):0),bk=Math.cos(a)<0&&j>8?1.05:1;P.push(Math.sin(a)*(rx+.012)*k*d,y-(j==11?.05*Math.cos(a)*Math.cos(a):0),zc-(j>7?.012:0)+Math.cos(a)*(rz+.014)*Math.min(k,1.18)*d*bk)}});
   for(let j=0;j<L.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,b,a+1,b,b+1,a+1)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const m=new T.Mesh(g,BO??=patch(new T.MeshStandardMaterial({color:'#d9c4a8',roughness:.9,side:T.DoubleSide})));m.castShadow=true;rig.root.add(m);rig.root.updateMatrixWorld(true);rig.b[5].attach(m);return m}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const m=new T.Mesh(g,BO??=patch(new T.MeshStandardMaterial({color:'#d9c4a8',roughness:.9,side:T.DoubleSide})));m.castShadow=true;rig.root.add(m);rig.root.updateMatrixWorld(true);rig.b[5].attach(m);if(renk){const U=[],n=g.attributes.position.count;for(let i=0;i<n;i++)U.push(i%(N+1)/N*3,(i/(N+1)|0)/11*2.2);g.setAttribute('uv',new T.Float32BufferAttribute(U,2));m.material=renk}return m}
 // ---------- cemaat ----------
 const SAF=[[-2.6,-6,'ciftci','#4a4038'],[-1.3,-6,'sivil','#39424c'],[1.3,-6,'sivil','#54483a'],[2.6,-6,'esnaf','#2f3640'],[-2.6,-4.2,'sivil','#6a5a46'],[1.3,-4.2,'ciftci','#3b4a40'],[2.6,-4.2,'esnaf','#5a4a4a']];
 const CL=[['Allah kabul etsin.'],['Cumaları burası dolup taşar.'],['Hoş geldin, safa geç.'],['Halıları geçen yaz yeniledik.']];

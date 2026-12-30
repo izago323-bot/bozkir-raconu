@@ -83,6 +83,7 @@ export async function initAnimals(scene,g){G=g;S=scene;load((await import('./hay
   G.esek=new Hayvan('esek',M.x-9,M.z-15,{r:3.2,s:1});
   for(let i=0;i<6;i++)new Hayvan('koyun',PL.muhtar.x-34+r()*14,PL.muhtar.z+44+r()*14,{r:8});for(let i=0;i<3;i++)new Hayvan('inek',PL.tarla.x-34+i*6,PL.tarla.z-40+r()*8,{r:10,pt:r()*3});
   for(let i=0;i<9;i++)new Hayvan('tavuk',PL.ev.x+9+r()*6,PL.ev.z-6+r()*8,{r:4,pt:i?0:1,tint:i?TINT.tavuk[i%4]:TINT.tavuk[0],s:i?.95:1.12});
+  for(let i=0;i<6;i++)new Hayvan('tavuk',ISL[2].x-14.5+r()*4,ISL[2].z-13.5+r()*4,{r:3.4,pt:i?0:1,tint:TINT.tavuk[i%4]});
   for(const[x,z]of[[PL.kahve.x+7,PL.kahve.z-3],[PL.cafe.x-6,PL.cafe.z+7],[PL.firin.x+6,PL.firin.z-5],[PL.pazar.x+9,PL.pazar.z+4],[PL.iskele.x-12,PL.iskele.z+3]])new Hayvan('kedi',x,z,{r:5});
   for(let i=0;i<14;i++)new Kus(PL.meydan.x+(r()-.5)*20,PL.meydan.z+(r()-.5)*16,{});for(let i=0;i<8;i++)new Kus(PL.cami.x+18+(r()-.5)*12,PL.cami.z+20+(r()-.5)*10,{});for(let i=0;i<12;i++){const z=-540+i*19;new Kus(shoreX(z)+8+r()*18,z,{mr:1})}
   dog=G.dog=new Kopek(PL.ev.x+6,PL.ev.z+3);G.animal=(k,x,z)=>new Hayvan(k,x,z,{herd:1})}
