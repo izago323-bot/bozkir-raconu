@@ -36,7 +36,7 @@ export const M={
   dogan:{Df:.2,Db:.2,n:4.6,yc:.1,krom:0,bump:'boya',izg:'spor',rl:'yatay',mould:[.33,.05],lamp:'rect',spo:1}};
 // modern lüks kasalar: cift = ikili dik ızgara, saray = geniş yatay çıtalı, spor2 = alçak hava ağızlı
 M.bavyera={Df:.34,Db:.24,n:3.2,yc:.12,krom:0,bump:'modern',izg:'cift',lamp:'led',rl:'led',mould:[.1,.012]};M.makam={Df:.32,Db:.26,n:3.4,yc:.12,krom:1,bump:'modern',izg:'saray',lamp:'led',rl:'led',mould:[.14,.016]};
-M.cip={Df:.26,Db:.16,n:4,yc:.14,krom:0,bump:'modern',izg:'cift',lamp:'led',rl:'led',mould:[.12,.06]};M.poyraz={Df:.42,Db:.32,n:2.8,yc:.1,krom:0,bump:'modern',izg:'spor2',lamp:'led',rl:'led',mould:[.09,.012],spo:1};
+M.cip={Df:.26,Db:.16,n:4,yc:.14,krom:0,bump:'modern',izg:'cift',lamp:'led',rl:'led',mould:[.12,.06]};M.togan={Df:.24,Db:.18,n:3.8,yc:.13,krom:0,bump:'modern',izg:'elek',lamp:'led',rl:'led',mould:[.1,.09]};M.poyraz={Df:.42,Db:.32,n:2.8,yc:.1,krom:0,bump:'modern',izg:'spor2',lamp:'led',rl:'led',mould:[.09,.012],spo:1};
 M.kartal={...M.sahin,Db:.12,rl:'dik'};M.taksi=M.sahin;M.polis={...M.sahin,krom:0,bump:'plastik',bar:1};
 
 export function kasa(k,s,o){
@@ -153,6 +153,7 @@ export function kasa(k,s,o){
     for(const q of[-1,1]){const e=stS(s.wb[0]-ar-.1,q),p=wP(e,s.belt-.2);T0.push(rnd(.05,.028,.014,'#e07a1c',.008,.003).rotateY(q*Math.PI/2).translate(p[0],p[1],p[2]))}}
   else if(m.izg=='cift'){const h=gh+.13,y=ht-h/2+.005;for(const q of[-1,1]){put(T0,rnd(.25,h,.05,'#070708',.06,.008),q*.142,y,0,.048,0);put(T0,frame(.27,h+.02,.017,.05,'#d4d8dc',.065),q*.142,y,0,.062,0);for(let i=-3;i<=3;i++)put(T0,rnd(.009,h*.86,.02,'#4a4d52',.003,.003),q*.142+i*.031,y,0,.068,0)}badge(0,ht+.03,0,'#1c4a7a')}
   else if(m.izg=='saray'){const h=gh+.12,y=ht-h/2,w=s.W*.44;put(T0,rnd(w,h,.05,'#08080a',.05,.008),0,y,0,.046,0);put(T0,frame(w+.035,h+.03,.022,.055,'#d4d8dc',.06),0,y,0,.06,0);for(let i=0;i<4;i++)put(T0,rnd(w-.03,.016,.03,'#c9ccd0',.005,.004),0,y-h*.36+i*h*.24,0,.066,0);put(T0,rnd(.014,h*.9,.02,'#c9ccd0',.004,.003),0,y,0,.062,0);T0.push(rod([0,Ht(f-.12)+.01,f-.14],[0,Ht(f-.12)+.075,f-.14],.005,CH),disc(.02,.006,CH,16).translate(0,Ht(f-.12)+.085,f-.14))}
+  else if(m.izg=='elek'){put(T0,rnd(s.W*.56,.15,.05,'#0a0b0d',.05,.008),0,ht-.1,0,.03,0);put(T0,rnd(s.W*.66,.09,.05,'#0a0b0d',.03,.008),0,by+.03,0,.055,0);put(lf,rnd(s.W*.5,.012,.012,'#fff',.004,.003),0,ht-.045,0,.062,0);for(let i=-4;i<=4;i++)put(T0,rnd(.05,.012,.012,'#8d9499',.004,.003).rotateZ(i%2?.6:-.6),i*.1,ht-.12,0,.058,0)}
   else if(m.izg=='spor2'){put(T0,rnd(.8,.06,.03,'#08080a',.02,.006),0,by+.005,0,.062,0);badge(0,ht+.0,0,'#c8a21a')}
   else if(m.izg=='genis'||m.izg=='spor'){const w=s.W*.9,c=m.izg=='genis'?CH:BK;put(T0,rnd(w*.97,gh*.96,.05,'#0a0a0b',.02,.006),0,gyc,0,-.022,0);put(T0,frame(w*.985,gh,.012,.03,c,.02),0,gyc,0,.008,0);const iw=s.W*.4;for(let i=0;i<7;i++)put(T0,rnd(iw,.0075,.02,m.krom?'#b7babf':'#2b2c30',.003,.002),0,gt+gh*(.13+i*.123),0,.012,0);for(const x of[-iw/2-.004,iw/2+.004])put(T0,rnd(.012,gh*.94,.03,c,.004,.003),x,gyc,0,.012,0);badge(0,gyc+.0,0)}
   else{const w=s.W*.48;put(T0,rnd(w,gh*.92,.05,'#0b0b0c',.015,.006),0,gyc,0,-.012,0);put(T0,frame(w+.02,gh*.98,.012,.03,CH,.02),0,gyc,0,.012,0);for(let i=0;i<6;i++)put(T0,rnd(w-.02,.012,.024,i%2?'#9da1a6':'#3a3c40',.004,.003),0,gt+gh*(.14+i*.145),0,.014,0);badge(0,gyc,0,'#1a2c5a')}

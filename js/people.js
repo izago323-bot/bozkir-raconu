@@ -1,5 +1,5 @@
 // Karakterler: model yükleme, kafa takma, iskelet animasyonu
-import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import * as SK from 'three/addons/utils/SkeletonUtils.js';import {eklenti,bekle as dokuAc} from './tembel.js';
+import * as T from 'three';import {govdeOku} from './govde.js';import {mimikTick,yukle as yuzYukle} from './mimik.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import * as SK from 'three/addons/utils/SkeletonUtils.js';import {eklenti,bekle as dokuAc} from './tembel.js';
 import {AYAR,canvasTex,patch as yamala,clamp,lerp,damp,sm} from './util.js';const patch=(m,o={})=>yamala(m,{...o,karsiz:1});
 const lib={};let AN=null,B=null,IX={};
 const X=new T.Vector3(1,0,0),NX=new T.Vector3(-1,0,0),DN=new T.Vector3(0,-1,0);
@@ -9,7 +9,7 @@ export async function loadPeople(base,onBytes){
   // küçük paket: .gz.glb (tarayıcı açamıyorsa düz dosya)
   const ac=async f=>{if(typeof DecompressionStream=='undefined')return get(f);const u=await get(f.replace('.glb','.gz.glb'));if(u[0]!=0x1f)return u;return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
   const GT=new GLTFLoader().register(eklenti),glb=async f=>(await (f=='can.glb'?G:GT).parseAsync((f=='can.glb'?await get(f):await ac(f)).buffer,'')).scene;
-  const [an,can,kz,hd,gk,yk,ck]=await Promise.all([get('anim.json').then(b=>JSON.parse(new TextDecoder().decode(b))),glb('can.glb'),glb('kizlar.glb'),glb('heads.glb'),glb('gokce2.glb'),glb('kadin.glb'),glb('cocuk.glb')]);
+  yuzYukle();const [,an,can,kz,hd,gk,yk,ck]=await Promise.all([ac('govde.glb').then(govdeOku),get('anim.json').then(b=>JSON.parse(new TextDecoder().decode(b))),glb('can.glb'),glb('kizlar.glb'),glb('heads.glb'),glb('gokce2.glb'),glb('kadin.glb'),glb('cocuk.glb')]);
   B=an.bones;B.forEach((b,i)=>IX[b]=i);AN=an.clips;for(const c of Object.values(AN)){const s=atob(c.q),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);c.q=new Int16Array(u.buffer)}
   for(const s of[can,kz,hd,gk,yk,ck])s.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material,n=o.name;if(!m.userData.p){m.userData.p=1;
     if(/hair|brow|lash|beard/.test(n)){m.side=T.DoubleSide;m.envMapIntensity=.7;if(m.alphaTest)m.alphaTest=.3}
@@ -213,6 +213,7 @@ function poses(){if(P)return P;P={
   arrest:mkPose({hy:1,LA:L(.75,.55,.1),LF:L(-.2,1,.05),RA:L(-.75,.55,.1),RF:L(.2,1,.05)})};for(const k in EK)P[k]=mkPose(EK[k]);return P}
 // Ritimli pozlar: [[poz, süre], ...] döner
 const DYN={dance:[['dA',.48],['dB',.48],['dA',.48],['dB',.48],['dC',.48],['dA',.48],['dC',.48],['dB',.48]],dansF:[['fA',.6],['fB',.6]],clap:[['clapA',.24],['clapB',.24]],swim:[['swA',.62],['swB',.62]],yuzHizli:[['yuzA',.2],['yuzB',.2]]};
+const QBP=new T.Quaternion;
 export class Rig{
   constructor(root,model,kind){this.root=root;this.model=model;this.kind=kind;this.fem=['gokce','ayla','defne','melis','selda','sevda','alev','umay','leyla'].includes(kind);
     root.updateMatrixWorld(true);const inv=model.matrixWorld.clone().invert();this.b=[];this.rw=[];this.pr=[];this.fg=[];this.mo=[];this.grip=[.3,.3];this.gr=[.3,.3];this.ik=[null,null];this.roll=[0,0];this.ikw=[0,0];this.ikt=[new T.Vector3,new T.Vector3];this.smile=0;this.bl=2+Math.random()*4;const mm=new T.Matrix4;
@@ -221,6 +222,8 @@ export class Rig{
     const wq=o=>{const q=new T.Quaternion;mm.multiplyMatrices(inv,o.matrixWorld).decompose(v1,q,new T.Vector3);return q};
     B.forEach((n,i)=>{const o=all[n];this.b[i]=o;this.rw[i]=wq(o);this.pr[i]=PAR[n]?IX[PAR[n]]:-1});this.pw=wq(this.b[0].parent);
     this.hp=this.b[0].position.clone();this.fl=this.b[0].parent.worldToLocal(root.getWorldPosition(new T.Vector3)).y;this.cw=this.b.map(()=>new T.Quaternion);this.D=new Float32Array(88);this.S=new Float32Array(88);
+    // Can'ın başparmağı: kavrarken parmakların üstüne kapanır
+    this.bas=[];if(this.kind=='can')for(const[i,y]of[[0,'Left'],[1,'Right']]){const k={};model.traverse(o=>{if(o.isBone)k[o.name.replace(/_\d+$/,'')]=o});const p=n=>k[y+'Hand'+n]?.getWorldPosition(new T.Vector3);if(!p('Thumb3'))continue;const t1=p('Thumb1'),t3=p('Thumb3'),h=p('Index2').lerp(p('Middle1'),.5),ip=p('Index1'),pk=p('Pinky1'),el=p('');const nr=new T.Vector3().crossVectors(p('Middle1').sub(el),pk.sub(ip)).normalize();if(nr.dot(p('Index3').sub(ip))<0)nr.negate();h.addScaledVector(nr,.035);const w=new T.Vector3().crossVectors(t3.sub(t1),h.sub(t1)).normalize();for(const n of[1,2,3]){const o=k[y+'HandThumb'+n],q=o.parent.getWorldQuaternion(new T.Quaternion).invert();this.bas.push([o,o.quaternion.clone(),w.clone().applyQuaternion(q),i,n==1?.42:n==2?.62:.75])}}
     this.t=Math.random()*9;this.ph=Math.random();this.v=0;this.pose=null;this.pw_=0;this.poseW=0;this.poseLast=null;this.act=null;this.look=0;this.lookP=0;this.lean=0;const wp=n=>all[n].getWorldPosition(new T.Vector3);this.al=[0,1].map(i=>{const q=i?'Right':'Left',a=wp(q+'Arm'),b=wp(q+'ForeArm'),c=wp(q+'Hand');return[a.distanceTo(b),b.distanceTo(c)]});this.talk=0;this.crouch=0}
   // Tek seferlik hareket: [[poz,süre],...]
   play(seq,up=false){this.act={seq,t:0,up}}
@@ -237,7 +240,7 @@ export class Rig{
     const a=this.act;if(a){a.t+=dt;let t=a.t,i=0;while(i<a.seq.length&&t>a.seq[i][1])t-=a.seq[i++][1];if(i>=a.seq.length)this.act=null;else{const p=Q[a.seq[i][0]],u=sm(0,1,t/a.seq[i][1]);a.d??=this.D.slice();const from=i?Q[a.seq[i-1][0]].d:null;const tmp=this.S;tmp.set(from||this.D);if(p)mix(tmp,p.d,Math.min(1,u*1.6));else mix(tmp,this.D,u);const lo=a.up||s>1?1:0,hi=a.up||s>1?14:22;mix(this.D,tmp,1,lo,hi);if(!lo){const h0=i?Q[a.seq[i-1][0]]?.hy??hy:hy;hy=p?lerp(h0,p.hy,u):lerp(h0,hy,u)}}}
     this.canli(dt);this.apply(hy);this.face(dt);this.elOn?.(dt);
     for(let i=0;i<2;i++){const on=this.ik[i];this.ikw[i]=damp(this.ikw[i],on?1:0,on?9:7,dt);if(on)this.ikt[i].lerp(on,this.ikw[i]<.15?1:1-Math.exp(-16*dt));if(this.ikw[i]>.02)this.reach(i,this.ikt[i],this.ikw[i])}
-    for(let i=0;i<2;i++){const g=this.gr[i]=damp(this.gr[i],this.grip[i],9,dt);if(Math.abs(g-(this.gl?.[i]??-1))>.004){(this.gl??=[])[i]=g;for(const[o,r,s,n]of this.fg)if(s==i)o.rotation.x=r+g*(n==1?1.05:1.3);if(this.el)this.el.morphTargetInfluences[i]=Math.max(.16,sm(.6,1.1,g))}}this.elSon?.(dt)}
+    for(let i=0;i<2;i++){const g=this.gr[i]=damp(this.gr[i],this.grip[i],9,dt);if(Math.abs(g-(this.gl?.[i]??-1))>.004){(this.gl??=[])[i]=g;for(const[o,r,s,n]of this.fg)if(s==i)o.rotation.x=r+g*(n==1?1.05:1.3);for(const[o,q,x,s,n]of this.bas)if(s==i)o.quaternion.copy(q).premultiply(QBP.setFromAxisAngle(x,Math.max(0,g-.25)*n));if(this.el)this.el.morphTargetInfluences[i]=Math.max(.16,sm(.6,1.1,g))}}this.elSon?.(dt)}
   // Küçük canlılık: nefes, ağırlık değiştirme, etrafa bakınma; ritim varsa sallanma, baş ve ayakla tempo
   canli(dt){const y=!this.act&&!/^(down|lie|aim|guard|drive|sw|yuz|arrest|dA|fA)/.test(this.pose||'')?1:.4;const h=this.hyt=damp(this.hyt||0,(this.hayat||0)*y,4,dt),R=this.ritim,g=R?R.g*(R.k??1):0;if(h<.01&&g<.01){this.cn=0;return}
     const f=this.fz??=Math.random()*50,t=this.t+f;this.cn=1;if((this.bkT=(this.bkT??1)-dt)<0){this.bkT=1.6+Math.random()*3.6;const u=Math.random()<.35;this.bkY=u?0:(Math.random()-.5)*.95;this.bkX=u?0:(Math.random()-.4)*.22}this.bY=damp(this.bY||0,this.bkY||0,3.2,dt);this.bXx=damp(this.bXx||0,this.bkX||0,3.2,dt);
@@ -245,7 +248,7 @@ export class Rig{
     q.setFromEuler(e1.set(h*(.016*Math.sin(t*1.7)+.035*Math.sin(t*.43)+.018*Math.sin(t*.97))+g*.075*n,h*(.055*Math.sin(t*.31)+.03*Math.sin(t*.77))+g*.09*Math.sin(b*Math.PI/2),h*.028*Math.sin(t*.53)+g*.055*s1,'YXZ'));
     const bh=h*(this.look?.3:1)*(1-.6*Math.min(1,g));k.setFromEuler(e1.set(bh*this.bXx+h*.02*Math.sin(t*1.1)+g*.15*n,bh*this.bY,g*.07*s1,'YXZ'));this.ay=g*.3*Math.max(0,Math.sin(b*Math.PI*2))}
   // Göz kırpma, konuşma, gülümseme (yalnız biçimi olan yüzlerde)
-  face(dt){if(!this.mo.length)return;this.bl-=dt;if(this.bl<-.16)this.bl=1.6+Math.random()*4.5;const b=this.shut?1:this.bl<0?Math.sin(clamp(-this.bl/.16)*Math.PI):0;const tk=this.talk>.1?clamp(.3+.34*Math.sin(this.t*17)+.26*Math.sin(this.t*29.3+1)):this.cig>0?clamp(.17+.17*Math.sin(this.t*9)):0;this.mt=damp(this.mt||0,tk*.8,22,dt);this.sm=damp(this.sm||0,this.kind=='gokce'||this.kind=='leyla'?Math.max(.4,this.smile):KIDS.has(this.kind)?Math.max(.45,this.smile):this.smile,3,dt);for(const m of this.mo){const q=m.morphTargetInfluences;q[0]=this.kind=='gokce'?Math.max(b,.13):b;q[1]=this.mt;q[2]=this.sm}}
+  face(dt){if(this.mm)mimikTick(this,this.mm,dt);if(!this.mo.length)return;this.bl-=dt;if(this.bl<-.16)this.bl=1.6+Math.random()*4.5;const b=this.shut?1:this.bl<0?Math.sin(clamp(-this.bl/.16)*Math.PI):0;const tk=this.talk>.1?clamp(.3+.34*Math.sin(this.t*17)+.26*Math.sin(this.t*29.3+1)):this.cig>0?clamp(.17+.17*Math.sin(this.t*9)):0;this.mt=damp(this.mt||0,tk*.8,22,dt);this.sm=damp(this.sm||0,this.kind=='gokce'||this.kind=='leyla'?Math.max(.4,this.smile):KIDS.has(this.kind)?Math.max(.45,this.smile):this.smile,3,dt);for(const m of this.mo){const q=m.morphTargetInfluences;q[0]=this.kind=='gokce'?Math.max(b,.13):b;q[1]=this.mt;q[2]=this.sm}}
   // İki kemikli kol çözümü: hedef karakter uzayında (+Z ileri, +X sol)
   reach(i,t,w){const S=i?'Right':'Left',k0=IX[S+'Arm'],k1=k0+1,k2=k0+2,[a,c]=this.al[i],ax=i?NX:X;this.b[k0].updateWorldMatrix(true,false);const s=this.root.worldToLocal(P0.setFromMatrixPosition(this.b[k0].matrixWorld));
     P1.subVectors(t,s);const d=clamp(P1.length(),.12,a+c-.004);P1.normalize();const x=(a*a-c*c+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-x*x));P2.set(i?-.55:.55,-1,-.35).addScaledVector(P1,-P2.dot(P1)).normalize();P3.copy(P1).multiplyScalar(x).addScaledVector(P2,h);const d1=P4.copy(P3).normalize(),d2=P5.copy(P1).multiplyScalar(d).sub(P3).normalize();

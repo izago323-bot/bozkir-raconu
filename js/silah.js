@@ -106,7 +106,7 @@ export class Elde{
     rx(FN.q,-this.pit-this.rc*(kisa?.16:.05)*M.kr);if(kisa){vA.set(-.05,.125+sal,.45-this.rc*.035*M.kr).applyQuaternion(rx(qB,-this.pit*.8));FN.p.set(vH.x*.6,vH.y-.1,vH.z).add(vA)}else{vA.copy(vS);vA.x+=.052;vA.y+=.012+sal;vA.z+=.05-this.rc*.03*M.kr;FN.p.copy(M.dip).applyQuaternion(FN.q).negate().add(vA)}
     // hazır bekleme ve koşu taşıması
     if(kisa){eq(FL.q,.8,.12,0);FL.p.set(-.035,vS.y-.33+sal,vS.z+.33)}else{eq(FL.q,.5,.62,.1);FL.p.set(vS.x+.06,vS.y-.3+sal,vS.z+.2);if(this.kos>.01){eq(FR.q,-.62,.95,.15);FR.p.set(vS.x+.05,vS.y-.36+Math.sin(r.ph*TAU*2)*.018,vS.z+.24);kar(FL,FR,this.kos)}}
-    F.p.copy(FL.p);F.q.copy(FL.q);kar(F,FN,this.nis);let wa=kisa?Math.max(this.kos,this.rah)*(1-this.nis):0,tekel=0;
+    F.p.copy(FL.p);F.q.copy(FL.q);{const gz=r===G.P?.rig&&G.cam.fp&&!G.P.car&&G.mode=='play'&&g.tip!='yakin'&&g.tip!='at'&&!this.rl?1-this.kos*.55:0;this.goz=damp(this.goz||0,gz,7,dt)}kar(F,FN,Math.max(this.nis,this.goz));F.p.y-=this.goz*(1-this.nis)*(kisa?.13:.1);F.p.x-=this.goz*(1-this.nis)*.05;let wa=kisa?Math.max(this.kos,this.rah)*(1-this.nis)*(1-this.goz):0,tekel=0;
     if(this.rl){this.rlT(dt);kar(F,FR,this.rl?this.rl.w:0)}
     // çekme / kılıfa koyma
     if(this.cek<1){if(kisa){eq(FR.q,1.45,-.1,0);FR.p.set(vK.x-.2,vK.y+.02,vK.z+.02)}else{eq(FR.q,-1.25,.5,0);FR.p.set(vS.x+.0,vS.y-.12,vS.z-.05)}const u=sm(.18,1,this.cek);FR.p.lerp(F.p,u);FR.q.slerp(F.q,u);F.p.copy(FR.p);F.q.copy(FR.q);tekel=1-sm(.55,1,this.cek)}
