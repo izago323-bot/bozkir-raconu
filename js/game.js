@@ -166,12 +166,13 @@ const pumpNear=c=>pumps.some(p=>Math.hypot(p.x-c.x,p.z-c.z)<7.5)||Math.hypot(c.x
 // Bağlama göre: [etiket, işlev]
 function action(){if(HE.ustunde())return HE.eylem();{const q=ESK.eylem()||HE.yakin(P);if(q)return q}{const q=LU.lunaparkEylem();if(q)return q}
   if(G.room)return LF.roomAction();if(P.sw?.on){const b=nearBoat(P,2.6);return b?[b.s.n+': çık',()=>bin(b)]:null}
+  if(P.car){const q=TRF.eylem(P);if(q)return q}
   const s=st.step,c=P.car;if(s?.t=='talk'&&P.id=='can'){const n=st.npc(s.who);if(n&&!c&&near(n,2.6))return[(NAMES[s.who]||n.name)+' ile konuş',()=>{if(s.saz&&n.saz){n.saz.visible=true}G.dialog(s.l,n,()=>{s.end?.(G);st.next()})}]}
   if(s?.t=='act'&&!(s.yaya&&c)&&near({x:s.p[0],z:s.p[1]},s.r)){if(s.fuel){if(!c)return null;if(c.speed>1.5)return null}return[s.lab,()=>{if(s.fuel&&c)act(LF.yakit(c),{end:()=>{if(c.fuel<60)c.fuel=60;st.next()}});else{s.f(G);st.next()}}]}
   {const q=st.eylem();if(q)return q}const m=st.m;if(!s&&m?.at&&!c){const n=st.npc(m.at);if(n&&near(n,2.6))return n.evde?['Kapıyı çal, '+(NAMES[m.at]||n.name)+' çıksın',()=>AH.uyandir(n)]:P.id=='can'?['Görevi başlat: '+m.n,()=>st.begin()]:GK.gorev(n,NAMES[m.at]||n.name,swap)}
-  {const q=!s&&(OLA.eylem(P)||BAH.eylem(P)||TRF.eylem(P)||BYR.eylem(P)||AGA.eylem(P));if(q)return q}
+  {const q=OLA.eylem(P)||BAH.eylem(P)||!s&&(BYR.eylem(P)||AGA.eylem(P));if(q)return q}
   const jo=!s&&jobs.offer(),ya=HS.eylem(P)||YA.eylem(P);if(ya)return ya;
-  {const q=!s&&AV.eylem(P)||!c&&s?.t!='act'&&UA.eylem(P);if(q)return q}
+  {const q=(!s||!c)&&AV.eylem(P)||!c&&s?.t!='act'&&UA.eylem(P);if(q)return q}
   if(c){{const q=KT.eylem()||TI.eylem()||TAR.eylem();if(q&&!(s?.t=='act'))return q}if(SO.surer(c)&&s?.t!='act')return SO.eylem(c);if(c.s.boat){if(c.k=='tekne'&&c.speed<.6&&canFish(P))return['Oltayı at',()=>act(tut(),{loop:1})];return null}
     if(c.speed<2&&pumpNear(c)&&c.fuel<96)return[yLab(c),()=>act(LF.yakit(c))];
     if(Math.hypot(P.x-306,P.z-112)<10&&c.speed<2)return['Oto sanayi',()=>YA.tamirci(c,COL)];return jo||SO.teklif(c)}
