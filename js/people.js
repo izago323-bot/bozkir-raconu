@@ -15,7 +15,7 @@ export async function loadPeople(base,onBytes){
     if(/hair|brow|lash|beard/.test(n)){m.side=T.DoubleSide;m.envMapIntensity=.7;if(m.alphaTest)m.alphaTest=.3}
     if(/lash|brow|eye|beard/.test(n))o.castShadow=false;patch(m)}else if(/lash|brow|eye|beard/.test(n))o.castShadow=false});
   kz.traverse?.(o=>{if(o.isMesh&&/_c_female_0$/.test(o.name))cocukGovde(o)});
-  lib.can=can;lib.heads={};for(const h of[...hd.children]){lib.heads[h.name]=h;handMorph(h);faceMorph(h)}kizKur(kz);YK=yk.getObjectByName('isk_y');GK2=gk.getObjectByName('isk_y')
+  lib.can=can;lib.heads={};for(const h of[...hd.children]){lib.heads[h.name]=h;handMorph(h);faceMorph(h)}kizKur(kz);YK=yk.getObjectByName('isk_y');GK2=gk.getObjectByName('isk_y');for(const y of['Left','Right']){const k=GK2.getObjectByName(y+'Arm');k.position.x*=.72;k.position.y-=.06} // omuzlar daha dar ve yumuşak
 }
 // Yüz biçimleri çalışma anında üretilir: [0] göz kapanışı, [1] ağız açılışı
 // Parmak kemiği olmayan modellere yumruk biçimi: parmaklar boğumdan avuca sarılır, başparmak üstüne kapanır. Biçim 0 sol, 1 sağ el
