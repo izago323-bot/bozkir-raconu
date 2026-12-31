@@ -1,11 +1,7 @@
 // Yuva: Can'ın eşi (Gökçe ya da Alev), Alev'le yeniden başlama, boşanma, düğünden sonra eve ışınlanma, ailece gezme
-import * as T from 'three';import {doors,collide} from './world.js';import {EVX,act,iceri,disari} from './life.js';import {Ped,speak} from './npc.js';import {addPose} from './people.js';import {de} from './sofra.js';import * as YO from './yoldas.js';import * as AL from './alev.js';import {GOKCE_ASK} from './kardes.js';import {EVLER} from './evler.js';import {sms} from './phone.js';import {koy,geri,yorgan} from './aile.js';
+import * as T from 'three';import {doors,collide,ray} from './world.js';import {EVX,act,iceri,disari} from './life.js';import {Ped,speak} from './npc.js';import {addPose} from './people.js';import {de} from './sofra.js';import * as YO from './yoldas.js';import * as AL from './alev.js';import {GOKCE_ASK} from './kardes.js';import {EVLER} from './evler.js';import {sms} from './phone.js';import {koy,geri,yorgan} from './aile.js';import * as AU from './audio.js';import {lerp,sm,adiff,clamp} from './util.js';
 
-// Öpüşme için ayrı rig pozları: uzuv yönleri diğer pozlar gibi Vector3 olmalı; düz dizi mkPose içinde clone() arar ve açılışı düşürür.
-const L=(x,y,z)=>new T.Vector3(x,y,z).normalize();
-addPose('kissCan',{hy:1,sp:[.10,0,0],hd:[.24,-.08,0],LA:L(-.45,-.34,.82),LF:L(-.18,-.72,.67),RA:L(.45,-.34,.82),RF:L(.18,-.72,.67)});
-addPose('kissAlev',{hy:1,sp:[.10,0,0],hd:[.24,.08,0],LA:L(-.45,-.34,.82),LF:L(-.18,-.72,.67),RA:L(.45,-.34,.82),RF:L(.18,-.72,.67)});
-const {w,fadeRun,snd}=EVX,R=Math.random,pick=a=>a[R()*a.length|0],AD={gokce:'Gökçe',alev:'Alev'};let G,C,H;
+const {w,tw,go,turn,fadeRun,snd}=EVX,R=Math.random,pick=a=>a[R()*a.length|0],AD={gokce:'Gökçe',alev:'Alev'},PI=Math.PI;let G,C,H;
 const E=()=>G.ev.evl??={a:0},gun=()=>G.ev.gun||0,s=()=>AL.st();
 export const kim=()=>E().k||'gokce',es=()=>G?.ev?.evl?.a==2?kim():null,yuvam=()=>es()?'ev4':null;
 const TL=n=>'₺'+n.toLocaleString('tr-TR'),uyku=()=>G.sky.hour>=23.5||G.sky.hour<6.8;
@@ -53,26 +49,102 @@ export function yatHep(v){const r=G.room?.R;if(!r?.es||G.room.k!=yuvam())return 
 function tazele(r){const q=r.es;if(!q)return;const u=uyku(),k=q.k;const Y=r.yuvaYer;if(Y&&G.P.id=='can'){const g=u||r.yatZor;let n=0;for(const[p,y,o]of[[q.p,Y.alev,k],[q.u,Y.umay,'umay'],[(G.hamile?.evre?.()??-1)>0?r.ck:null,Y.ck,'ck']])if(p){if(g&&!YO.yaninda(o)){yat(r,p,y);n=1}else kalkY(p)}if(g){if(YO.yaninda(k)&&q.p)goster(q.p,false);if(YO.yaninda('umay')&&q.u)goster(q.u,false);return}}
   if(q.p){const yok=YO.yaninda(k)||u||k=='alev'&&mesai()&&!G.hamile?.izin()&&!(E().c&&G.hamile?.evre()==0);goster(q.p,!yok)}if(q.u)goster(q.u,!(YO.yaninda('umay')||u||mesai()))}
 function evdeKal(sus){YO.birak(E().k||'gokce')?.remove?.();if(kim()=='alev')YO.birak('umay')?.remove?.();if(kim()=='gokce'){const n=G.npc.gokce;n.rig.root.visible=false;n.evde=1}const r=G.room?.R;if(r)tazele(r);if(r&&G.room.k=='gkev'){const p=r.peds.find(p=>p.name=='Gökçe');if(p)goster(p,true)}if(!sus)H.toast('Eve döndünüz, herkes yerinde')}
-// ---------- Alev'le romantik sahne: yakınlaşma, öpüşme ve mahremiyet için fade ----------
-function* romantik(){const home=G.room?.R,p=esi(),P=G.P;if(!home||G.room.k!='ev4'||!p){H.toast('Bu sahne yalnızca Alev ile ortak evinizde kullanılabilir');return}
+// ---------- Alev'le öpüşme: havuz başı, sinema kamerası, kemiklere göre kucak ----------
+const bak=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
+const rigDur=r=>{if(!r)return;r.act=null;r.setPose(null);r.ik=[null,null];r.ikPole=null;r.grip=[.3,.3];r.roll=[0,0];r.look=r.lookP=r.lookR=0;r.smile=0;r.shut=0};
+const alevTek=p=>{for(const q of[...G.peds])if(q!==p&&/^(Alev|Umay)$/.test(q.name||'')&&!q.esl){q.rig.root.visible=false;const i=G.peds.indexOf(q);if(i>=0)G.peds.splice(i,1)}};
+function zeminY(x,z){const g=C.ground(x,z),c=G.P?.y;return G.room?0:g>.25?g:c>.25?c:.62}
+function alevTut(p){p.cmd=()=>{p.v=0;p.x=p.hx;p.z=p.hz=-305.38;p.a=p.ha;p.y=p.y0=zeminY(p.hx,p.hz);p.rig.smile=Math.max(p.rig.smile,.62);if(p._saril)return;if(p._bak){const a=bak(p,p._bak);p.rig.look=adiff(p.a,a);const hy=p._bak.rig.bone('Head').y,sy=p.rig.bone('Head').y;p.rig.lookP=(sy-hy)*.9;p.rig.shut=p._shut||0}}}
+function alevKoy(p,x,z,a){const y=zeminY(x,z);Object.assign(p,{x,z,hx:x,hz:z,a,ha:a,y,y0:y,v:0,sit:0,up:1,uyur:0,so:0,pose:null,fixed:1,bak:G.P,keyif:1,talking:1,_bak:G.P,_opus:0,_shut:0});rigDur(p.rig);alevTut(p);p.place();p.y=y;p.rig.root.position.set(x,y,z);p.rig.root.rotation.y=a;goster(p,true);p.rig.root.visible=true}
+function canKoy(P,x,z,a){Object.assign(P,{x,z,a,v:0,ry:0,y:zeminY(x,z)});P.rig.root.position.set(P.x,P.y,P.z);P.rig.root.rotation.y=P.a;rigDur(P.rig)}
+function yerCift(P,p,cx,cz,ca,ax,az,aa){const cy=zeminY(cx,cz),ay=zeminY(ax,az);Object.assign(P,{x:cx,z:cz,a:ca,v:0,y:cy});P.rig.root.position.set(cx,cy,cz);P.rig.root.rotation.y=ca;Object.assign(p,{x:ax,z:az,hx:ax,hz:az,a:aa,ha:aa,v:0,y:ay,y0:ay});p.place();p.rig.root.position.set(ax,ay,az);p.rig.root.rotation.y=aa}
+function elHedef(rig,i,dunya){rig.root.updateWorldMatrix(true,false);rig.ik[i]=(rig.ik[i]||new T.Vector3()).copy(rig.root.worldToLocal(dunya.clone()))}
+function bakis(rig,hedef,govde){const a=bak(govde,hedef);rig.look=adiff(govde.a,a);const hy=hedef.rig.bone('Head').y,sy=govde.rig.bone('Head').y;rig.lookP=(sy-hy)*.95}
+function muzikAc(){try{AU.sahneCal?.('keman')}catch{}}
+function muzikKapa(){try{AU.sahneDur?.()}catch{}}
+function havuzda(x,z){return x>310.2&&x<316.0&&z>-316.25&&z<-305.82}
+function havuzYer(){return{cx:312.42,cz:-305.38,ax:313.92,az:-305.38,ca:PI/2,aa:-PI/2,ic:0}}
+function sahneYer(){return havuzYer()}
+function kamYer(mx,mz,a,d){const y=G.P.y||0;let iyi=null,sk=-1e9;const ofs=[0,.14,-.14,.32,-.32,.55,-.55,.85,-.85,1.2,-1.2],ds=[d,d*.9,d*.78,d*.66];
+  for(const o of ofs)for(const dd of ds){if(dd<1.25)continue;const aa=a+o,x=mx+Math.sin(aa)*dd,z=mz+Math.cos(aa)*dd;if(havuzda(x,z)||collide(x,z,.22,y).hit)continue;if(ray(mx,y+1.48,mz,x,y+1.55,z,.1)<.93)continue;const s=dd*.22-Math.abs(o)*.75;if(s>sk){sk=s;iyi=[x,z]}}
+  return iyi||[mx+Math.sin(a)*Math.min(d,1.6),mz+Math.cos(a)*Math.min(d,1.6)]}
+function kameraKur(P,p,Y,kip){let t=0,ilk=1;G.sCam=(dt,cam)=>{t+=dt;const mx=(P.x+p.x)/2,mz=(P.z+p.z)/2,my=((P.y||0)+(p.y||0))/2;
+  let a,d,fov,yy,ly,k,lz=mz-1.15;
+  if(kip==='genis'){a=bak(P,p)-.38;d=4.7;fov=40;yy=my+1.78;ly=my+1.18;lz=mz-1.55;k=ilk?99:2.1}
+  else if(kip==='opus'){a=-.12;d=1.82;fov=28;yy=my+1.58;ly=my+1.5;lz=mz-.18;k=ilk?99:3.2}
+  else{a=kip==='yan'?bak(P,p)-PI/2:0;d=kip==='yakin'?2.85:3.15;fov=kip==='yakin'?36:38;yy=my+1.42;ly=my+1.02;lz=mz-1.15;k=ilk?99:2.7}
+  const[x,z]=kamYer(mx,mz,a,d),sw=kip==='genis'?0:Math.sin(t*(kip==='opus'?.22:.16))*.016;
+  cam(x+Math.cos(a)*sw,yy,z-Math.sin(a)*sw,mx,ly,lz,fov,k,dt);ilk=0}}
+function yan(rig,lx,ly,lz){return new T.Vector3(lx,ly,lz).applyQuaternion(rig.root.quaternion)}
+function hedef(rig,ad,lx,ly,lz){return rig.bone(ad).add(yan(rig,lx,ly,lz))}
+function agizD(rig){const o=rig.agiz();return rig.root.localToWorld(o)}
+function kucakla(P,p,u,opus=0){const e=sm(0,1,u),k=sm(0,1,opus),nefes=Math.sin(G.time*1.45)*.008,sal=Math.sin(G.time*1.05)*.01;
+  p._saril=e>.08?1:0;P.rig.setPose(e>.2?(k>.35?'opusCan':'sarilCan'):null);p.rig.setPose(e>.2?(k>.35?'opusAlev':'sarilAlev'):null);
+  bakis(P.rig,p,P);bakis(p.rig,P,p);
+  const dh=P.rig.bone('Head').y-p.rig.bone('Head').y;
+  P.rig.lookP=lerp(.04,clamp(dh*1.7+.28,.5,.62),k);p.rig.lookP=lerp(-.06,-clamp(dh*1.6+.26,.48,.6),k);
+  P.rig.look=lerp(P.rig.look,.02,k);p.rig.look=lerp(p.rig.look,-.02,k);
+  P.rig.lookR=lerp(0,.16,k);p.rig.lookR=lerp(0,-.15,k);
+  const belL=hedef(p.rig,'Spine',-.13,-.04+nefes,.02),belR=hedef(p.rig,'Spine',.04,-.02+nefes,-.14);
+  const omuzL=hedef(P.rig,'Neck',.07,-.02,.04),omuzR=hedef(P.rig,'Spine2',-.1,.08,.1);
+  P.rig.ikPole=[new T.Vector3(.35,-.85,-.15),new T.Vector3(-.55,-.7,-.45)];
+  p.rig.ikPole=[new T.Vector3(.45,.55,-.05),new T.Vector3(-.35,.62,.08)];
+  P.rig.roll=[.28*e,.34*e];p.rig.roll=[.22*e,.26*e];
+  if(e>.05){elHedef(P.rig,0,belL);elHedef(P.rig,1,belR);elHedef(p.rig,0,omuzL);elHedef(p.rig,1,omuzR);P.rig.grip=[.8*e,.84*e];p.rig.grip=[.74*e,.78*e]}
+  else{P.rig.ik=[null,null];p.rig.ik=[null,null]}
+  P.rig.smile=p.rig.smile=.48+.38*e;const kap=k>.18?sm(.18,1,k):0;P.rig.shut=p.rig.shut=kap;p._shut=kap;p._opus=k}
+function* kucakSure(P,p,s,a0,a1,o0=0,o1=0){const x0=P.x,z0=P.z,x1=p.x,z1=p.z,a=bak(P,p),sx=Math.cos(a),sz=-Math.sin(a);let t=0;
+  while(t<s){const dt=yield;t+=dt;const u=sm(0,1,Math.min(1,t/Math.max(.001,s))),sal=Math.sin(G.time*1.05)*.012,k=lerp(o0,o1,u);
+    let yak=0;if(k>.72){const g=agizD(P.rig).distanceTo(agizD(p.rig));if(g>.032)yak=Math.min(.04,(g-.022)*Math.min(1,t*1.6))}
+    yerCift(P,p,x0+sx*sal+Math.sin(a)*yak,-305.38,a,x1-sx*sal*.7-Math.sin(a)*yak,-305.38,a+PI);
+    kucakla(P,p,lerp(a0,a1,u),k)}
+  yerCift(P,p,x0,-305.38,a,x1,-305.38,a+PI);kucakla(P,p,a1,o1)}
+function* yaklas(P,p,ara){const a=bak(P,p),mx=(P.x+p.x)/2,mz=(P.z+p.z)/2,fx=Math.sin(a),fz=Math.cos(a),cx=mx-fx*ara/2,cz=mz-fz*ara/2,ax=mx+fx*ara/2,az=mz+fz*ara/2,ca=a,aa=a+PI;
+  const g=go(cx,cz,ca,1.22);let cr=g.next(),t=0;p.up=1;p.talking=0;p.cmd=dt=>{p.move(dt,ax,az,1.15)};
+  while(t<6.2&&(!cr.done||Math.hypot(p.x-ax,p.z-az)>.08)){const dt=yield;t+=dt;if(!cr.done)cr=g.next(dt);p.a+=adiff(p.a,bak(p,P))*Math.min(1,dt*8);bakis(P.rig,p,P);bakis(p.rig,P,p)}
+  yerCift(P,p,cx,cz,ca,ax,az,aa);p.talking=1;alevTut(p)}
+function* yakinlas(P,p,ara,s){const x0=P.x,z0=P.z,x1=p.x,z1=p.z,a=bak(P,p),mx=(x0+x1)/2,mz=(z0+z1)/2,fx=Math.sin(a),fz=Math.cos(a),cx=mx-fx*ara/2,cz=mz-fz*ara/2,ax=mx+fx*ara/2,az=mz+fz*ara/2;let t=0;
+  while(t<s){const dt=yield;t+=dt;const u=sm(0,1,Math.min(1,t/s));yerCift(P,p,lerp(x0,cx,u),-305.38,a,lerp(x1,ax,u),-305.38,a+PI)}
+  yerCift(P,p,cx,-305.38,a,ax,-305.38,a+PI);alevTut(p)}
+function sahneBirak(p){if(!p)return;p.bak=null;p.keyif=0;p.talking=0;p._bak=null;p._opus=0;p._shut=0;p._saril=0;p.cmd=null;rigDur(p.rig)}
+function hudSahne(v){document.body.classList.toggle('opus',!!v);if(v){const b=document.getElementById('big');if(b)b.classList.remove('show');const t=document.getElementById('toast');if(t)t.classList.remove('show')}}
+function* deSaril(ad,t,P,p,u,opus){const g=de(ad,t);let r=g.next();while(!r.done){if(P&&p)kucakla(P,p,u,opus);r=g.next(yield)}}
+function eveAl(p,ev,u){if(p&&ev){Object.assign(p,{x:ev.x,z:ev.z,hx:ev.hx,hz:ev.hz,a:ev.a,ha:ev.ha,y0:ev.y0??0,sit:0,up:1,uyur:0,so:0,pose:null,cmd:null,v:0,bak:null,keyif:0,talking:0});sahneBirak(p);p.place()}
+  if(u){const gor=u._gor;u._gor=undefined;if(gor){goster(u,true);u.rig.root.visible=true}else goster(u,false)}}
+function eveDon(p,ev,u){if(!G.room){const d=kapi('ev4');if(d){G.P.x=d.x;G.P.z=d.z;iceri(d)}}eveAl(p,ev,u);const r=G.room?.R;if(r)tazele(r);rigDur(G.P.rig);G.P.v=0;G.P.ry=0}
+function* romantik(){const home=G.room?.R,p=esi(),P=G.P,u=home?.es?.u;if(!home||G.room.k!='ev4'||!p||p.uyur||!G.peds.includes(p)){H.toast('Bu sahne yalnızca Alev evdeyken kullanılabilir');return}
   if(YO.yaninda('alev'))evdeKal(1);
-  C.fade(1);yield*w(.55);disari();yield*w(.25);
-  // Yüz yüze, temas mesafesinde konumlandır.
-  const canX=289.52,alevX=289.90,gardenZ=-310.2;
-  Object.assign(P,{x:canX,z:gardenZ,a:Math.PI/2,v:0,y:C.ground(canX,gardenZ)});
-  P.rig.root.position.set(P.x,P.y,P.z);P.rig.root.rotation.y=P.a;G.cam.yaw=P.a;
-  Object.assign(p,{x:alevX,z:gardenZ,hx:alevX,hz:gardenZ,a:-Math.PI/2,ha:-Math.PI/2,y0:C.ground(alevX,gardenZ),v:0,up:0,uyur:0,cmd:()=>{p.v=0;p.a=-Math.PI/2}});
-  p.place();goster(p,true);p.rig.root.visible=true;
-  C.fade(0);yield*w(.55);
-  yield*de('Alev','Can, gözlerime bak.');
-  yield*de('Can','Seni çok özledim Alev.');
-  // Gerçek rig pozları: gövde ve baş öne eğilir, kollar birbirine sarılma konumuna gelir.
-  P.rig.play([['kissCan',3.4]],true);p.rig.play([['kissAlev',3.4]],true);
-  P.rig.smile=1;p.rig.smile=1;yield*w(3.5);
-  P.rig.setPose(null);p.rig.setPose(null);p.cmd=null;
-  yield*de('Alev','Seni seviyorum Can.');yield*de('Can','Ben de seni Alev.');
-  C.fade(1);yield*w(.45);yield*isinla('ev4');const back=G.room?.R;if(back)tazele(back);C.fade(0);yield*w(.35);
-  H.toast('Alev eve döndü. Evdeyken romantik sahneyi yeniden başlatabilirsin.');G.save()}
+  const ev={x:p.x,z:p.z,hx:p.hx,hz:p.hz,a:p.a,ha:p.ha,y0:p.y0,sit:p.sit,pose:p.pose,up:p.up,so:p.so},eski={bak:p.bak,keyif:p.keyif,talking:p.talking},Y=sahneYer(),S=G.LF.scene();
+  if(S)S.o.end=()=>{G.yuva.sahne=0;G.isik=null;G.sCam=null;hudSahne(0);muzikKapa();G.mode=='play'&&G.save()};
+  G.yuva.sahne=1;G.hint=null;hudSahne(1);if(u){u._gor=!!(u.rig.root.visible&&G.peds.includes(u));goster(u,false)}
+  G.gunluk?.birak(0);
+  try{
+    C.fade(1);yield*w(.5);
+    disari();alevTek(p);canKoy(P,Y.cx,Y.cz,Y.ca);alevKoy(p,Y.ax,Y.az,Y.aa);G.cam.yaw=P.a;G.isik=[(Y.cx+Y.ax)/2,(Y.cz+Y.az)/2-.7];
+    alevTek(p);kameraKur(P,p,Y,'genis');muzikAc();C.fade(0);yield*w(.85);
+    P.a=bak(P,p);p.a=p.ha=bak(p,P);alevTut(p);bakis(P.rig,p,P);bakis(p.rig,P,p);P.rig.smile=p.rig.smile=.74;
+    yield*de('Alev',G.sky.hour>=20||G.sky.hour<7?'Gel yanıma Can. Havuzun ışıkları yanmış.':'Gel yanıma Can. Havuz başı çok sakin.');
+    yield*de('Can','Senin yanın yeter Alev.');
+    kameraKur(P,p,Y,'yan');
+    yield*yaklas(P,p,.7);
+    yield*w(.15);kameraKur(P,p,Y,'yakin');
+    yield*kucakSure(P,p,1.05,0,1,0,0);
+    yield*yakinlas(P,p,.42,.7);
+    yield*deSaril('Alev','Özledim seni.',P,p,1,0);
+    kameraKur(P,p,Y,'opus');
+    yield*yakinlas(P,p,.3,.85);
+    yield*kucakSure(P,p,.95,1,1,0,1);
+    yield*kucakSure(P,p,2.2,1,1,1,1);
+    yield*kucakSure(P,p,.75,1,1,1,0);
+    yield*yakinlas(P,p,.52,.6);
+    yield*kucakSure(P,p,.7,1,0,0,0);
+    P.rig.setPose(null);p.rig.setPose(null);P.rig.ik=[null,null];p.rig.ik=[null,null];P.rig.ikPole=p.rig.ikPole=null;P.rig.shut=p.rig.shut=0;P.rig.lookR=p.rig.lookR=0;p._shut=0;p._opus=0;p._saril=0;
+    P.rig.smile=p.rig.smile=.86;bakis(P.rig,p,P);bakis(p.rig,P,p);
+    kameraKur(P,p,Y,'yan');
+    yield*de('Alev','İyi ki döndün Can.');yield*de('Can','İyi ki varsın Alev.');
+    yield*w(.4);C.fade(1);yield*w(.45);eveDon(p,ev,u);C.fade(0);yield*w(.4);
+    H.toast('Alev yanında. Evdeyken bu sahneyi yeniden başlatabilirsin.')}
+  finally{rigDur(P.rig);if(p){sahneBirak(p);p.bak=eski.bak;p.keyif=eski.keyif;p.talking=eski.talking}G.sCam=null;G.isik=null;hudSahne(0);muzikKapa();if(!G.room||Math.hypot((p?.x||0)-ev.x,(p?.z||0)-ev.z)>4)eveDon(p,ev,u);else eveAl(p,ev,u);G.yuva.sahne=0}}
 function evMenu(){const k=kim(),ad=AD[k];G.shop(ad,'Evinizdesiniz. Ne yapalım?',()=>[['Sohbet et',0,()=>{C.closeShop();const p=esi()||G.peds.find(p=>p.name==ad);if(p)G.after(()=>G.LF.sohbet(p),60)}],...(G.hamile?.menu()||[]),
   ['Ailece gezelim (Umay da gelsin)',0,()=>{C.closeShop();gez(1)}],...(G.misafir&&!G.misafir.bekle()&&G.misafir.S().son!==gun()&&G.sky.hour>=10&&G.sky.hour<21.5?[['Annenleri bu akşam yemeğe çağıralım',0,()=>{C.closeShop();G.misafir.davet()}]]:[]),['İkimiz çıkalım',0,()=>{C.closeShop();gez(0)}],...(k=='alev'&&G.room?.k=='ev4'?[['Alev\'i öp',0,()=>{C.closeShop();act(romantik(),{noskip:1})}]]:[]),[G.aga?.kisin()?'Dedenlerin kışlık evine gidelim (ailece)':'Kemal Ağa Adası\'na gidelim (ailece)',0,()=>{C.closeShop();gez(1,1);G.after(()=>act(G.aga.ziyaret(),{noskip:1}),200)}],['Boşanmak istiyorum',0,()=>{C.closeShop();G.after(bosanSor,60)}]],2)}
 function gez(aile,sus){const k=kim(),r=G.room?.R,P=G.P,h=G.sky.hour;if(G.wanted>0){H.toast('Polis peşindeyken aileni çıkarma');return}
@@ -90,6 +162,6 @@ let t=0;export function yuvaTick(dt){if((t-=dt)>0||!G?.ev)return;t=1;
   if(!GOKCE_ASK&&G.ev.evl?.a>0&&kim()=='gokce'){G.ev.evlG=G.ev.evl;G.ev.evl={a:0,i:1}} // eski kayıttaki evlilik saklanır, silinmez
   const r=G.room?.R;if(r?.es&&G.mode=='play'&&!G.LF.scene())tazele(r);
   const a=YO.yaninda('alev');if(a&&(G.wanted>0||G.P.hp<=0||G.peds.some(p=>p.foe===G.P&&p.hp>0&&p.dist<14))){YO.birak('alev')?.remove?.();if(es()=='alev')YO.birak('umay')?.remove?.();sms('Alev','Biz eve geçtik Can. Sen de işini bitir, gel.');H.toast('Alev eve döndü')}}
-export function initYuva(g,c){G=g;C=c;H=c.H;G.yuva={es,yuvam,kim,kapi,yatHep,ortu,birlikte:()=>{if(YO.yaninda(kim())||YO.yaninda('umay'))evdeKal(1)}};const eh=C.evHali;C.evHali=(r,d)=>{eh?.(r,d);kur(r,d)};
+export function initYuva(g,c){G=g;C=c;H=c.H;addPose('sarilCan',{hy:.99,sp:[.12,0,.02],hd:[.1,-.03,.02]});addPose('sarilAlev',{hy:1,sp:[.1,0,-.02],hd:[-.12,.03,-.02]});addPose('opusCan',{hy:.98,sp:[.22,0,.03],hd:[.32,-.04,.12]});addPose('opusAlev',{hy:1,sp:[.16,0,-.03],hd:[-.3,.04,-.11]});G.yuva={es,yuvam,kim,kapi,yatHep,ortu,sahne:0,op:()=>{if(G.mode=='play'&&es()=='alev'&&G.room?.k=='ev4')act(romantik(),{noskip:1})},birlikte:()=>{if(YO.yaninda(kim())||YO.yaninda('umay'))evdeKal(1)}};const eh=C.evHali;C.evHali=(r,d)=>{eh?.(r,d);kur(r,d)};
   const ek=C.evKapi;C.evKapi=d=>{if(G.P.id=='can'&&es()=='alev'&&d.k=='alev'){H.toast('Alev ile Umay artık sizin evde oturuyor',3200);return false}return ek?ek(d):true};
   const m=G.marks;G.marks=()=>{const o=m(),k=yuvam(),d=k&&G.P.id=='can'&&kapi(k);if(d)o.push([d.x,d.z,'#e0405a',10]);return o}}

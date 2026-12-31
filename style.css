@@ -150,6 +150,7 @@ body:not(.touch) .dk{display:none}
 
 .buy #ntf{opacity:0!important}
 .sah #toast{top:calc(12px + var(--st))}.sah #radio,.sah #pop{display:none}
+body.opus #stat,body.opus #task,body.opus #mm,body.opus #topb,body.opus #needs,body.opus #big,body.opus #toast,body.opus #prm,body.opus #btns,body.opus #stick,body.opus #pan,body.opus #bAll,body.opus #speed,body.opus #radio,body.opus #pop,body.opus #cross,body.opus #bub,body.opus #prog{display:none!important}
 .sah.atl #prog{left:calc(18px + var(--sl));translate:none;bottom:calc(20px + var(--sb));width:150px;font-size:15px}.sah.atl #stick{opacity:0}
 .sah #sub{bottom:calc(14px + var(--sb))!important}.sah:has(#prm:not([hidden])) #sub{bottom:calc(68px + var(--sb))!important}
 

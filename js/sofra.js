@@ -88,7 +88,7 @@ export class Yiyen{
 export const sofraTick=dt=>{for(const y of[...yiyenler])if(!y.bit)y.tick(dt);if(!yiyenler.length)return};
 export const hepsiniSil=()=>{for(const y of[...yiyenler])y.sil()};
 // ---------- konuşma ----------
-export const kisi=ad=>ad==(G.P.id=='can'?'Can':'Gökçe')?G.P:G.peds.find(p=>p.name==ad);
+export const kisi=ad=>ad==(G.P.id=='can'?'Can':'Gökçe')?G.P:G.peds.find(p=>p.name==ad&&!p.gone&&p.rig.root.visible)||G.peds.find(p=>p.name==ad);
 export function* de(ad,t,ek=.35){const k=kisi(ad),s=VO.say(t,k===G.P?G.P.id:k?.spk||SPK[ad]||'m1',k&&k!==G.P?{x:k.x,y:1.4,z:k.z}:null);if(k?.rig){k.rig.talk=s.dur;if(k.barkT!==undefined)k.barkT=s.dur+3}for(const y of yiyenler)if(y.r===k?.rig&&!y.is)y.bekle=Math.max(y.bekle,s.dur*.8);H.sub(ad,t,s.dur+.6);yield*w(s.dur+ek)}
 // ---------- sandalye: yandan yanaş, kayarak otur ----------
 export function* sandalye(s){const P=G.P,R1=G.room?.R;if(s.yol&&R1){const x=P.x-R1.ox,z=P.z,Y=[];if(z>1.5){if(x>4.9)Y.push([5.3,.85]);else{if(x>2.1)Y.push([1.75,3.08]);Y.push([1.75,.85])}}Y.push([3.34,.85]);for(const[a,b]of Y)yield*go(...R1.w(a,b),null,2.2)}const l=[Math.cos(s.a),-Math.sin(s.a)];let sd=s.sd;if(!sd)sd=Math.hypot(P.x-s.x-l[0]*.5,P.z-s.z-l[1]*.5)<Math.hypot(P.x-s.x+l[0]*.5,P.z-s.z+l[1]*.5)?1:-1;const bx0=s.x+l[0]*sd*.46-Math.sin(s.a)*.08,bz=s.z+l[1]*sd*.46-Math.cos(s.a)*.08;yield*go(bx0,bz,s.a);P.y=C.ground(P.x,P.z,P.y);const y=(s.h??.46)-.89;P.otS=[bx0,bz];yield*tw(.75,u=>{const k=sm(.05,.75,u),q=sm(.35,1,u);if(u>.3)P.rig.setPose('sit');P.x=lerp(bx0,s.x,k);P.z=lerp(bz,s.z,k);P.ry=y*q});P.ry=y;snd('kumas')}
