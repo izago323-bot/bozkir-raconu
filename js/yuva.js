@@ -49,23 +49,23 @@ function tazele(r){const q=r.es;if(!q)return;const u=uyku(),k=q.k;const Y=r.yuva
   if(q.p){const yok=YO.yaninda(k)||u||k=='alev'&&mesai()&&!G.hamile?.izin()&&!(E().c&&G.hamile?.evre()==0);goster(q.p,!yok)}if(q.u)goster(q.u,!(YO.yaninda('umay')||u||mesai()))}
 function evdeKal(sus){YO.birak(E().k||'gokce')?.remove?.();if(kim()=='alev')YO.birak('umay')?.remove?.();if(kim()=='gokce'){const n=G.npc.gokce;n.rig.root.visible=false;n.evde=1}const r=G.room?.R;if(r)tazele(r);if(r&&G.room.k=='gkev'){const p=r.peds.find(p=>p.name=='Gökçe');if(p)goster(p,true)}if(!sus)H.toast('Eve döndünüz, herkes yerinde')}
 // ---------- Alev'le romantik sahne: yakınlaşma, öpüşme ve mahremiyet için fade ----------
-function* romantik(){const r=G.room?.R,p=esi(),P=G.P,Y=r?.yuvaYer?.alev;if(!r||G.room.k!='ev4'||!p||!Y){H.toast('Bu sahne yalnızca Alev ile ortak evinizde kullanılabilir');return}if(YO.yaninda('alev'))evdeKal(1);goster(p,true);
-  const u=r.es?.u,uv=!!u?.rig.root.visible,smile=p.rig.smile; if(u)goster(u,false);
-  // Yatak odasında yan yana, birbirlerine dönük konumlanırlar.
-  const can=[Y[0]-.38,Y[1],Math.PI/2,Y[3],Y[4],Y[5]],alev=[Y[0]+.38,Y[1],-Math.PI/2,Y[3],Y[4],Y[5]];
+function* romantik(){const home=G.room?.R,p=esi(),P=G.P;if(!home||G.room.k!='ev4'||!p){H.toast('Bu sahne yalnızca Alev ile ortak evinizde kullanılabilir');return}if(YO.yaninda('alev'))evdeKal(1);goster(p,true);
+  const u=home.es?.u,uv=!!u?.rig.root.visible,smile=p.rig.smile;if(u)goster(u,false);
+  // Romantik sahne için geçici olarak tek katlı Bahçeli Köy Evi'ne gidilir.
+  yield*isinla('ev2');const r=G.room?.R;if(!r){H.toast('Köy evine girilemedi');yield*isinla('ev4');return}
+  const Y=[-4.1,-3.25,0,.46,'#9c3b2f'];goster(p,true);
+  const can=[Y[0]-.38,Y[1],Math.PI/2,Y[3]],alev=[Y[0]+.38,Y[1],-Math.PI/2,Y[3]];
   koy(r,P,can,0);koy(r,p,alev,0);P.y0=Y[3]+.12;p.y0=Y[3]+.12;P.place();p.place();P.rig.setPose('ozA');p.rig.setPose('ozB');p.rig.smile=1;
   yield*w(.65);yield*de('Alev','Biraz da kendimize vakit ayıralım mı Can?');yield*de('Can','Bu akşam sadece ikimiz.');
   P.rig.setPose('ozC');p.rig.setPose('ozD');yield*w(2.2);
-  // Öpüşme ve sarılma pozları tamamlanır; mahrem bölüm ekranda gösterilmez.
+  // Öpüşme ve mahrem bölüm karartma ile geçilir.
   C.fade(1);yield*w(.85);yield*w(2.4);
-  // Kararma sırasında ikisini de aynı yatakta, yan yana uyku pozuna al.
-  koy(r,P,[Y[0]-.27,Y[1],Y[2],Y[3]],1);
-  koy(r,p,[Y[0]+.27,Y[1],Y[2],Y[3]],1);
-  P.rig.setPose('lie');p.rig.setPose('lie');
-  const cover=yorgan(Y[5],1.62,'#2f4a5a');
+  koy(r,P,[Y[0]-.27,Y[1],Y[2],Y[3]],1);koy(r,p,[Y[0]+.27,Y[1],Y[2],Y[3]],1);
+  P.rig.setPose('lie');p.rig.setPose('lie');const cover=yorgan(Y[5],1.62,'#2f4a5a');
   r.add(cover,Y[0]+Math.sin(Y[2])*.47,Y[3]+.17,Y[1]+Math.cos(Y[2])*.47,Y[2]);
   C.fade(0);yield*w(.7);
-  if(u&&uv)goster(u,true);p.rig.smile=smile;
+  // Sahne bitince Alev ve Can kendi ortak evlerine geri döner.
+  yield*isinla('ev4');const back=G.room?.R;if(back?.es)tazele(back);if(u&&uv)goster(u,true);p.rig.smile=smile;
   H.sub('Can','İyi geceler Alev. Yarın güzel bir gün olacak.',2.8);G.save()}
 function evMenu(){const k=kim(),ad=AD[k];G.shop(ad,'Evinizdesiniz. Ne yapalım?',()=>[['Sohbet et',0,()=>{C.closeShop();const p=esi()||G.peds.find(p=>p.name==ad);if(p)G.after(()=>G.LF.sohbet(p),60)}],...(G.hamile?.menu()||[]),
   ['Ailece gezelim (Umay da gelsin)',0,()=>{C.closeShop();gez(1)}],...(G.misafir&&!G.misafir.bekle()&&G.misafir.S().son!==gun()&&G.sky.hour>=10&&G.sky.hour<21.5?[['Annenleri bu akşam yemeğe çağıralım',0,()=>{C.closeShop();G.misafir.davet()}]]:[]),['İkimiz çıkalım',0,()=>{C.closeShop();gez(0)}],...(k=='alev'&&G.room?.k=='ev4'?[['Alev\'le romantik bir akşam',0,()=>{C.closeShop();act(romantik(),{noskip:1})}]]:[]),[G.aga?.kisin()?'Dedenlerin kışlık evine gidelim (ailece)':'Kemal Ağa Adası\'na gidelim (ailece)',0,()=>{C.closeShop();gez(1,1);G.after(()=>act(G.aga.ziyaret(),{noskip:1}),200)}],['Boşanmak istiyorum',0,()=>{C.closeShop();G.after(bosanSor,60)}]],2)}
