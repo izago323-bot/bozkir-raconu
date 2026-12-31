@@ -49,7 +49,7 @@ function tazele(r){const q=r.es;if(!q)return;const u=uyku(),k=q.k;const Y=r.yuva
   if(q.p){const yok=YO.yaninda(k)||u||k=='alev'&&mesai()&&!G.hamile?.izin()&&!(E().c&&G.hamile?.evre()==0);goster(q.p,!yok)}if(q.u)goster(q.u,!(YO.yaninda('umay')||u||mesai()))}
 function evdeKal(sus){YO.birak(E().k||'gokce')?.remove?.();if(kim()=='alev')YO.birak('umay')?.remove?.();if(kim()=='gokce'){const n=G.npc.gokce;n.rig.root.visible=false;n.evde=1}const r=G.room?.R;if(r)tazele(r);if(r&&G.room.k=='gkev'){const p=r.peds.find(p=>p.name=='Gökçe');if(p)goster(p,true)}if(!sus)H.toast('Eve döndünüz, herkes yerinde')}
 // ---------- Alev'le romantik sahne: yakınlaşma, öpüşme ve mahremiyet için fade ----------
-function* romantik(){const r=G.room?.R,p=esi(),P=G.P,Y=r?.yuvaYer?.alev;if(!r||G.room.k!='ev4'||!p||!Y){H.toast('Bu sahne yalnızca Alev ile ortak evinizde kullanılabilir');return}if(YO.yaninda('alev')){H.toast('Önce Alev eve dönsün Can');return}
+function* romantik(){const r=G.room?.R,p=esi(),P=G.P,Y=r?.yuvaYer?.alev;if(!r||G.room.k!='ev4'||!p||!Y){H.toast('Bu sahne yalnızca Alev ile ortak evinizde kullanılabilir');return}if(YO.yaninda('alev'))evdeKal(1);goster(p,true);
   const u=r.es?.u,uv=!!u?.rig.root.visible,smile=p.rig.smile; if(u)goster(u,false);
   // Yatak odasında yan yana, birbirlerine dönük konumlanırlar.
   const can=[Y[0]-.38,Y[1],Math.PI/2,Y[3],Y[4],Y[5]],alev=[Y[0]+.38,Y[1],-Math.PI/2,Y[3],Y[4],Y[5]];
