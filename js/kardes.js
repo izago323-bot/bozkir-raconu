@@ -12,7 +12,7 @@ function* izle(ad,sp){const P=G.P,R=G.room.R,p=G.peds.find(q=>q.name==ad);if(!p)
   k1.sil();k2.sil();G.hint=null;S.loop=0;yield*tw(.4,u=>P.ry=-.45*(1-u));P.rig.setPose(null);P.ry=0;need({su:.2,uyku:.05});if(D().dv==ad){D().dv=0;H.toast(ad+' geldiğine çok sevindi');P.st=1;P.hp=100}}
 const DV={Kemal:[['Kemal','Abi akşam boşsan bana gel, maç var.'],['Can','Çerez var mı?'],['Kemal','Öğretmen maaşıyla ne kadar olursa o kadar var.']],Leyla:[['Leyla','Abi, nöbetim yok bu akşam. Dizi izleyelim mi?'],['Can','Ağlamalı mı?'],['Leyla','Çok. Çay da demledim, gel.']]};
 // ---------- Can ile Gökçe ----------
-const E=()=>G.ev.evl??={a:0};export const evli=()=>G?.ev?.evl?.a==2&&(G.ev.evl.k||'gokce')=='gokce';const ES=()=>E().k=='alev'?'Alev':'Gökçe';
+const E=()=>G.ev.evl??={a:0};export const evli=()=>G?.ev?.evl?.a==2&&(G.ev.evl.k||'gokce')=='gokce';const ES=()=>G.yuva?.kimAd?.()||(E().k=='alev'?'Alev':G.evlilik?.ad?.(E().k)||'Gökçe');
 export const bizimDugun=()=>{const e=G?.ev?.evl;return !!e&&e.a==1&&gun()>=e.g};
 const guzel=()=>{const P=G.P;return P.x<SALT+30&&P.x>-700||Math.hypot(P.x-355,P.z+430)<60||Math.hypot(P.x-216,P.z+104)<40};
 function* teklif(){const P=G.P,p=YO.yaninda('gokce').p,y=YO.yaninda('gokce');y.sahne=dt=>{p.v=0;p.a=Math.atan2(P.x-p.x,P.z-p.z)};const f=[Math.sin(P.a),Math.cos(P.a)];p.x=P.x+f[0]*.95;p.z=P.z+f[1]*.95;P.rig.setPose('crouch');P.rig.ik[0]=new T.Vector3(.12,.62,.4);const m=new T.Mesh(new T.TorusGeometry(.013,.0025,8,24),patch(new T.MeshStandardMaterial({color:'#ffe08a',metalness:1,roughness:.2})));G.scene.add(m);P.rig.ik[1]=new T.Vector3(-.04,.98,.46);G.sCam=(dt,cam)=>cam(P.x+f[0]*.5+f[1]*2.3,P.y+1.3,P.z+f[1]*.5-f[0]*2.3,P.x+f[0]*.48,P.y+1.05,P.z+f[1]*.48,42,4,dt);
