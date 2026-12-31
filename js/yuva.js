@@ -21,7 +21,15 @@ export function kiyafetAyarla(durum){const d=durum=='bikini'?'bikini':'normal';
 const alevIcerde=()=>es()=='alev'&&!YO.yaninda('alev');
 const umayUyuyor=()=>{if(es()!='alev'||YO.yaninda('umay'))return 0;const u=G.room?.R?.es?.u;if(u?.uyur)return 1;return umayUyku()||!!G.room?.R?.yatZor};
 export function bikiniOlur(){return !!(es()=='alev'&&geceKiyafet()&&alevIcerde()&&personelGitti()&&umayUyuyor())}
-export function geceKural(){if(!G?.ev)return;const d=bikiniOlur()?'bikini':'normal';if(d==kiyafetSon)return;kiyafetAyarla(d)}
+export function geceKural(){
+  if(!G?.ev)return;
+  const d=bikiniOlur()?'bikini':'normal';
+  const p=G.room?.R?.es?.p||YO.yaninda('alev')?.p;
+  const has=!!p?.rig?.mayo;
+  // alevKiyafet async: hedef bikini ama mayo yoksa (veya tersi) yeniden uygula
+  if(d==kiyafetSon&&((d=='bikini'&&(has||!p))||(d=='normal'&&!has)))return;
+  kiyafetAyarla(d);
+}
 export function geceDurum(){return{saat:G?.sky?.hour,es:es(),gece:!!geceKiyafet(),icerde:!!alevIcerde(),personelGitti:!!personelGitti(),umayUyuyor:!!umayUyuyor(),bikini:!!bikiniOlur(),kiyafet:kiyafetSon||G?.ev?.alevKiyafet||'normal',umayYatiyor:!!umayUyku()}}
 // ---------- Alev'le çay menüsüne eklenen seçenekler ----------
 export function alevKonu(){const e=E(),q=s();if(G.P.id!='can')return[];if(es()=='alev')return[];
