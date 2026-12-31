@@ -53,7 +53,9 @@ function* romantik(){const home=G.room?.R,p=esi(),P=G.P;if(!home||G.room.k!='ev4
   const u=home.es?.u,uv=!!u?.rig.root.visible,smile=p.rig.smile;if(u)goster(u,false);
   // Romantik sahne için geçici olarak tek katlı Bahçeli Köy Evi'ne gidilir.
   yield*isinla('ev2');const r=G.room?.R;if(!r){H.toast('Köy evine girilemedi');yield*isinla('ev4');return}
-  const Y=[-4.1,-3.25,0,.46,'#9c3b2f'];goster(p,true);
+  // Alev'in mevcut karakter nesnesini yeni odanın karakter listesine de aktar.
+  if(!r.peds.includes(p))r.peds.push(p);goster(p,true);
+  const Y=[-4.1,-3.25,0,.46,'#9c3b2f'];
   const can=[Y[0]-.38,Y[1],Math.PI/2,Y[3]],alev=[Y[0]+.38,Y[1],-Math.PI/2,Y[3]];
   koy(r,P,can,0);koy(r,p,alev,0);P.y0=Y[3]+.12;p.y0=Y[3]+.12;P.place();p.place();P.rig.setPose('ozA');p.rig.setPose('ozB');p.rig.smile=1;
   yield*w(.65);yield*de('Alev','Biraz da kendimize vakit ayıralım mı Can?');yield*de('Can','Bu akşam sadece ikimiz.');
