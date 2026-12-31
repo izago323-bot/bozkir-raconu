@@ -54,7 +54,8 @@ const bak=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
 const rigDur=r=>{if(!r)return;r.act=null;r.setPose(null);r.ik=[null,null];r.ikPole=null;r.grip=[.3,.3];r.roll=[0,0];r.look=r.lookP=r.lookR=0;r.smile=0;r.shut=0};
 const alevTek=p=>{for(const q of[...G.peds])if(q!==p&&/^(Alev|Umay)$/.test(q.name||'')&&!q.esl){q.rig.root.visible=false;const i=G.peds.indexOf(q);if(i>=0)G.peds.splice(i,1)}};
 function zeminY(x,z){const g=C.ground(x,z),c=G.P?.y;return G.room?0:g>.25?g:c>.25?c:.62}
-function alevTut(p){p.cmd=()=>{p.v=0;p.x=p.hx;p.z=p.hz=-305.38;p.a=p.ha;p.y=p.y0=zeminY(p.hx,p.hz);p.rig.smile=Math.max(p.rig.smile,.62);if(p._saril)return;if(p._bak){const a=bak(p,p._bak);p.rig.look=adiff(p.a,a);const hy=p._bak.rig.bone('Head').y,sy=p.rig.bone('Head').y;p.rig.lookP=(sy-hy)*.9;p.rig.shut=p._shut||0}}}
+const SAHNE_Z=-305.08;
+function alevTut(p){p.cmd=()=>{p.v=0;p.x=p.hx;p.z=p.hz=SAHNE_Z;p.a=p.ha;p.y=p.y0=zeminY(p.hx,p.hz);p.rig.smile=Math.max(p.rig.smile,.62);if(p._saril)return;if(p._bak){const a=bak(p,p._bak);p.rig.look=adiff(p.a,a);const hy=p._bak.rig.bone('Head').y,sy=p.rig.bone('Head').y;p.rig.lookP=(sy-hy)*.9;p.rig.shut=p._shut||0}}}
 function alevKoy(p,x,z,a){const y=zeminY(x,z);Object.assign(p,{x,z,hx:x,hz:z,a,ha:a,y,y0:y,v:0,sit:0,up:1,uyur:0,so:0,pose:null,fixed:1,bak:G.P,keyif:1,talking:1,_bak:G.P,_opus:0,_shut:0});rigDur(p.rig);alevTut(p);p.place();p.y=y;p.rig.root.position.set(x,y,z);p.rig.root.rotation.y=a;goster(p,true);p.rig.root.visible=true}
 function canKoy(P,x,z,a){Object.assign(P,{x,z,a,v:0,ry:0,y:zeminY(x,z)});P.rig.root.position.set(P.x,P.y,P.z);P.rig.root.rotation.y=P.a;rigDur(P.rig)}
 function yerCift(P,p,cx,cz,ca,ax,az,aa){const cy=zeminY(cx,cz),ay=zeminY(ax,az);Object.assign(P,{x:cx,z:cz,a:ca,v:0,y:cy});P.rig.root.position.set(cx,cy,cz);P.rig.root.rotation.y=ca;Object.assign(p,{x:ax,z:az,hx:ax,hz:az,a:aa,ha:aa,v:0,y:ay,y0:ay});p.place();p.rig.root.position.set(ax,ay,az);p.rig.root.rotation.y=aa}
@@ -63,7 +64,7 @@ function bakis(rig,hedef,govde){const a=bak(govde,hedef);rig.look=adiff(govde.a,
 function muzikAc(){try{AU.sahneCal?.('keman')}catch{}}
 function muzikKapa(){try{AU.sahneDur?.()}catch{}}
 function havuzda(x,z){return x>310.2&&x<316.0&&z>-316.25&&z<-305.82}
-function havuzYer(){return{cx:312.42,cz:-305.38,ax:313.92,az:-305.38,ca:PI/2,aa:-PI/2,ic:0}}
+function havuzYer(){return{cx:312.42,cz:SAHNE_Z,ax:313.92,az:SAHNE_Z,ca:PI/2,aa:-PI/2,ic:0}}
 function sahneYer(){return havuzYer()}
 function kamYer(mx,mz,a,d){const y=G.P.y||0;let iyi=null,sk=-1e9;const ofs=[0,.14,-.14,.32,-.32,.55,-.55,.85,-.85,1.2,-1.2],ds=[d,d*.9,d*.78,d*.66];
   for(const o of ofs)for(const dd of ds){if(dd<1.25)continue;const aa=a+o,x=mx+Math.sin(aa)*dd,z=mz+Math.cos(aa)*dd;if(havuzda(x,z)||collide(x,z,.22,y).hit)continue;if(ray(mx,y+1.48,mz,x,y+1.55,z,.1)<.93)continue;const s=dd*.22-Math.abs(o)*.75;if(s>sk){sk=s;iyi=[x,z]}}
@@ -71,7 +72,7 @@ function kamYer(mx,mz,a,d){const y=G.P.y||0;let iyi=null,sk=-1e9;const ofs=[0,.1
 function kameraKur(P,p,Y,kip){let t=0,ilk=1;G.sCam=(dt,cam)=>{t+=dt;const mx=(P.x+p.x)/2,mz=(P.z+p.z)/2,my=((P.y||0)+(p.y||0))/2;
   let a,d,fov,yy,ly,k,lz=mz-1.15;
   if(kip==='genis'){a=bak(P,p)-.38;d=4.7;fov=40;yy=my+1.78;ly=my+1.18;lz=mz-1.55;k=ilk?99:2.1}
-  else if(kip==='opus'){a=-.12;d=1.82;fov=28;yy=my+1.58;ly=my+1.5;lz=mz-.18;k=ilk?99:3.2}
+  else if(kip==='opus'){a=.1;d=1.38;fov=24;yy=my+1.72;ly=my+1.64;lz=mz+.08;k=ilk?99:3.2}
   else{a=kip==='yan'?bak(P,p)-PI/2:0;d=kip==='yakin'?2.85:3.15;fov=kip==='yakin'?36:38;yy=my+1.42;ly=my+1.02;lz=mz-1.15;k=ilk?99:2.7}
   const[x,z]=kamYer(mx,mz,a,d),sw=kip==='genis'?0:Math.sin(t*(kip==='opus'?.22:.16))*.016;
   cam(x+Math.cos(a)*sw,yy,z-Math.sin(a)*sw,mx,ly,lz,fov,k,dt);ilk=0}}
@@ -85,10 +86,10 @@ function kucakla(P,p,u,opus=0){const e=sm(0,1,u),k=sm(0,1,opus),nefes=Math.sin(G
   P.rig.lookP=lerp(.04,clamp(dh*1.7+.28,.5,.62),k);p.rig.lookP=lerp(-.06,-clamp(dh*1.6+.26,.48,.6),k);
   P.rig.look=lerp(P.rig.look,.02,k);p.rig.look=lerp(p.rig.look,-.02,k);
   P.rig.lookR=lerp(0,.16,k);p.rig.lookR=lerp(0,-.15,k);
-  const belL=hedef(p.rig,'Spine',-.13,-.04+nefes,.02),belR=hedef(p.rig,'Spine',.04,-.02+nefes,-.14);
-  const omuzL=hedef(P.rig,'Neck',.07,-.02,.04),omuzR=hedef(P.rig,'Spine2',-.1,.08,.1);
-  P.rig.ikPole=[new T.Vector3(.35,-.85,-.15),new T.Vector3(-.55,-.7,-.45)];
-  p.rig.ikPole=[new T.Vector3(.45,.55,-.05),new T.Vector3(-.35,.62,.08)];
+  const belL=hedef(p.rig,'Spine',-.11,-.02+nefes,-.08),belR=hedef(p.rig,'Spine',.1,-.03+nefes,-.1);
+  const omuzL=hedef(P.rig,'Neck',.06,-.01,.05),omuzR=hedef(P.rig,'Spine2',-.08,.06,.11);
+  P.rig.ikPole=[new T.Vector3(.15,-.35,-.85),new T.Vector3(-.15,-.35,-.85)];
+  p.rig.ikPole=[new T.Vector3(.25,.7,.15),new T.Vector3(-.25,.7,.15)];
   P.rig.roll=[.28*e,.34*e];p.rig.roll=[.22*e,.26*e];
   if(e>.05){elHedef(P.rig,0,belL);elHedef(P.rig,1,belR);elHedef(p.rig,0,omuzL);elHedef(p.rig,1,omuzR);P.rig.grip=[.8*e,.84*e];p.rig.grip=[.74*e,.78*e]}
   else{P.rig.ik=[null,null];p.rig.ik=[null,null]}
@@ -96,16 +97,16 @@ function kucakla(P,p,u,opus=0){const e=sm(0,1,u),k=sm(0,1,opus),nefes=Math.sin(G
 function* kucakSure(P,p,s,a0,a1,o0=0,o1=0){const x0=P.x,z0=P.z,x1=p.x,z1=p.z,a=bak(P,p),sx=Math.cos(a),sz=-Math.sin(a);let t=0;
   while(t<s){const dt=yield;t+=dt;const u=sm(0,1,Math.min(1,t/Math.max(.001,s))),sal=Math.sin(G.time*1.05)*.012,k=lerp(o0,o1,u);
     let yak=0;if(k>.72){const g=agizD(P.rig).distanceTo(agizD(p.rig));if(g>.032)yak=Math.min(.04,(g-.022)*Math.min(1,t*1.6))}
-    yerCift(P,p,x0+sx*sal+Math.sin(a)*yak,-305.38,a,x1-sx*sal*.7-Math.sin(a)*yak,-305.38,a+PI);
+    yerCift(P,p,x0+sx*sal+Math.sin(a)*yak,SAHNE_Z,a,x1-sx*sal*.7-Math.sin(a)*yak,SAHNE_Z,a+PI);
     kucakla(P,p,lerp(a0,a1,u),k)}
-  yerCift(P,p,x0,-305.38,a,x1,-305.38,a+PI);kucakla(P,p,a1,o1)}
+  yerCift(P,p,x0,SAHNE_Z,a,x1,SAHNE_Z,a+PI);kucakla(P,p,a1,o1)}
 function* yaklas(P,p,ara){const a=bak(P,p),mx=(P.x+p.x)/2,mz=(P.z+p.z)/2,fx=Math.sin(a),fz=Math.cos(a),cx=mx-fx*ara/2,cz=mz-fz*ara/2,ax=mx+fx*ara/2,az=mz+fz*ara/2,ca=a,aa=a+PI;
   const g=go(cx,cz,ca,1.22);let cr=g.next(),t=0;p.up=1;p.talking=0;p.cmd=dt=>{p.move(dt,ax,az,1.15)};
   while(t<6.2&&(!cr.done||Math.hypot(p.x-ax,p.z-az)>.08)){const dt=yield;t+=dt;if(!cr.done)cr=g.next(dt);p.a+=adiff(p.a,bak(p,P))*Math.min(1,dt*8);bakis(P.rig,p,P);bakis(p.rig,P,p)}
   yerCift(P,p,cx,cz,ca,ax,az,aa);p.talking=1;alevTut(p)}
 function* yakinlas(P,p,ara,s){const x0=P.x,z0=P.z,x1=p.x,z1=p.z,a=bak(P,p),mx=(x0+x1)/2,mz=(z0+z1)/2,fx=Math.sin(a),fz=Math.cos(a),cx=mx-fx*ara/2,cz=mz-fz*ara/2,ax=mx+fx*ara/2,az=mz+fz*ara/2;let t=0;
-  while(t<s){const dt=yield;t+=dt;const u=sm(0,1,Math.min(1,t/s));yerCift(P,p,lerp(x0,cx,u),-305.38,a,lerp(x1,ax,u),-305.38,a+PI)}
-  yerCift(P,p,cx,-305.38,a,ax,-305.38,a+PI);alevTut(p)}
+  while(t<s){const dt=yield;t+=dt;const u=sm(0,1,Math.min(1,t/s));yerCift(P,p,lerp(x0,cx,u),SAHNE_Z,a,lerp(x1,ax,u),SAHNE_Z,a+PI)}
+  yerCift(P,p,cx,SAHNE_Z,a,ax,SAHNE_Z,a+PI);alevTut(p)}
 function sahneBirak(p){if(!p)return;p.bak=null;p.keyif=0;p.talking=0;p._bak=null;p._opus=0;p._shut=0;p._saril=0;p.cmd=null;rigDur(p.rig)}
 function hudSahne(v){document.body.classList.toggle('opus',!!v);if(v){const b=document.getElementById('big');if(b)b.classList.remove('show');const t=document.getElementById('toast');if(t)t.classList.remove('show')}}
 function* deSaril(ad,t,P,p,u,opus){const g=de(ad,t);let r=g.next();while(!r.done){if(P&&p)kucakla(P,p,u,opus);r=g.next(yield)}}
