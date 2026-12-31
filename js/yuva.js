@@ -1,5 +1,9 @@
 // Yuva: Can'ın eşi (Gökçe ya da Alev), Alev'le yeniden başlama, boşanma, düğünden sonra eve ışınlanma, ailece gezme
-import {doors,collide} from './world.js';import {EVX,act,iceri,disari} from './life.js';import {Ped,speak} from './npc.js';import {de} from './sofra.js';import * as YO from './yoldas.js';import * as AL from './alev.js';import {GOKCE_ASK} from './kardes.js';import {EVLER} from './evler.js';import {sms} from './phone.js';import {koy,geri,yorgan} from './aile.js';
+import {doors,collide} from './world.js';import {EVX,act,iceri,disari} from './life.js';import {Ped,speak} from './npc.js';import {addPose} from './people.js';import {de} from './sofra.js';import * as YO from './yoldas.js';import * as AL from './alev.js';import {GOKCE_ASK} from './kardes.js';import {EVLER} from './evler.js';import {sms} from './phone.js';import {koy,geri,yorgan} from './aile.js';
+
+// Öpüşme için ayrı rig pozları: ozA-ozD selamlama/kol hareketleriydi, dudak teması için uygun değildi.
+addPose('kissCan',{hy:1,sp:[.10,0,0],hd:[.24,-.08,0],LA:[-.45,-.34,.82],LF:[-.18,-.72,.67],RA:[.45,-.34,.82],RF:[.18,-.72,.67]});
+addPose('kissAlev',{hy:1,sp:[.10,0,0],hd:[.24,.08,0],LA:[-.45,-.34,.82],LF:[-.18,-.72,.67],RA:[.45,-.34,.82],RF:[.18,-.72,.67]});
 const {w,fadeRun,snd}=EVX,R=Math.random,pick=a=>a[R()*a.length|0],AD={gokce:'Gökçe',alev:'Alev'};let G,C,H;
 const E=()=>G.ev.evl??={a:0},gun=()=>G.ev.gun||0,s=()=>AL.st();
 export const kim=()=>E().k||'gokce',es=()=>G?.ev?.evl?.a==2?kim():null,yuvam=()=>es()?'ev4':null;
@@ -52,17 +56,19 @@ function evdeKal(sus){YO.birak(E().k||'gokce')?.remove?.();if(kim()=='alev')YO.b
 function* romantik(){const home=G.room?.R,p=esi(),P=G.P;if(!home||G.room.k!='ev4'||!p){H.toast('Bu sahne yalnızca Alev ile ortak evinizde kullanılabilir');return}
   if(YO.yaninda('alev'))evdeKal(1);
   C.fade(1);yield*w(.55);disari();yield*w(.25);
-  const canX=289.42,alevX=290.02,gardenZ=-310.2;
+  // Yüz yüze, temas mesafesinde konumlandır.
+  const canX=289.52,alevX=289.90,gardenZ=-310.2;
   Object.assign(P,{x:canX,z:gardenZ,a:Math.PI/2,v:0,y:C.ground(canX,gardenZ)});
   P.rig.root.position.set(P.x,P.y,P.z);P.rig.root.rotation.y=P.a;G.cam.yaw=P.a;
   Object.assign(p,{x:alevX,z:gardenZ,hx:alevX,hz:gardenZ,a:-Math.PI/2,ha:-Math.PI/2,y0:C.ground(alevX,gardenZ),v:0,up:0,uyur:0,cmd:()=>{p.v=0;p.a=-Math.PI/2}});
   p.place();goster(p,true);p.rig.root.visible=true;
   C.fade(0);yield*w(.55);
-  yield*de('Alev','Can, biraz yanıma gelir misin?');yield*de('Can','Geliyorum Alev.');
-  const canKiss=[['ozA',.45],['ozC',.75],['ozA',.45],['ozC',.75],['ozA',.45],['ozC',.75],['ozA',.45]];
-  const alevKiss=[['ozB',.45],['ozD',.75],['ozB',.45],['ozD',.75],['ozB',.45],['ozD',.75],['ozB',.45]];
-  P.rig.play(canKiss,true);p.rig.play(alevKiss,true);P.rig.smile=1;p.rig.smile=1;
-  yield*w(4.2);P.rig.setPose(null);p.rig.setPose(null);p.cmd=null;
+  yield*de('Alev','Can, gözlerime bak.');
+  yield*de('Can','Seni çok özledim Alev.');
+  // Gerçek rig pozları: gövde ve baş öne eğilir, kollar birbirine sarılma konumuna gelir.
+  P.rig.play([['kissCan',3.4]],true);p.rig.play([['kissAlev',3.4]],true);
+  P.rig.smile=1;p.rig.smile=1;yield*w(3.5);
+  P.rig.setPose(null);p.rig.setPose(null);p.cmd=null;
   yield*de('Alev','Seni seviyorum Can.');yield*de('Can','Ben de seni Alev.');
   C.fade(1);yield*w(.45);yield*isinla('ev4');const back=G.room?.R;if(back)tazele(back);C.fade(0);yield*w(.35);
   H.toast('Alev eve döndü. Evdeyken romantik sahneyi yeniden başlatabilirsin.');G.save()}
