@@ -232,7 +232,7 @@ export class Rig{
     this.hp=this.b[0].position.clone();this.fl=this.b[0].parent.worldToLocal(root.getWorldPosition(new T.Vector3)).y;this.cw=this.b.map(()=>new T.Quaternion);this.D=new Float32Array(88);this.S=new Float32Array(88);
     // Can'ın başparmağı: kavrarken parmakların üstüne kapanır
     this.bas=[];if(this.kind=='can')for(const[i,y]of[[0,'Left'],[1,'Right']]){const k={};model.traverse(o=>{if(o.isBone)k[o.name.replace(/_\d+$/,'')]=o});const p=n=>k[y+'Hand'+n]?.getWorldPosition(new T.Vector3);if(!p('Thumb3'))continue;const t1=p('Thumb1'),t3=p('Thumb3'),h=p('Index2').lerp(p('Middle1'),.5),ip=p('Index1'),pk=p('Pinky1'),el=p('');const nr=new T.Vector3().crossVectors(p('Middle1').sub(el),pk.sub(ip)).normalize();if(nr.dot(p('Index3').sub(ip))<0)nr.negate();h.addScaledVector(nr,.035);const w=new T.Vector3().crossVectors(t3.sub(t1),h.sub(t1)).normalize();for(const n of[1,2,3]){const o=k[y+'HandThumb'+n],q=o.parent.getWorldQuaternion(new T.Quaternion).invert();this.bas.push([o,o.quaternion.clone(),w.clone().applyQuaternion(q),i,n==1?.42:n==2?.62:.75])}}
-    this.t=Math.random()*9;this.ph=Math.random();this.v=0;this.pose=null;this.pw_=0;this.poseW=0;this.poseLast=null;this.act=null;this.look=0;this.lookP=0;this.lean=0;const wp=n=>all[n].getWorldPosition(new T.Vector3);this.al=[0,1].map(i=>{const q=i?'Right':'Left',a=wp(q+'Arm'),b=wp(q+'ForeArm'),c=wp(q+'Hand');return[a.distanceTo(b),b.distanceTo(c)]});this.talk=0;this.crouch=0}
+    this.t=Math.random()*9;this.ph=Math.random();this.v=0;this.pose=null;this.pw_=0;this.poseW=0;this.poseLast=null;this.act=null;this.look=0;this.lookP=0;this.lookR=0;this.lean=0;this.ikPole=null;const wp=n=>all[n].getWorldPosition(new T.Vector3);this.al=[0,1].map(i=>{const q=i?'Right':'Left',a=wp(q+'Arm'),b=wp(q+'ForeArm'),c=wp(q+'Hand');return[a.distanceTo(b),b.distanceTo(c)]});this.talk=0;this.crouch=0}
   // Tek seferlik hareket: [[poz,süre],...]
   play(seq,up=false){this.act={seq,t:0,up}}
   setPose(n){if(n!==this.pose){this.pose=n;if(n)this.poseLast=n}}
@@ -259,7 +259,7 @@ export class Rig{
   face(dt){if(this.mm)mimikTick(this,this.mm,dt);if(!this.mo.length)return;this.bl-=dt;if(this.bl<-.16)this.bl=1.6+Math.random()*4.5;const b=this.shut?1:this.bl<0?Math.sin(clamp(-this.bl/.16)*Math.PI):0;const tk=this.talk>.1?clamp(.3+.34*Math.sin(this.t*17)+.26*Math.sin(this.t*29.3+1)):this.cig>0?clamp(.17+.17*Math.sin(this.t*9)):0;this.mt=damp(this.mt||0,tk*.8,22,dt);this.sm=damp(this.sm||0,this.kind=='gokce'||this.kind=='leyla'?Math.max(.4,this.smile):KIDS.has(this.kind)?Math.max(.45,this.smile):this.smile,3,dt);for(const m of this.mo){const q=m.morphTargetInfluences;q[0]=this.kind=='gokce'?Math.max(b,.13):b;q[1]=this.mt;q[2]=this.sm}}
   // İki kemikli kol çözümü: hedef karakter uzayında (+Z ileri, +X sol)
   reach(i,t,w){const S=i?'Right':'Left',k0=IX[S+'Arm'],k1=k0+1,k2=k0+2,[a,c]=this.al[i],ax=i?NX:X;this.b[k0].updateWorldMatrix(true,false);const s=this.root.worldToLocal(P0.setFromMatrixPosition(this.b[k0].matrixWorld));
-    P1.subVectors(t,s);const d=clamp(P1.length(),.12,a+c-.004);P1.normalize();const x=(a*a-c*c+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-x*x));P2.set(i?-.55:.55,-1,-.35).addScaledVector(P1,-P2.dot(P1)).normalize();P3.copy(P1).multiplyScalar(x).addScaledVector(P2,h);const d1=P4.copy(P3).normalize(),d2=P5.copy(P1).multiplyScalar(d).sub(P3).normalize();
+    P1.subVectors(t,s);const d=clamp(P1.length(),.12,a+c-.004);P1.normalize();const x=(a*a-c*c+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-x*x));const kut=this.ikPole?.[i];if(kut)P2.copy(kut);else P2.set(i?-.55:.55,-1,-.35);P2.addScaledVector(P1,-P2.dot(P1)).normalize();P3.copy(P1).multiplyScalar(x).addScaledVector(P2,h);const d1=P4.copy(P3).normalize(),d2=P5.copy(P1).multiplyScalar(d).sub(P3).normalize();
     q1.setFromUnitVectors(ax,d1);q2.setFromUnitVectors(d1,d2);const qa=q1.clone(),qf=q2.clone().multiply(qa),rl=this.roll[i]*(i?1:-1)*Math.PI/2;if(rl){qf.premultiply(q3.setFromAxisAngle(d2,rl*.5))}const qh=qf.clone();if(rl)qh.premultiply(q3.setFromAxisAngle(d2,rl*.5));
     for(const[k,q]of[[k0,qa],[k1,qf],[k2,qh]]){q3.set(this.D[k*4],this.D[k*4+1],this.D[k*4+2],this.D[k*4+3]);q3.slerp(q,w);const W=this.cw[k].multiplyQuaternions(q3,this.rw[k]);q2.copy(this.cw[this.pr[k]]).invert();this.b[k].quaternion.copy(q2.multiply(W))}}
   // Avuç içi (dünya)
@@ -269,7 +269,7 @@ export class Rig{
   bone(n,o=new T.Vector3){const b=this.b[IX[n]];b.updateWorldMatrix(true,false);return o.setFromMatrixPosition(b.matrixWorld)}
   apply(hy){const D=this.D;
     for(let i=0;i<22;i++){const k=i*4;q1.set(D[k],D[k+1],D[k+2],D[k+3]);
-      if(i==5||i==4){if(this.look||this.lookP){q3.setFromEuler(e1.set(this.lookP*(i==5?1:.5),this.look*(i==5?1:.45),0,'YXZ'));q1.premultiply(q3)}}
+      if(i==5||i==4){if(this.look||this.lookP||this.lookR){q3.setFromEuler(e1.set(this.lookP*(i==5?1:.5),this.look*(i==5?1:.45),(this.lookR||0)*(i==5?1:.4),'YXZ'));q1.premultiply(q3)}}
       if(this.cn){if(i>0&&i<14)q1.premultiply(this.ql);if(i==5)q1.premultiply(this.qk);else if(i==4)q1.premultiply(q3.identity().slerp(this.qk,.45));if(i==20&&this.ay>.004)q1.premultiply(q3.setFromAxisAngle(X,-this.ay))}
       const w=this.cw[i].multiplyQuaternions(q1,this.rw[i]);q2.copy(this.pr[i]<0?this.pw:this.parentQ(i)).invert();this.b[i].quaternion.copy(q2.multiply(w))}
     const H=this.hp;this.b[0].position.set(H.x,this.fl+(H.y-this.fl)*hy,H.z)}

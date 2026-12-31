@@ -112,7 +112,7 @@ function tik(q,dt){const p=q.p,g=q.g,s=G.LF.scene?.(),dur=G.mode=='talk'||p.talk
 // ---------- hangi evde kimler ----------
 const EV={can:/^(Sevda|Ramazan|Leyla|Kemal)$/,kemal:/^Kemal$/,leyla:/^Leyla$/,alev:/^(Alev|Umay)$/,aga:/^(Kemal Ağa|Elif Nine)$/,agakis:/^(Kemal Ağa|Elif Nine)$/};let tT=0,sonR=null;
 const uygun=(p,r,k)=>!p.uyur&&!p.esl&&!p.mis&&p.hp>0&&!sofrada(p)&&(k==yuvam()&&(p===r.es?.p||p===r.es?.u||p===r.ck)||EV[k]?.test(p.name||''));
-export function gunlukTick(dt){if(!G)return;const r=G.room?.R||null;if(r!==sonR){for(const q of[...L])if(!q.dis)bitir(q);sonR=r;tT=.6}
+export function gunlukTick(dt){if(!G)return;if(G.yuva?.sahne){for(const q of[...L])if(/^(Alev|Umay)$/.test(q.p?.name||''))bitir(q,0);sonR=G.room?.R||null;return}const r=G.room?.R||null;if(r!==sonR){for(const q of[...L])if(!q.dis)bitir(q);sonR=r;tT=.6}
   if(L.length)for(const q of[...L]){const p=q.p;if(p.gone||!G.peds.includes(p)){bitir(q,!p.gone);continue}if(p.cmd!==q.fn||q.yol_&&q.yol_.sahne!==q.sh){bitir(q,0);continue}if(q.yol_)continue;if(p.uyur||p.esl||sofrada(p)){const y={sit:p.sit,pose:p.pose};bitir(q,0);Object.assign(p,y);p.rig.setPose(p.pose)}}
   if(!r)return;if(/^(kemal|leyla|alev)$/.test(G.room.k)&&G.mode=='scene'&&!G.LF.scene?.()?.loop){for(const q of[...L])if(!q.yol_)bitir(q);tT=2;return}
   if((tT-=dt)>0)return;tT=.8;if(G.mode!='play'&&G.mode!='scene')return;for(const p of[...G.peds])if(p.rig.root.visible&&(!p.cmd||p===r.ck&&!L.some(q=>q.p===p))&&uygun(p,r,G.room.k)){if(p===r.ck){if((G.hamile?.evre()??0)<2)continue;r.ckc??=p.cmd}basla(p,p===r.es?.u?ustOda(p,r):r,p===r.ck?{rol:p.evre>2?'cocuk':'ufak'}:{})}}
