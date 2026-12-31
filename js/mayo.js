@@ -1,5 +1,5 @@
-// Alev'in gece mayosu: sahildeki Defne gövdesindeki bordo bikini, Alev'in iskeletine bağlanır.
-// Ev kıyafeti gizlenir; mayo çıkınca eski gövde yeniden görünür. Üst biraz küçülür, göğüs yalnız mayodayken hafifçe dolar.
+// Alev'in gece mayosu: sahildeki Defne mayo gövdesi (klon) Alev iskeletine bağlanır.
+// Diz köşesi UV lekeleri silinir; boyun yaka yaması yüz tenine çekilir.
 import * as T from 'three';
 import {makePerson} from './people.js';
 
@@ -15,15 +15,17 @@ function kaynak(){
 }
 
 function mayoMu(r,g,b){return r>68&&r>g+26&&r>b+16&&g<120&&b<110}
+function mayoYakin(r,g,b){return r>78&&r>g+14&&r>b+8&&g<150&&b<135&&r-g>8}
 function tenMi(r,g,b){return r>108&&r>g+4&&g>b-10&&r-b>8&&r+g+b>240}
+function bosMu(r,g,b){return r+g+b<28}
 
-function ciltOrnek(p,w,h,x,y){
+function ciltOrnek(p,w,h,x,y,hedef){
   for(let rad=2;rad<18;rad++)for(let a=0;a<10;a++){
-    const xx=Math.max(0,Math.min(w-1,x+Math.round(Math.cos(a*0.63)*rad))),yy=Math.max(0,Math.min(h-1,y+Math.round(Math.sin(a*0.63)*rad)));
+    const xx=Math.max(0,Math.min(w-1,x+Math.round(Math.cos(a*.63)*rad))),yy=Math.max(0,Math.min(h-1,y+Math.round(Math.sin(a*.63)*rad)));
     const i=(yy*w+xx)*4,r=p[i],g=p[i+1],b=p[i+2];
-    if(!mayoMu(r,g,b)&&r>120&&r>g&&g>b-4)return[r,g,b];
+    if(!mayoYakin(r,g,b)&&!bosMu(r,g,b)&&r>120&&r>g&&g>b-4)return[r,g,b];
   }
-  return[214,168,146];
+  return hedef?hedef.slice(0,3):[214,168,146];
 }
 
 function haritaOku(map,olcek=1){
@@ -33,14 +35,13 @@ function haritaOku(map,olcek=1){
   const g=c.getContext('2d',{willReadFrequently:true});
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(im,0,0,w,h);
-  return{c,g,w,h,d:g.getImageData(0,0,w,h),flipY:!!map.flipY,renk:map};
+  return{c,g,w,h,d:g.getImageData(0,0,w,h)};
 }
 
 function tenOrtHarita(map,mat){
   const a=haritaOku(map,1);if(!a)return null;
   const p=a.d.data,w=a.w,h=a.h,cr=mat?.color;
   let r=0,g=0,b=0,n=0;
-  // Yüz / boyun üst bant + el kenarları: ev dokusunda ten piksellerini topla.
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const i=(y*w+x)*4,R=p[i],G=p[i+1],B=p[i+2];
     if(!tenMi(R,G,B))continue;
@@ -53,7 +54,7 @@ function tenOrtHarita(map,mat){
     for(let i=0;i<p.length;i+=4){if(!tenMi(p[i],p[i+1],p[i+2]))continue;r+=p[i];g+=p[i+1];b+=p[i+2];n++}
   }
   if(!n)return null;
-  const k=cr? [cr.r,cr.g,cr.b]:[1,1,1];
+  const k=cr?[cr.r,cr.g,cr.b]:[1,1,1];
   return[r/n*k[0],g/n*k[1],b/n*k[2]];
 }
 
@@ -61,26 +62,15 @@ function alevTenOrt(rig){
   let r=0,g=0,b=0,n=0;
   rig?.root?.traverse(o=>{
     if(!o.isMesh||!o.material?.map)return;
-    if(!/(_skin|_skinb|_body|_bacak)$/.test(o.name))return;
+    if(!/(_skin)$/.test(o.name))return;
     const t=tenOrtHarita(o.material.map,o.material);if(!t)return;
-    const w=/_skin$/.test(o.name)?5:/_skinb$/.test(o.name)?4:1;
-    r+=t[0]*w;g+=t[1]*w;b+=t[2]*w;n+=w;
+    r+=t[0]*5;g+=t[1]*5;b+=t[2]*5;n+=5;
   });
-  return n?[r/n,g/n,b/n]:null;
-}
-
-function mayoTenOrt(p,w,h,is){
-  let r=0,g=0,b=0,n=0;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const k=y*w+x;if(is[k])continue;
-    const i=k*4;if(!tenMi(p[i],p[i+1],p[i+2]))continue;
-    r+=p[i];g+=p[i+1];b+=p[i+2];n++;
-  }
-  return n?[r/n,g/n,b/n]:[214,168,146];
+  return n?[r/n,g/n,b/n]:[185,142,102];
 }
 
 function yumusat(m,w,h){
-  const o=m.slice();
+  const o=new Float32Array(m.length);
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
     const k=y*w+x;let s=m[k]*4,c=4;
     for(const d of[-1,1,-w,w,-w-1,-w+1,w-1,w+1]){s+=m[k+d];c++}
@@ -89,44 +79,65 @@ function yumusat(m,w,h){
   return o;
 }
 
+// Diz/bacak UV köşe lekelerini mayo tohumundan çıkar.
+function dizKoseSil(is,w,h){
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    if(!(x<w*.24||x>w*.76))continue;
+    if(y<h*.62)continue;
+    is[y*w+x]=0;
+  }
+}
+
 function mayoDoku(src,rig){
   const im=src?.image;if(!im||!im.width)return src;
   const a=haritaOku(src,OLCEK);if(!a)return src;
-  const {c,g,w,h}=a,p=a.d.data,is=new Uint8Array(w*h),ust=Math.floor(h*0.58),S=OLCEK;
+  const {c,g,w,h}=a,p=a.d.data,is=new Uint8Array(w*h),ust=Math.floor(h*.58),S=OLCEK;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(mayoMu(p[i],p[i+1],p[i+2]))is[y*w+x]=1}
+  dizKoseSil(is,w,h);
   // Üst üçgenleri biraz küçült; ince askılar kalsın.
   const kal=new Uint8Array(is);
   const ic=2*S,ken=[[3,0],[-3,0],[0,3],[0,-3],[5,0],[-5,0],[0,5],[0,-5]].map(([dx,dy])=>[dx*S,dy*S]);
   for(let y=ic;y<ust-ic;y++)for(let x=ic;x<w-ic;x++){
     const k=y*w+x;if(!is[k])continue;
     let n=0;for(let dy=-ic;dy<=ic;dy++)for(let dx=-ic;dx<=ic;dx++)n+=is[(y+dy)*w+x+dx];
-    if(n<16*S*S*.55)continue; // askı
+    if(n<16*S*S*.55)continue;
     let kenar=0;for(const[dx,dy]of ken){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h||!is[yy*w+xx])kenar++}
     if(kenar>=2)kal[k]=0;
   }
+  // Dantel deliklerini doldur (3× yumuşat) + dar smoothstep kenar.
   let mask=new Float32Array(w*h);
   for(let k=0;k<w*h;k++)mask[k]=kal[k]?1:0;
   mask=yumusat(mask,w,h);mask=yumusat(mask,w,h);mask=yumusat(mask,w,h);
-  const hedef=alevTenOrt(rig)||[185,142,102];
+  // Diz köşesine sızan soft maskeyi tekrar kes.
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    if((x<w*.24||x>w*.76)&&y>h*.62)mask[y*w+x]=0;
+  }
+  const hedef=alevTenOrt(rig);
   const hedefLum=(hedef[0]+hedef[1]+hedef[2])/3||1;
-  const bordoK=1.42;
+  const bordoK=1.48;
+  const AA0=.22,AA1=.55;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const k=y*w+x,i=k*4,m=mask[k];
-    if(is[k]&&!kal[k]&&y<ust){const[r,g0,b]=ciltOrnek(p,w,h,x,y);p[i]=r;p[i+1]=g0;p[i+2]=b}
-    if(!m||m<=.03){
+    if(is[k]&&!kal[k]&&y<ust){const[r,g0,b]=ciltOrnek(p,w,h,x,y,hedef);p[i]=r;p[i+1]=g0;p[i+2]=b}
+    let u=0;
+    if(m>AA0){
+      if(m>=AA1)u=1;
+      else{const t=(m-AA0)/(AA1-AA0);u=t*t*(3-2*t)}
+    }
+    const lum0=(p[i]*.3+p[i+1]*.5+p[i+2]*.2)||1,s0=Math.max(.92,Math.min(1.08,lum0/hedefLum));
+    const sr=hedef[0]*s0,sg=hedef[1]*s0,sb=hedef[2]*s0;
+    if(u<.02){
       if(!tenMi(p[i],p[i+1],p[i+2])&&!(is[k]&&!kal[k]))continue;
-      const lum=(p[i]*.3+p[i+1]*.5+p[i+2]*.2)||1,s=lum/hedefLum;
-      const nr=hedef[0]*s,ng=hedef[1]*s,nb=hedef[2]*s,u=.88;
-      p[i]=Math.max(0,Math.min(255,p[i]*(1-u)+nr*u));
-      p[i+1]=Math.max(0,Math.min(255,p[i+1]*(1-u)+ng*u));
-      p[i+2]=Math.max(0,Math.min(255,p[i+2]*(1-u)+nb*u));
+      p[i]=Math.max(0,Math.min(255,sr));
+      p[i+1]=Math.max(0,Math.min(255,sg));
+      p[i+2]=Math.max(0,Math.min(255,sb));
       continue;
     }
-    const lum=(p[i]+p[i+1]+p[i+2])/3/140,t=Math.max(1.02,Math.min(1.28,lum*1.12));
-    const br=Math.min(255,BORDO.r*255*bordoK*t+10),bg=Math.min(255,BORDO.g*255*bordoK*t+6),bb=Math.min(255,BORDO.b*255*bordoK*t+8);
-    const u=Math.min(1,m);
-    const sr=p[i],sg=p[i+1],sb=p[i+2];
-    p[i]=sr*(1-u)+br*u;p[i+1]=sg*(1-u)+bg*u;p[i+2]=sb*(1-u)+bb*u;
+    // İçte opak bordo (dantel deliği ten göstermesin); kenarda dar smoothstep.
+    const lum=(p[i]+p[i+1]+p[i+2])/3/140,t=Math.max(1.05,Math.min(1.22,lum*1.08));
+    const br=Math.min(255,BORDO.r*255*bordoK*t+12),bg=Math.min(255,BORDO.g*255*bordoK*t+6),bb=Math.min(255,BORDO.b*255*bordoK*t+8);
+    if(u>=.999){p[i]=br;p[i+1]=bg;p[i+2]=bb}
+    else{p[i]=sr*(1-u)+br*u;p[i+1]=sg*(1-u)+bg*u;p[i+2]=sb*(1-u)+bb*u}
   }
   g.putImageData(a.d,0,0);
   const t=new T.CanvasTexture(c);t.colorSpace=src.colorSpace||T.SRGBColorSpace;t.flipY=src.flipY;t.needsUpdate=true;t.anisotropy=src.anisotropy||4;
@@ -149,26 +160,78 @@ function gogus(geo,sk){
   p.needsUpdate=true;geo.computeVertexNormals();
 }
 
+function skinbTenCek(map,ten){
+  const a=haritaOku(map,3);if(!a)return map;
+  const {c,g,w,h}=a,p=a.d.data;
+  const hedefLum=(ten[0]+ten[1]+ten[2])/3||1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
+    if(bosMu(p[i],p[i+1],p[i+2]))continue;
+    const lum=(p[i]*.3+p[i+1]*.5+p[i+2]*.2)||1;
+    const s=Math.max(.96,Math.min(1.04,lum/hedefLum));
+    p[i]=Math.max(0,Math.min(255,ten[0]*s));
+    p[i+1]=Math.max(0,Math.min(255,ten[1]*s));
+    p[i+2]=Math.max(0,Math.min(255,ten[2]*s));
+  }
+  g.putImageData(a.d,0,0);
+  const t=new T.CanvasTexture(c);t.colorSpace=map.colorSpace||T.SRGBColorSpace;t.flipY=map.flipY;t.needsUpdate=true;
+  t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=map.anisotropy||4;
+  return t;
+}
+
 export function mayoGiy(rig){
   if(!rig||rig.mayo)return rig?.mayo;
   const src=kaynak();if(!src)return null;
-  let body=null,bacak=null;
-  rig.root.traverse(o=>{if(!o.isSkinnedMesh)return;if(/_body$/.test(o.name))body=o;if(/_bacak$/.test(o.name))bacak=o});
+  let body=null,bacak=null;const skinb=[],skins=[],eski=[];
+  rig.root.traverse(o=>{
+    if(!o.isMesh)return;
+    if(o.isSkinnedMesh&&/_body$/.test(o.name))body=o;
+    if(o.isSkinnedMesh&&/_bacak$/.test(o.name))bacak=o;
+    if(/_skinb$/.test(o.name))skinb.push(o);
+    if(/_skin$/.test(o.name))skins.push(o);
+    if(o.name==='alev_mayo'||o.name==='alev_mayo_kabuk')eski.push(o);
+  });
+  for(const o of eski){o.removeFromParent();o.geometry?.dispose()}
   if(!body)return null;
+
   const geo=src.geometry.clone();
   gogus(geo,body);
-  const mat=src.material.clone();mat.map=mayoDoku(src.material.map,rig);mat.needsUpdate=true;
+  const faceMat=skins[0]?.material;
+  const mat=src.material.clone();
+  mat.map=mayoDoku(src.material.map,rig);
+  mat.color.setRGB(1,1,1);
+  if(faceMat){mat.roughness=faceMat.roughness??.6;mat.metalness=faceMat.metalness??0}
+  mat.needsUpdate=true;
   const mesh=new T.SkinnedMesh(geo,mat);
   mesh.name='alev_mayo';mesh.bind(body.skeleton,body.bindMatrix);mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;
   body.parent.add(mesh);mesh.position.copy(body.position);mesh.quaternion.copy(body.quaternion);mesh.scale.copy(body.scale);
   body.visible=false;if(bacak)bacak.visible=false;
-  rig.mayo={mesh,body,bacak};return rig.mayo;
+
+  const ten=alevTenOrt(rig);
+  for(const o of skinb){
+    if(!o.material)continue;
+    if(!o.userData._mayoMat){
+      o.userData._mayoMat=o.material;
+      o.material=o.material.clone();
+      o.userData._mayoMap=o.material.map;
+    }
+    if(o.material.map)o.material.map=skinbTenCek(o.userData._mayoMap||o.material.map,ten);
+    o.material.color.setRGB(1,1,1);
+    if(faceMat){o.material.roughness=faceMat.roughness??.6;o.material.metalness=faceMat.metalness??0}
+    o.material.needsUpdate=true;o.visible=true;
+  }
+
+  rig.mayo={mesh,body,bacak,skinb,skins};return rig.mayo;
 }
 
 export function mayoCikar(rig){
   const m=rig?.mayo;if(!m)return;
   m.mesh.removeFromParent();m.mesh.geometry?.dispose();
   if(m.body)m.body.visible=true;if(m.bacak)m.bacak.visible=true;
+  if(m.skinb)for(const o of m.skinb){
+    if(o.userData._mayoMat){o.material=o.userData._mayoMat;delete o.userData._mayoMat;delete o.userData._mayoMap}
+    o.visible=true;
+  }
   rig.mayo=null;
 }
 
