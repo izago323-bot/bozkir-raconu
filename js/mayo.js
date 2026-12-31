@@ -88,7 +88,59 @@ function dizKoseSil(is,w,h){
   }
 }
 
-function mayoDoku(src,rig){
+function uvTara(geo,w,h,invertV){
+  const xA=new Float32Array(w*h),yA=new Float32Array(w*h),zA=new Float32Array(w*h),cnt=new Float32Array(w*h);
+  const neg=new Float32Array(w*h),pos=new Float32Array(w*h);
+  if(!geo?.attributes?.uv||!geo.attributes.position||!geo.index)return{xA,yA,zA,cnt,neg,pos,invertV};
+  const uv=geo.attributes.uv,posA=geo.attributes.position,idx=geo.index;
+  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),e1=new T.Vector3(),e2=new T.Vector3(),n=new T.Vector3();
+  const yOf=v=>Math.max(0,Math.min(h-1,Math.floor((invertV?1-v:v)*h)));
+  for(let t=0;t<idx.count;t+=3){
+    const ia=idx.getX(t),ib=idx.getX(t+1),ic=idx.getX(t+2);
+    a.fromBufferAttribute(posA,ia);b.fromBufferAttribute(posA,ib);c.fromBufferAttribute(posA,ic);
+    e1.subVectors(b,a);e2.subVectors(c,a);n.crossVectors(e1,e2);
+    const buf=n.z<0?neg:pos;
+    const ua=uv.getX(ia),va=uv.getY(ia),ub=uv.getX(ib),vb=uv.getY(ib),uc=uv.getX(ic),vc=uv.getY(ic);
+    const steps=Math.max(2,Math.ceil(Math.max(Math.abs(ub-ua)*w,Math.abs(vb-va)*h,Math.abs(uc-ua)*w,Math.abs(vc-va)*h)));
+    for(let i=0;i<=steps;i++)for(let j=0;j<=steps-i;j++){
+      const s=i/steps,r=j/steps,q=1-s-r;
+      const u=ua*q+ub*s+uc*r,v=va*q+vb*s+vc*r;
+      const x=Math.max(0,Math.min(w-1,Math.floor(u*w))),y=yOf(v),k=y*w+x;
+      buf[k]+=1;
+      xA[k]+=a.x*q+b.x*s+c.x*r;yA[k]+=a.y*q+b.y*s+c.y*r;zA[k]+=a.z*q+b.z*s+c.z*r;cnt[k]+=1;
+    }
+  }
+  return{xA,yA,zA,cnt,neg,pos,invertV};
+}
+
+function onBordo(p,w,h,yer){
+  let r=0,g=0,b=0,n=0;
+  for(let k=0;k<w*h;k++){
+    if(!yer.cnt[k])continue;
+    const Z=yer.zA[k]/yer.cnt[k],Y=yer.yA[k]/yer.cnt[k];
+    if(Z<.85||Y<-.2||Y>1.45)continue;
+    const i=k*4;if(!mayoMu(p[i],p[i+1],p[i+2]))continue;
+    r+=p[i];g+=p[i+1];b+=p[i+2];n++;
+  }
+  if(n<8)return[113,12,20];
+  return[Math.round(r/n),Math.round(g/n),Math.round(b/n)];
+}
+
+function hipYer(geo,w,h,ust){
+  function kapla(Tara){
+    let n=0;
+    for(let y=ust;y<h;y++)for(let x=0;x<w;x++){
+      const k=y*w+x;if(!Tara.cnt[k])continue;
+      const Y=Tara.yA[k]/Tara.cnt[k],X=Tara.xA[k]/Tara.cnt[k];
+      if(Y>=-.55&&Y<=2.05&&Math.abs(X)<=1.95)n++;
+    }
+    return n;
+  }
+  const t0=uvTara(geo,w,h,false),t1=uvTara(geo,w,h,true);
+  return kapla(t1)>kapla(t0)?t1:t0;
+}
+
+function mayoDoku(src,rig,geo){
   const im=src?.image;if(!im||!im.width)return src;
   const a=haritaOku(src,OLCEK);if(!a)return src;
   const {c,g,w,h}=a,p=a.d.data,is=new Uint8Array(w*h),ust=Math.floor(h*.58),S=OLCEK;
@@ -138,6 +190,34 @@ function mayoDoku(src,rig){
     const br=Math.min(255,BORDO.r*255*bordoK*t+12),bg=Math.min(255,BORDO.g*255*bordoK*t+6),bb=Math.min(255,BORDO.b*255*bordoK*t+8);
     if(u>=.999){p[i]=br;p[i+1]=bg;p[i+2]=bb}
     else{p[i]=sr*(1-u)+br*u;p[i+1]=sg*(1-u)+bg*u;p[i+2]=sb*(1-u)+bb*u}
+  }
+  // Sırt: canlı kesimi koru. Kalça çizgisinin altına taşan kırmızıyı sil.
+  if(geo){
+    const yer=hipYer(geo,w,h,ust);
+    const bordoMu=(r,g0,b)=>mayoMu(r,g0,b)||mayoYakin(r,g0,b);
+    let merkezAlt=9;
+    for(let y=ust;y<h;y++)for(let x=0;x<w;x++){
+      const k=y*w+x;if(!yer.cnt[k])continue;
+      const X=yer.xA[k]/yer.cnt[k],Y=yer.yA[k]/yer.cnt[k],Z=yer.zA[k]/yer.cnt[k];
+      if(Z>=.42||Math.abs(X)>.38||Y<-.5||Y>1.2)continue;
+      const i=k*4;if(!bordoMu(p[i],p[i+1],p[i+2]))continue;
+      if(Y<merkezAlt)merkezAlt=Y;
+    }
+    if(merkezAlt>8)merkezAlt=-.02;
+    // Yanlarda kalça kıvrımı yukarı çıkar; orta uç kalır.
+    const altSinir=(X,Y)=>{
+      const yan=Math.max(0,Math.abs(X)-.22);
+      return merkezAlt-.01+yan*.42;
+    };
+    for(let y=ust;y<h;y++)for(let x=0;x<w;x++){
+      const k=y*w+x;if(!yer.cnt[k])continue;
+      const X=yer.xA[k]/yer.cnt[k],Y=yer.yA[k]/yer.cnt[k],Z=yer.zA[k]/yer.cnt[k];
+      if(Z>=.48||Y>1.35||Math.abs(X)>1.85)continue;
+      const i=k*4;if(!bordoMu(p[i],p[i+1],p[i+2]))continue;
+      if(Y>=altSinir(X,Y))continue;
+      const [sr,sg,sb]=ciltOrnek(p,w,h,x,y,hedef);
+      p[i]=sr;p[i+1]=sg;p[i+2]=sb;p[i+3]=255;
+    }
   }
   g.putImageData(a.d,0,0);
   const t=new T.CanvasTexture(c);t.colorSpace=src.colorSpace||T.SRGBColorSpace;t.flipY=src.flipY;t.needsUpdate=true;t.anisotropy=src.anisotropy||4;
@@ -198,7 +278,7 @@ export function mayoGiy(rig){
   gogus(geo,body);
   const faceMat=skins[0]?.material;
   const mat=src.material.clone();
-  mat.map=mayoDoku(src.material.map,rig);
+  mat.map=mayoDoku(src.material.map,rig,geo);
   mat.color.setRGB(1,1,1);
   if(faceMat){mat.roughness=faceMat.roughness??.6;mat.metalness=faceMat.metalness??0}
   mat.needsUpdate=true;
