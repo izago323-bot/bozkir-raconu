@@ -48,8 +48,20 @@ export function yatHep(v){const r=G.room?.R;if(!r?.es||G.room.k!=yuvam())return 
 function tazele(r){const q=r.es;if(!q)return;const u=uyku(),k=q.k;const Y=r.yuvaYer;if(Y&&G.P.id=='can'){const g=u||r.yatZor;let n=0;for(const[p,y,o]of[[q.p,Y.alev,k],[q.u,Y.umay,'umay'],[(G.hamile?.evre?.()??-1)>0?r.ck:null,Y.ck,'ck']])if(p){if(g&&!YO.yaninda(o)){yat(r,p,y);n=1}else kalkY(p)}if(g){if(YO.yaninda(k)&&q.p)goster(q.p,false);if(YO.yaninda('umay')&&q.u)goster(q.u,false);return}}
   if(q.p){const yok=YO.yaninda(k)||u||k=='alev'&&mesai()&&!G.hamile?.izin()&&!(E().c&&G.hamile?.evre()==0);goster(q.p,!yok)}if(q.u)goster(q.u,!(YO.yaninda('umay')||u||mesai()))}
 function evdeKal(sus){YO.birak(E().k||'gokce')?.remove?.();if(kim()=='alev')YO.birak('umay')?.remove?.();if(kim()=='gokce'){const n=G.npc.gokce;n.rig.root.visible=false;n.evde=1}const r=G.room?.R;if(r)tazele(r);if(r&&G.room.k=='gkev'){const p=r.peds.find(p=>p.name=='Gökçe');if(p)goster(p,true)}if(!sus)H.toast('Eve döndünüz, herkes yerinde')}
+// ---------- Alev'le romantik sahne: yakınlaşma, öpüşme ve mahremiyet için fade ----------
+function* romantik(){const r=G.room?.R,p=esi(),P=G.P,Y=r?.yuvaYer?.alev;if(!r||G.room.k!='ev4'||!p||!Y){H.toast('Bu sahne yalnızca Alev ile ortak evinizde kullanılabilir');return}if(YO.yaninda('alev')){H.toast('Önce Alev eve dönsün Can');return}
+  const u=r.es?.u,uv=!!u?.rig.root.visible,smile=p.rig.smile; if(u)goster(u,false);
+  // Yatak odasında yan yana, birbirlerine dönük konumlanırlar.
+  const can=[Y[0]-.38,Y[1],Math.PI/2,Y[3],Y[4],Y[5]],alev=[Y[0]+.38,Y[1],-Math.PI/2,Y[3],Y[4],Y[5]];
+  koy(r,P,can,0);koy(r,p,alev,0);P.rig.setPose('ozA');p.rig.setPose('ozB');p.rig.smile=1;
+  yield*w(.65);yield*de('Alev','Biraz da kendimize vakit ayıralım mı Can?');yield*de('Can','Bu akşam sadece ikimiz.');
+  P.rig.setPose('ozC');p.rig.setPose('ozD');yield*w(2.2);
+  // Yakınlaşma sonrası ekran kararır; mahrem eylem gösterilmez.
+  C.fade(1);yield*w(.85);yield*w(2.4);C.fade(0);yield*w(.7);
+  P.rig.setPose(null);p.rig.setPose(null);geri(P);geri(p);if(u&&uv)goster(u,true);p.rig.smile=smile;
+  H.sub('Can','Güzel bir akşamdı. Sabah olduğunda ikiniz de gülümsüyordunuz.',2.8);G.save()}
 function evMenu(){const k=kim(),ad=AD[k];G.shop(ad,'Evinizdesiniz. Ne yapalım?',()=>[['Sohbet et',0,()=>{C.closeShop();const p=esi()||G.peds.find(p=>p.name==ad);if(p)G.after(()=>G.LF.sohbet(p),60)}],...(G.hamile?.menu()||[]),
-  ['Ailece gezelim (Umay da gelsin)',0,()=>{C.closeShop();gez(1)}],...(G.misafir&&!G.misafir.bekle()&&G.misafir.S().son!==gun()&&G.sky.hour>=10&&G.sky.hour<21.5?[['Annenleri bu akşam yemeğe çağıralım',0,()=>{C.closeShop();G.misafir.davet()}]]:[]),['İkimiz çıkalım',0,()=>{C.closeShop();gez(0)}],[G.aga?.kisin()?'Dedenlerin kışlık evine gidelim (ailece)':'Kemal Ağa Adası\'na gidelim (ailece)',0,()=>{C.closeShop();gez(1,1);G.after(()=>act(G.aga.ziyaret(),{noskip:1}),200)}],['Boşanmak istiyorum',0,()=>{C.closeShop();G.after(bosanSor,60)}]],2)}
+  ['Ailece gezelim (Umay da gelsin)',0,()=>{C.closeShop();gez(1)}],...(G.misafir&&!G.misafir.bekle()&&G.misafir.S().son!==gun()&&G.sky.hour>=10&&G.sky.hour<21.5?[['Annenleri bu akşam yemeğe çağıralım',0,()=>{C.closeShop();G.misafir.davet()}]]:[]),['İkimiz çıkalım',0,()=>{C.closeShop();gez(0)}],...(k=='alev'&&G.room?.k=='ev4'?[['Alev\'le romantik bir akşam',0,()=>{C.closeShop();act(romantik(),{noskip:1})}]]:[]),[G.aga?.kisin()?'Dedenlerin kışlık evine gidelim (ailece)':'Kemal Ağa Adası\'na gidelim (ailece)',0,()=>{C.closeShop();gez(1,1);G.after(()=>act(G.aga.ziyaret(),{noskip:1}),200)}],['Boşanmak istiyorum',0,()=>{C.closeShop();G.after(bosanSor,60)}]],2)}
 function gez(aile,sus){const k=kim(),r=G.room?.R,P=G.P,h=G.sky.hour;if(G.wanted>0){H.toast('Polis peşindeyken aileni çıkarma');return}
   if(aile&&(h>=20.5||h<7)){H.toast('Umay için geç oldu. Gündüz ailece çıkın');aile=0}if(aile&&k!='alev'&&s().bag<20){H.toast('Alev, Umay\'ı şu an vermiyor. Önce arayı düzelt');aile=0}
   const al=(m,ad)=>{if(YO.yaninda(m))return;for(const p of[...G.peds])if(p.name==ad)goster(p,false);if(m=='gokce'){const n=G.npc.gokce;n.evde=0;n.cmd=null;n.x=P.x-.7;n.z=P.z-.7;YO.al(m,n)}else YO.al(m,null)};
