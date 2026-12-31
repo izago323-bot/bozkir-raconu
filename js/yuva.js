@@ -51,28 +51,19 @@ function evdeKal(sus){YO.birak(E().k||'gokce')?.remove?.();if(kim()=='alev')YO.b
 // ---------- Alev'le romantik sahne: yakınlaşma, öpüşme ve mahremiyet için fade ----------
 function* romantik(){const home=G.room?.R,p=esi(),P=G.P;if(!home||G.room.k!='ev4'||!p){H.toast('Bu sahne yalnızca Alev ile ortak evinizde kullanılabilir');return}if(YO.yaninda('alev'))evdeKal(1);goster(p,true);
   const u=home.es?.u,uv=!!u?.rig.root.visible,smile=p.rig.smile;if(u)goster(u,false);
-  // Romantik sahne için geçici olarak tek katlı Bahçeli Köy Evi'ne gidilir.
-  yield*isinla('ev2');const r=G.room?.R;if(!r){H.toast('Köy evine girilemedi');yield*isinla('ev4');return}
-  // Eski odadaki Ped nesnesini taşımak yerine hedef odada yeni bir Alev Ped'i oluştur.
-  // Ped constructor karakteri aktif sahnenin Three.js köküne ekler; yalnız r.peds'e eklemek yeterli değildir.
-  const alevPed=new Ped(p.k,0,0,0,{name:p.name,model:p.model,look:p.look,spk:p.spk,kis:p.kis,
-    sohbet:p.sohbet,story:true,fixed:1,dokunma:1,y0:0,vis:130});
-  r.peds.push(alevPed);goster(alevPed,true);
-  const Y=[-4.1,-3.25,0,.46,'#9c3b2f'];
-  const can=[Y[0]-.38,Y[1],Math.PI/2,Y[3]],alev=[Y[0]+.38,Y[1],-Math.PI/2,Y[3]];
-  koy(r,P,can,0);koy(r,alevPed,alev,0);P.y0=Y[3]+.12;alevPed.y0=Y[3]+.12;P.place();alevPed.place();P.rig.setPose('ozA');alevPed.rig.setPose('ozB');alevPed.rig.smile=1;
-  yield*w(.65);yield*de('Alev','Biraz da kendimize vakit ayıralım mı Can?');yield*de('Can','Bu akşam sadece ikimiz.');
-  P.rig.setPose('ozC');alevPed.rig.setPose('ozD');yield*w(2.2);
-  // Öpüşme ve mahrem bölüm karartma ile geçilir.
-  C.fade(1);yield*w(.85);yield*w(2.4);
-  koy(r,P,[Y[0]-.27,Y[1],Y[2],Y[3]],1);koy(r,alevPed,[Y[0]+.27,Y[1],Y[2],Y[3]],1);
-  P.rig.setPose('lie');alevPed.rig.setPose('lie');const cover=yorgan(Y[5],1.62,'#2f4a5a');
-  r.add(cover,Y[0]+Math.sin(Y[2])*.47,Y[3]+.17,Y[1]+Math.cos(Y[2])*.47,Y[2]);
-  C.fade(0);yield*w(.7);
-  // Geçici Alev karakterini temizle; kalıcı eş karakteri ev4'e dönünce kendi odasından yüklenir.
-  alevPed.remove();
-  // Sahne bitince Alev ve Can kendi ortak evlerine geri döner.
-  yield*isinla('ev4');const back=G.room?.R;if(back?.es)tazele(back);if(u&&uv)goster(u,true);p.rig.smile=smile;
+  // Oda geçişini tamamen bırak: ev4'ün dış kapısından doğrudan bahçeye çık.
+  C.fade(1);yield*w(.55);disari();yield*w(.25);
+  // Villanın batı ön bahçesinde, çit ile ev arasındaki açık alana yerleş.
+  const canX=289.15,alevX=290.25,gardenZ=-310.2;
+  Object.assign(P,{x:canX,z:gardenZ,a:Math.PI/2,v:0,y:C.ground(canX,gardenZ)});
+  P.rig.root.position.set(P.x,P.y,P.z);P.rig.root.rotation.y=P.a;G.cam.yaw=P.a;
+  Object.assign(p,{x:alevX,z:gardenZ,hx:alevX,hz:gardenZ,a:-Math.PI/2,ha:-Math.PI/2,y0:C.ground(alevX,gardenZ),v:0,up:0,uyur:0});
+  p.place();goster(p,true);p.rig.root.visible=true;
+  C.fade(0);yield*w(.65);
+  P.rig.setPose('ozA');p.rig.setPose('ozB');p.rig.smile=1;
+  yield*de('Alev','Biraz bahçede baş başa kalalım mı Can?');yield*de('Can','Bu akşam sadece ikimiz.');
+  P.rig.setPose('ozC');p.rig.setPose('ozD');yield*w(2.2);
+  // Romantik sahne bahçede kalır; yatak odasına veya başka eve ışınlama yapılmaz.
   H.sub('Can','İyi geceler Alev. Yarın güzel bir gün olacak.',2.8);G.save()}
 function evMenu(){const k=kim(),ad=AD[k];G.shop(ad,'Evinizdesiniz. Ne yapalım?',()=>[['Sohbet et',0,()=>{C.closeShop();const p=esi()||G.peds.find(p=>p.name==ad);if(p)G.after(()=>G.LF.sohbet(p),60)}],...(G.hamile?.menu()||[]),
   ['Ailece gezelim (Umay da gelsin)',0,()=>{C.closeShop();gez(1)}],...(G.misafir&&!G.misafir.bekle()&&G.misafir.S().son!==gun()&&G.sky.hour>=10&&G.sky.hour<21.5?[['Annenleri bu akşam yemeğe çağıralım',0,()=>{C.closeShop();G.misafir.davet()}]]:[]),['İkimiz çıkalım',0,()=>{C.closeShop();gez(0)}],...(k=='alev'&&G.room?.k=='ev4'?[['Alev\'le romantik bir akşam',0,()=>{C.closeShop();act(romantik(),{noskip:1})}]]:[]),[G.aga?.kisin()?'Dedenlerin kışlık evine gidelim (ailece)':'Kemal Ağa Adası\'na gidelim (ailece)',0,()=>{C.closeShop();gez(1,1);G.after(()=>act(G.aga.ziyaret(),{noskip:1}),200)}],['Boşanmak istiyorum',0,()=>{C.closeShop();G.after(bosanSor,60)}]],2)}
