@@ -12,7 +12,7 @@ addPose('emzir',{hy:.98,sp:[.18,0,0],hd:[.32,0,0],LA:L(.1,-.42,.82),LF:L(-.16,-.
 
 let G,C,H,hudEl=null,ortu=null,hal='bos',tHal=0,sonOda=null,zor=null,lafT=0;
 const E=()=>G.ev.evl??={a:0},gun=()=>G.ev.gun||0;
-const bebekVar=()=>es()=='alev'&&!!E().c&&(G.hamile?.evre?.()??-1)==0;
+const bebekVar=()=>!!es()&&!!E().c&&(G.hamile?.evre?.()??-1)==0;
 const izin=()=>!!G.hamile?.dogumIzin?.();
 const kalan=()=>G.hamile?.izinKalan?.()||0;
 const personelSaat=()=>{const h=G.sky?.hour;return h>=8&&h<20};
