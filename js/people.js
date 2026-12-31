@@ -153,9 +153,9 @@ function mix(d,s,w,lo=0,hi=22){for(let k=lo*4;k<hi*4;k+=4){let o=0;for(let j=0;j
 const L=(x,y,z)=>new T.Vector3(x,y,z).normalize();
 export function mkPose(p){const o=new Float32Array(88),W={};const set=(b,q)=>{W[b]=q.clone();o.set([q.x,q.y,q.z,q.w],IX[b]*4)};const E=a=>new T.Quaternion().setFromEuler(e1.set(...(a||[0,0,0]),'YXZ'));
   const hip=E(p.hip);set('Hips',hip);const third=(p.sp||[0,0,0]).map(v=>v/3);let c=hip.clone();for(const b of['Spine','Spine1','Spine2']){c.multiply(E(third));set(b,c)}set('Neck',c.clone().multiply(E((p.hd||[0,0,0]).map(v=>v/2))));set('Head',c.clone().multiply(E(p.hd)));
-  const ar=(s,a,f,ax)=>{set(s+'Shoulder',c);const d1=a.clone().applyQuaternion(hip),d2=f.clone().applyQuaternion(hip);set(s+'Arm',q1.setFromUnitVectors(ax,d1));set(s+'ForeArm',q2.setFromUnitVectors(d1,d2).multiply(W[s+'Arm']));set(s+'Hand',W[s+'ForeArm'])};
+  const ar=(s,a,f,ax)=>{a=Array.isArray(a)?L(...a):a;f=Array.isArray(f)?L(...f):f;set(s+'Shoulder',c);const d1=a.clone().applyQuaternion(hip),d2=f.clone().applyQuaternion(hip);set(s+'Arm',q1.setFromUnitVectors(ax,d1));set(s+'ForeArm',q2.setFromUnitVectors(d1,d2).multiply(W[s+'Arm']));set(s+'Hand',W[s+'ForeArm'])};
   ar('Left',p.LA||L(.25,-1,.02),p.LF||L(.15,-1,.15),X);ar('Right',p.RA||L(-.25,-1,.02),p.RF||L(-.15,-1,.15),NX);
-  const lg=(s,u,l,ft)=>{const a=u.clone().applyQuaternion(hip),b=l.clone().applyQuaternion(hip);set(s+'UpLeg',q1.setFromUnitVectors(DN,a));set(s+'Leg',q2.setFromUnitVectors(DN,b));const f=E(ft||p.hip);set(s+'Foot',f);set(s+'ToeBase',f)};
+  const lg=(s,u,l,ft)=>{u=Array.isArray(u)?L(...u):u;l=Array.isArray(l)?L(...l):l;const a=u.clone().applyQuaternion(hip),b=l.clone().applyQuaternion(hip);set(s+'UpLeg',q1.setFromUnitVectors(DN,a));set(s+'Leg',q2.setFromUnitVectors(DN,b));const f=E(ft||p.hip);set(s+'Foot',f);set(s+'ToeBase',f)};
   lg('Left',p.LU||L(.08,-1,0),p.LL||L(.04,-1,-.04),p.LT);lg('Right',p.RU||L(-.08,-1,0),p.RL||L(-.04,-1,-.04),p.RT);
   return{d:o,hy:p.hy??1}}
 let P=null;const EK={};const poseVec=p=>{const q={...p};for(const k of['LA','LF','RA','RF','LU','LL','RU','RL'])if(Array.isArray(q[k]))q[k]=L(...q[k]);return q};export const addPose=(k,p)=>{EK[k]=p;if(P)P[k]=mkPose(poseVec(p))};
