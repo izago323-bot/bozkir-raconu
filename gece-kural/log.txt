@@ -1,0 +1,37 @@
+boot 2026-12-31T08:18:10.856Z
+OK oyun hazır
+OK oyun başladı, mode=play
+OK Alev evliliği ve test kancası kuruldu
+19:00 {"saat":19.001481111111115,"es":"alev","gece":false,"icerde":true,"personelGitti":true,"umayUyuyor":false,"bikini":false,"kiyafet":"normal","umayYatiyor":false} {"umayUyur":false,"personel":false,"son":"normal","yatak":"Alev'in yanına yat, uyu ve kaydet"}
+screenshot saat_19_umay_uyanik.png
+OK 19:00 Umay uyanık, kıyafet normal, yatak yazısı Alev
+20:00 {"saat":20.002500000000005,"es":"alev","gece":true,"icerde":true,"personelGitti":true,"umayUyuyor":true,"bikini":true,"kiyafet":"bikini","umayYatiyor":true} {"umayUyur":true,"personel":false,"son":"bikini"}
+screenshot saat_20_umay_uyuyor.png
+OK 20:00 Umay uyuyor, personel yok, bikini
+18:12 {"saat":18.202593333333343,"es":"alev","gece":false,"icerde":true,"personelGitti":false,"umayUyuyor":false,"bikini":false,"kiyafet":"normal","umayYatiyor":false} {"personel":true,"son":"normal","umayUyur":false}
+OK 18:12 personel mesaisi, kıyafet normal
+OK 21:00 tekrar bikini
+disari-alev {"saat":21.002870555555564,"es":"alev","gece":true,"icerde":false,"personelGitti":true,"umayUyuyor":true,"bikini":false,"kiyafet":"normal","umayYatiyor":true} {"son":"normal","yan":true}
+screenshot alev_evden_cikti_normal.png
+OK Alev evden çıkınca hemen normal
+OK eve dönünce bikini geri geldi
+06:24 {"saat":6.402315555555556,"es":"alev","gece":true,"icerde":true,"personelGitti":true,"umayUyuyor":true,"bikini":true,"kiyafet":"bikini","umayYatiyor":true} {"umayUyur":true,"son":"bikini"}
+OK 06:24 Umay uyuyor, bikini duruyor
+06:30 {"saat":6.502314444444445,"es":"alev","gece":false,"icerde":true,"personelGitti":true,"umayUyuyor":true,"bikini":false,"kiyafet":"normal","umayYatiyor":true} {"umayUyur":true,"son":"normal","personel":false}
+screenshot saat_0630_normal_umay_uyuyor.png
+OK 06:30 Alev normal, Umay hâlâ uyuyor, personel yok
+06:48 {"saat":6.802592222222223,"es":"alev","gece":false,"icerde":true,"personelGitti":true,"umayUyuyor":false,"bikini":false,"kiyafet":"normal","umayYatiyor":false} {"umayUyur":false,"son":"normal"}
+screenshot saat_0648_umay_uyandi.png
+OK 06:48 Umay uyandı, Alev normal
+08:00 {"personel":true,"son":"normal","umayUyur":false}
+OK 08:00 personel saati, kıyafet normal
+kayit {"hour":21.50259222222223,"evl":{"a":2,"k":"alev"},"alevKiyafet":"bikini"}
+yukleme {"saat":21.506851111111125,"durum":{"saat":21.506851111111125,"es":"alev","gece":true,"icerde":true,"personelGitti":true,"umayUyuyor":true,"bikini":true,"kiyafet":"bikini","umayYatiyor":true},"son":"bikini","umayUyur":true}
+screenshot yukleme_gece_kural.png
+OK kayıt/yükleme sonrası kurallar yeniden değerlendirildi
+gokce-yazi {"ad":"Gökçe","iyelik":"Gökçe'nin","yazi":"Gökçe'nin yanına yat, uyu ve kaydet"}
+OK eş adı Gökçe için Gökçe'nin üretiliyor
+OK eş adı Alev için Alev'in üretiliyor
+OK alevKiyafet yokken kiyafetAyarla güvenli, dönüş 0
+OK konsol hatası yok
+BITTI
