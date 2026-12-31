@@ -53,7 +53,7 @@ function* romantik(){const r=G.room?.R,p=esi(),P=G.P,Y=r?.yuvaYer?.alev;if(!r||G
   const u=r.es?.u,uv=!!u?.rig.root.visible,smile=p.rig.smile; if(u)goster(u,false);
   // Yatak odasında yan yana, birbirlerine dönük konumlanırlar.
   const can=[Y[0]-.38,Y[1],Math.PI/2,Y[3],Y[4],Y[5]],alev=[Y[0]+.38,Y[1],-Math.PI/2,Y[3],Y[4],Y[5]];
-  koy(r,P,can,0);koy(r,p,alev,0);P.rig.setPose('ozA');p.rig.setPose('ozB');p.rig.smile=1;
+  koy(r,P,can,0);koy(r,p,alev,0);P.y0=Y[3]+.12;p.y0=Y[3]+.12;P.place();p.place();P.rig.setPose('ozA');p.rig.setPose('ozB');p.rig.smile=1;
   yield*w(.65);yield*de('Alev','Biraz da kendimize vakit ayıralım mı Can?');yield*de('Can','Bu akşam sadece ikimiz.');
   P.rig.setPose('ozC');p.rig.setPose('ozD');yield*w(2.2);
   // Öpüşme ve sarılma pozları tamamlanır; mahrem bölüm ekranda gösterilmez.
