@@ -5,6 +5,32 @@ const {w,tw,go,turn,fadeRun,snd}=EVX,R=Math.random,pick=a=>a[R()*a.length|0],AD=
 const E=()=>G.ev.evl??={a:0},gun=()=>G.ev.gun||0,s=()=>AL.st();
 export const kim=()=>E().k||'gokce',es=()=>G?.ev?.evl?.a==2?kim():null,yuvam=()=>es()?'ev4':null;
 const TL=n=>'₺'+n.toLocaleString('tr-TR'),uyku=()=>G.sky.hour>=23.5||G.sky.hour<6.8;
+// Umay 20:00'de yatar, 06:48'de kalkar. Alev 06:30'da normale döner: Umay uyanmadan ve personel 08:00'de gelmeden önce.
+const umayUyku=()=>G.sky.hour>=20||G.sky.hour<6.8;
+const geceKiyafet=()=>G.sky.hour>=20||G.sky.hour<6.5;
+const personelGitti=()=>{const h=G.sky.hour;return h<8||h>=18.5};
+export const esAd=()=>AD[es()]||'';
+export const esin=()=>{const a=esAd();return a?a+(a=='Gökçe'?"'nin":"'in"):''};
+// Kıyafet kancası: görsel iş ayrı PR'da. alevKiyafet yoksa sessizce geçer, iki dal temiz birleşir.
+let kiyafetSon=null,kiyafetYok=0;
+export function kiyafetAyarla(durum){const d=durum=='bikini'?'bikini':'normal';
+  const fn=(typeof AL.alevKiyafet=='function'&&AL.alevKiyafet)||(typeof G?.alevKiyafet=='function'&&G.alevKiyafet)||(typeof globalThis.alevKiyafet=='function'&&globalThis.alevKiyafet);
+  if(!fn){if(!kiyafetYok){console.info('kiyafetAyarla: alevKiyafet henüz yok, atlandı');kiyafetYok=1}kiyafetSon=d;if(G?.ev)G.ev.alevKiyafet=d;return 0}
+  try{fn(d)}catch(e){console.warn('kiyafetAyarla',e)}
+  kiyafetSon=d;if(G?.ev)G.ev.alevKiyafet=d;return 1}
+const alevIcerde=()=>es()=='alev'&&!YO.yaninda('alev');
+const umayUyuyor=()=>{if(es()!='alev'||YO.yaninda('umay'))return 0;const u=G.room?.R?.es?.u;if(u?.uyur)return 1;return umayUyku()||!!G.room?.R?.yatZor};
+export function bikiniOlur(){return !!(es()=='alev'&&geceKiyafet()&&alevIcerde()&&personelGitti()&&umayUyuyor())}
+export function geceKural(){
+  if(!G?.ev)return;
+  const d=bikiniOlur()?'bikini':'normal';
+  const p=G.room?.R?.es?.p||YO.yaninda('alev')?.p;
+  const has=!!p?.rig?.mayo;
+  // alevKiyafet async: hedef bikini ama mayo yoksa (veya tersi) yeniden uygula
+  if(d==kiyafetSon&&((d=='bikini'&&(has||!p))||(d=='normal'&&!has)))return;
+  kiyafetAyarla(d);
+}
+export function geceDurum(){return{saat:G?.sky?.hour,es:es(),gece:!!geceKiyafet(),icerde:!!alevIcerde(),personelGitti:!!personelGitti(),umayUyuyor:!!umayUyuyor(),bikini:!!bikiniOlur(),kiyafet:kiyafetSon||G?.ev?.alevKiyafet||'normal',umayYatiyor:!!umayUyku()}}
 // ---------- Alev'le çay menüsüne eklenen seçenekler ----------
 export function alevKonu(){const e=E(),q=s();if(G.P.id!='can')return[];if(es()=='alev')return[];
   if(e.a==1&&kim()=='alev')return[['Düğünü konuş',[['Can','Salonu ayırttım, akşam yedide.'],['Alev','Bu sefer yarım kalmasın Can.'],['Can','Kalmayacak. Uno\'nun yazısını bile değiştirebilirim.'],['Alev','Ona dokunma, o yazı bizim.']],()=>AL.bag(1)]];
@@ -46,8 +72,10 @@ function kalkY(p){if(!p.yrg)return;p.yrg.removeFromParent();p.yrg=null;geri(p);p
 let orM=null;export function ortu(v){orM?.removeFromParent();if(!v||!G.room)return;const P=G.P;orM??=yorgan(.94,1.66,'#2f4a5a');G.room.R.g.add(orM);orM.position.set(P.x+Math.sin(P.a)*.45,(P.y||0)+.65,P.z+Math.cos(P.a)*.45);orM.rotation.y=P.a}
 // Can yatınca saat erken de olsa ev halkı yatar
 export function yatHep(v){const r=G.room?.R;if(!r?.es||G.room.k!=yuvam())return 0;if(v){if(YO.yaninda('alev'))evdeKal(1);const c=r.ck;if(c)c.rig.root.visible=true}r.yatZor=v;tazele(r);return 1}
-function tazele(r){const q=r.es;if(!q)return;const u=uyku(),k=q.k;const Y=r.yuvaYer;if(Y&&G.P.id=='can'){const g=u||r.yatZor;let n=0;for(const[p,y,o]of[[q.p,Y.alev,k],[q.u,Y.umay,'umay'],[(G.hamile?.evre?.()??-1)>0?r.ck:null,Y.ck,'ck']])if(p){if(g&&!YO.yaninda(o)){yat(r,p,y);n=1}else kalkY(p)}if(g){if(YO.yaninda(k)&&q.p)goster(q.p,false);if(YO.yaninda('umay')&&q.u)goster(q.u,false);return}}
-  if(q.p){const yok=YO.yaninda(k)||u||k=='alev'&&mesai()&&!G.hamile?.izin()&&!(E().c&&G.hamile?.evre()==0);goster(q.p,!yok)}if(q.u)goster(q.u,!(YO.yaninda('umay')||u||mesai()))}
+function tazele(r){const q=r.es;if(!q)return;const u=uyku(),k=q.k,um=umayUyku()||r.yatZor;const Y=r.yuvaYer;if(Y&&G.P.id=='can'){const g=u||r.yatZor;for(const[p,y,o,yatSaat]of[[q.p,Y.alev,k,g],[q.u,Y.umay,'umay',um],[(G.hamile?.evre?.()??-1)>0?r.ck:null,Y.ck,'ck',g]])if(p){if(yatSaat&&!YO.yaninda(o))yat(r,p,y);else kalkY(p)}if(g){if(YO.yaninda(k)&&q.p)goster(q.p,false);if(YO.yaninda('umay')&&q.u)goster(q.u,false);geceKural();return}}
+  if(q.p){const yok=YO.yaninda(k)||u||k=='alev'&&mesai()&&!G.hamile?.izin()&&!(E().c&&G.hamile?.evre()==0);goster(q.p,!yok)}
+  if(q.u){if(um&&!YO.yaninda('umay'))goster(q.u,true);else goster(q.u,!(YO.yaninda('umay')||um||mesai()))}
+  geceKural()}
 function evdeKal(sus){YO.birak(E().k||'gokce')?.remove?.();if(kim()=='alev')YO.birak('umay')?.remove?.();if(kim()=='gokce'){const n=G.npc.gokce;n.rig.root.visible=false;n.evde=1}const r=G.room?.R;if(r)tazele(r);if(r&&G.room.k=='gkev'){const p=r.peds.find(p=>p.name=='Gökçe');if(p)goster(p,true)}if(!sus)H.toast('Eve döndünüz, herkes yerinde')}
 // ---------- Alev'le öpüşme: havuz başı, sinema kamerası, kemiklere göre kucak ----------
 const bak=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
@@ -151,7 +179,7 @@ function evMenu(){const k=kim(),ad=AD[k];G.shop(ad,'Evinizdesiniz. Ne yapalım?'
 function gez(aile,sus){const k=kim(),r=G.room?.R,P=G.P,h=G.sky.hour;if(G.wanted>0){H.toast('Polis peşindeyken aileni çıkarma');return}
   if(aile&&(h>=20.5||h<7)){H.toast('Umay için geç oldu. Gündüz ailece çıkın');aile=0}if(aile&&k!='alev'&&s().bag<20){H.toast('Alev, Umay\'ı şu an vermiyor. Önce arayı düzelt');aile=0}
   const al=(m,ad)=>{if(YO.yaninda(m))return;for(const p of[...G.peds])if(p.name==ad)goster(p,false);if(m=='gokce'){const n=G.npc.gokce;n.evde=0;n.cmd=null;n.x=P.x-.7;n.z=P.z-.7;YO.al(m,n)}else YO.al(m,null)};
-  al(k,AD[k]);if(aile){s().puan=0;al('umay','Umay');if(k!='alev')sms('Alev','Umay hazır, ceketini giydi. Akşam dokuzdan önce bekliyorum.')}
+  al(k,AD[k]);if(aile){s().puan=0;al('umay','Umay');if(k!='alev')sms('Alev','Umay hazır, ceketini giydi. Akşam dokuzdan önce bekliyorum.')}geceKural();
   if(sus)return;act((function*(){yield*de(AD[k],aile?'Hadi bakalım, herkes ayakkabısını giysin!':'Bir dakika, çantamı alayım.');if(aile)yield*de('Umay','Yaşasın! Nereye gidiyoruz?')})());H.toast((aile?'Ailen':AD[k])+' yanında. Araba, tekne, lunapark, sahil... Eve dönünce burada kalırlar',5200)}
 // ---------- boşanma ----------
 const MASRAF=10000;
@@ -159,10 +187,12 @@ function bosanSor(){const k=kim();if(G.hamile?.var()){H.toast('Alev hamile. Şim
 function* bosan(){const k=kim(),ad=AD[k],e=E();yield*de('Can',ad+', bu evlilik yürümüyor. Ayrılalım.');yield*de(ad,k=='alev'?'İkinci kez aynı cümle. Umay\'a bunu birlikte anlatacağız Can.':'Bunu bekliyordum galiba. Kavga etmeden bitirelim Can.');G.money-=MASRAF;G.phone.log('Boşanma davası',-MASRAF);YO.birak(k);if(k=='alev'){YO.birak('umay')?.remove?.();s().sev=0;s().bag=Math.min(s().bag,40);s().son=gun()}
   G.ev.evl={a:0,i:1,c:e.c,h:e.c?e.h:0,cin:e.cin,cd:e.cd,ev1:e.ev1,bs:e.bs,bos:gun()};yield*fadeRun(()=>{const r=G.room?.R;if(r?.es)bosalt(r)},.5);G.save();H.big('Boşandınız',k=='alev'?'Alev ve Umay kendi evine döndü':'Gökçe kendi evine döndü');sms('Annem','Oğlum duydum. Kapım açık, yemek de var.')}
 // ---------- bağlantı ----------
-let t=0;export function yuvaTick(dt){if((t-=dt)>0||!G?.ev)return;t=1;
+let t=0;export function yuvaTick(dt){if(!G?.ev)return;if(G.mode=='play')geceKural();if((t-=dt)>0)return;t=1;
   if(!GOKCE_ASK&&G.ev.evl?.a>0&&kim()=='gokce'){G.ev.evlG=G.ev.evl;G.ev.evl={a:0,i:1}} // eski kayıttaki evlilik saklanır, silinmez
   const r=G.room?.R;if(r?.es&&G.mode=='play'&&!G.LF.scene())tazele(r);
-  const a=YO.yaninda('alev');if(a&&(G.wanted>0||G.P.hp<=0||G.peds.some(p=>p.foe===G.P&&p.hp>0&&p.dist<14))){YO.birak('alev')?.remove?.();if(es()=='alev')YO.birak('umay')?.remove?.();sms('Alev','Biz eve geçtik Can. Sen de işini bitir, gel.');H.toast('Alev eve döndü')}}
-export function initYuva(g,c){G=g;C=c;H=c.H;addPose('sarilCan',{hy:.99,sp:[.12,0,.02],hd:[.1,-.03,.02]});addPose('sarilAlev',{hy:1,sp:[.1,0,-.02],hd:[-.12,.03,-.02]});addPose('opusCan',{hy:.98,sp:[.22,0,.03],hd:[.32,-.04,.12]});addPose('opusAlev',{hy:1,sp:[.16,0,-.03],hd:[-.3,.04,-.11]});G.yuva={es,yuvam,kim,kapi,yatHep,ortu,sahne:0,op:()=>{if(G.mode=='play'&&es()=='alev'&&G.room?.k=='ev4')act(romantik(),{noskip:1})},birlikte:()=>{if(YO.yaninda(kim())||YO.yaninda('umay'))evdeKal(1)}};const eh=C.evHali;C.evHali=(r,d)=>{eh?.(r,d);kur(r,d)};
+  const a=YO.yaninda('alev');if(a&&(G.wanted>0||G.P.hp<=0||G.peds.some(p=>p.foe===G.P&&p.hp>0&&p.dist<14))){YO.birak('alev')?.remove?.();if(es()=='alev')YO.birak('umay')?.remove?.();sms('Alev','Biz eve geçtik Can. Sen de işini bitir, gel.');H.toast('Alev eve döndü');geceKural()}}
+function alevKiyafet(kip){const p=esi()||YO.yaninda('alev')?.p;if(!p?.rig)return Promise.resolve(false);return import('./mayo.js').then(m=>{m.alevKiyafet(p.rig,kip==='bikini'?'bikini':'normal');return !!p.rig.mayo}).catch(e=>{console.warn(e);return false})}
+export function initYuva(g,c){G=g;C=c;H=c.H;addPose('sarilCan',{hy:.99,sp:[.12,0,.02],hd:[.1,-.03,.02]});addPose('sarilAlev',{hy:1,sp:[.1,0,-.02],hd:[-.12,.03,-.02]});addPose('opusCan',{hy:.98,sp:[.22,0,.03],hd:[.32,-.04,.12]});addPose('opusAlev',{hy:1,sp:[.16,0,-.03],hd:[-.3,.04,-.11]});globalThis.kiyafetAyarla=kiyafetAyarla;G.yuva={es,yuvam,kim,kapi,yatHep,ortu,esAd,esin,kiyafetAyarla,geceKural,geceDurum,bikiniOlur,umayUyku,alevKiyafet,mayo:()=>!!(esi()||YO.yaninda('alev')?.p)?.rig?.mayo,sahne:0,op:()=>{if(G.mode=='play'&&es()=='alev'&&G.room?.k=='ev4')act(romantik(),{noskip:1})},birlikte:()=>{if(YO.yaninda(kim())||YO.yaninda('umay'))evdeKal(1)}};G.alevKiyafet=G.alevKiyafet||alevKiyafet;globalThis.alevKiyafet=globalThis.alevKiyafet||alevKiyafet;if(typeof window!=='undefined')window.alevKiyafet=window.alevKiyafet||alevKiyafet;const eh=C.evHali;C.evHali=(r,d)=>{eh?.(r,d);kur(r,d);geceKural()};
+  const ed=C.evDis;C.evDis=()=>{ed?.();geceKural()};
   const ek=C.evKapi;C.evKapi=d=>{if(G.P.id=='can'&&es()=='alev'&&d.k=='alev'){H.toast('Alev ile Umay artık sizin evde oturuyor',3200);return false}return ek?ek(d):true};
   const m=G.marks;G.marks=()=>{const o=m(),k=yuvam(),d=k&&G.P.id=='can'&&kapi(k);if(d)o.push([d.x,d.z,'#e0405a',10]);return o}}
