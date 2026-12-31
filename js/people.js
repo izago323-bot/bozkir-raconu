@@ -158,7 +158,7 @@ export function mkPose(p){const o=new Float32Array(88),W={};const set=(b,q)=>{W[
   const lg=(s,u,l,ft)=>{const a=u.clone().applyQuaternion(hip),b=l.clone().applyQuaternion(hip);set(s+'UpLeg',q1.setFromUnitVectors(DN,a));set(s+'Leg',q2.setFromUnitVectors(DN,b));const f=E(ft||p.hip);set(s+'Foot',f);set(s+'ToeBase',f)};
   lg('Left',p.LU||L(.08,-1,0),p.LL||L(.04,-1,-.04),p.LT);lg('Right',p.RU||L(-.08,-1,0),p.RL||L(-.04,-1,-.04),p.RT);
   return{d:o,hy:p.hy??1}}
-let P=null;const EK={};export const addPose=(k,p)=>{EK[k]=p;if(P)P[k]=mkPose(p)};
+let P=null;const EK={};const poseVec=p=>{const q={...p};for(const k of['LA','LF','RA','RF','LU','LL','RU','RL'])if(Array.isArray(q[k]))q[k]=L(...q[k]);return q};export const addPose=(k,p)=>{EK[k]=p;if(P)P[k]=mkPose(poseVec(p))};
 function poses(){if(P)return P;P={
   drive:mkPose({hy:.98,sp:[-.12,0,0],LA:L(.28,-.42,.75),LF:L(-.18,.28,1),RA:L(-.28,-.42,.75),RF:L(.18,.28,1),LU:L(.2,-.12,1),LL:L(.05,-.75,.62),RU:L(-.18,-.12,1),RL:L(-.02,-.75,.62)}),
   sit:mkPose({hy:.98,sp:[.12,0,0],LA:L(.22,-.9,.3),LF:L(-.1,-.35,1),RA:L(-.22,-.9,.3),RF:L(.1,-.35,1),LU:L(.22,-.05,1),LL:L(.03,-1,.02),RU:L(-.22,-.05,1),RL:L(-.03,-1,.02)}),
@@ -210,7 +210,7 @@ function poses(){if(P)return P;P={
   tufek:mkPose({hy:.98,hip:[0,-.5,0],sp:[.08,.1,0],hd:[.05,.4,-.05],LA:L(.35,-.45,.85),LF:L(-.35,.3,.9),RA:L(-.75,-.45,.35),RF:L(.45,.5,.75),LU:L(.15,-1,.25),LL:L(.04,-1,-.12),RU:L(-.2,-1,-.15),RL:L(-.05,-1,-.25)}),
   sopaA:mkPose({hy:.97,hip:[0,-.5,0],sp:[.0,-.25,0],hd:[0,.6,0],LA:L(-.1,.2,.9),LF:L(-.7,.6,.2),RA:L(-.8,.35,-.1),RF:L(.1,1,-.1),LU:L(.18,-1,.3),LL:L(.05,-1,-.15),RU:L(-.2,-1,-.15),RL:L(-.05,-1,-.3)}),
   sopaB:mkPose({hy:.94,hip:[0,.45,0],sp:[.25,.35,0],hd:[-.1,-.6,0],LA:L(.5,-.35,.7),LF:L(.6,-.1,.7),RA:L(.1,-.25,.95),RF:L(.55,-.1,.8),LU:L(.18,-1,.35),LL:L(.05,-1,-.1),RU:L(-.2,-1,-.3),RL:L(-.05,-.95,-.5)}),
-  arrest:mkPose({hy:1,LA:L(.75,.55,.1),LF:L(-.2,1,.05),RA:L(-.75,.55,.1),RF:L(.2,1,.05)})};for(const k in EK)P[k]=mkPose(EK[k]);return P}
+  arrest:mkPose({hy:1,LA:L(.75,.55,.1),LF:L(-.2,1,.05),RA:L(-.75,.55,.1),RF:L(.2,1,.05)})};for(const k in EK)P[k]=mkPose(poseVec(EK[k]));return P}
 // Ritimli pozlar: [[poz, süre], ...] döner
 const DYN={dance:[['dA',.48],['dB',.48],['dA',.48],['dB',.48],['dC',.48],['dA',.48],['dC',.48],['dB',.48]],dansF:[['fA',.6],['fB',.6]],clap:[['clapA',.24],['clapB',.24]],swim:[['swA',.62],['swB',.62]],yuzHizli:[['yuzA',.2],['yuzB',.2]]};
 const QBP=new T.Quaternion;
