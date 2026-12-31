@@ -56,10 +56,17 @@ function* romantik(){const r=G.room?.R,p=esi(),P=G.P,Y=r?.yuvaYer?.alev;if(!r||G
   koy(r,P,can,0);koy(r,p,alev,0);P.rig.setPose('ozA');p.rig.setPose('ozB');p.rig.smile=1;
   yield*w(.65);yield*de('Alev','Biraz da kendimize vakit ayıralım mı Can?');yield*de('Can','Bu akşam sadece ikimiz.');
   P.rig.setPose('ozC');p.rig.setPose('ozD');yield*w(2.2);
-  // Yakınlaşma sonrası ekran kararır; mahrem eylem gösterilmez.
-  C.fade(1);yield*w(.85);yield*w(2.4);C.fade(0);yield*w(.7);
-  P.rig.setPose(null);p.rig.setPose(null);geri(P);geri(p);if(u&&uv)goster(u,true);p.rig.smile=smile;
-  H.sub('Can','Güzel bir akşamdı. Sabah olduğunda ikiniz de gülümsüyordunuz.',2.8);G.save()}
+  // Öpüşme ve sarılma pozları tamamlanır; mahrem bölüm ekranda gösterilmez.
+  C.fade(1);yield*w(.85);yield*w(2.4);
+  // Kararma sırasında ikisini de aynı yatakta, yan yana uyku pozuna al.
+  koy(r,P,[Y[0]-.27,Y[1],Y[2],Y[3]],1);
+  koy(r,p,[Y[0]+.27,Y[1],Y[2],Y[3]],1);
+  P.rig.setPose('lie');p.rig.setPose('lie');
+  const cover=yorgan(1.55,1.62,'#2f4a5a');
+  r.add(cover,Y[0]+Math.sin(Y[2])*.47,Y[3]+.17,Y[1]+Math.cos(Y[2])*.47,Y[2]);
+  C.fade(0);yield*w(.7);
+  if(u&&uv)goster(u,true);p.rig.smile=smile;
+  H.sub('Can','İyi geceler Alev. Yarın güzel bir gün olacak.',2.8);G.save()}
 function evMenu(){const k=kim(),ad=AD[k];G.shop(ad,'Evinizdesiniz. Ne yapalım?',()=>[['Sohbet et',0,()=>{C.closeShop();const p=esi()||G.peds.find(p=>p.name==ad);if(p)G.after(()=>G.LF.sohbet(p),60)}],...(G.hamile?.menu()||[]),
   ['Ailece gezelim (Umay da gelsin)',0,()=>{C.closeShop();gez(1)}],...(G.misafir&&!G.misafir.bekle()&&G.misafir.S().son!==gun()&&G.sky.hour>=10&&G.sky.hour<21.5?[['Annenleri bu akşam yemeğe çağıralım',0,()=>{C.closeShop();G.misafir.davet()}]]:[]),['İkimiz çıkalım',0,()=>{C.closeShop();gez(0)}],...(k=='alev'&&G.room?.k=='ev4'?[['Alev\'le romantik bir akşam',0,()=>{C.closeShop();act(romantik(),{noskip:1})}]]:[]),[G.aga?.kisin()?'Dedenlerin kışlık evine gidelim (ailece)':'Kemal Ağa Adası\'na gidelim (ailece)',0,()=>{C.closeShop();gez(1,1);G.after(()=>act(G.aga.ziyaret(),{noskip:1}),200)}],['Boşanmak istiyorum',0,()=>{C.closeShop();G.after(bosanSor,60)}]],2)}
 function gez(aile,sus){const k=kim(),r=G.room?.R,P=G.P,h=G.sky.hour;if(G.wanted>0){H.toast('Polis peşindeyken aileni çıkarma');return}
