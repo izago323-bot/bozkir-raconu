@@ -62,7 +62,7 @@ function* romantik(){const r=G.room?.R,p=esi(),P=G.P,Y=r?.yuvaYer?.alev;if(!r||G
   koy(r,P,[Y[0]-.27,Y[1],Y[2],Y[3]],1);
   koy(r,p,[Y[0]+.27,Y[1],Y[2],Y[3]],1);
   P.rig.setPose('lie');p.rig.setPose('lie');
-  const cover=yorgan(1.55,1.62,'#2f4a5a');
+  const cover=yorgan(Y[5],1.62,'#2f4a5a');
   r.add(cover,Y[0]+Math.sin(Y[2])*.47,Y[3]+.17,Y[1]+Math.cos(Y[2])*.47,Y[2]);
   C.fade(0);yield*w(.7);
   if(u&&uv)goster(u,true);p.rig.smile=smile;
