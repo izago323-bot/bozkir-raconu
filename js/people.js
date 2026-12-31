@@ -5,17 +5,22 @@ const lib={};let AN=null,B=null,IX={};
 const X=new T.Vector3(1,0,0),NX=new T.Vector3(-1,0,0),DN=new T.Vector3(0,-1,0);
 const PAR={Spine:'Hips',Spine1:'Spine',Spine2:'Spine1',Neck:'Spine2',Head:'Neck'};for(const s of['Left','Right'])Object.assign(PAR,{[s+'Shoulder']:'Spine2',[s+'Arm']:s+'Shoulder',[s+'ForeArm']:s+'Arm',[s+'Hand']:s+'ForeArm',[s+'UpLeg']:'Hips',[s+'Leg']:s+'UpLeg',[s+'Foot']:s+'Leg',[s+'ToeBase']:s+'Foot'});
 export async function loadPeople(base,onBytes){
-  const G=new GLTFLoader(),DEP=Promise.race([Promise.resolve().then(async()=>{const c=await caches.open('bozkir-3.71');for(const k of await caches.keys())if(/^bozkir-/.test(k)&&k!='bozkir-3.71')caches.delete(k);return c}).catch(()=>null),new Promise(q=>setTimeout(q,400,null))]),get=async(f)=>{const D=await DEP;let r=await D?.match(base+f).catch(()=>null);if(!r){r=await fetch(base+f);if(r.ok&&D)D.put(base+f,r.clone()).catch(()=>{})}if(!r.ok)throw Error(f+' '+r.status);const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onBytes(value.length)}const o=new Uint8Array(n);let p=0;for(const c of ch){o.set(c,p);p+=c.length}return o};
-  // küçük paket: .gz.glb (tarayıcı açamıyorsa düz dosya)
-  const ac=async f=>{if(typeof DecompressionStream=='undefined')return get(f);const u=await get(f.replace('.glb','.gz.glb'));if(u[0]!=0x1f)return u;return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
-  const GT=new GLTFLoader().register(eklenti),glb=async f=>(await (f=='can.glb'?G:GT).parseAsync((f=='can.glb'?await get(f):await ac(f)).buffer,'')).scene;
-  yuzYukle();const [,an,can,kz,hd,gk,yk,ck]=await Promise.all([ac('govde.glb').then(govdeOku),get('anim.json').then(b=>JSON.parse(new TextDecoder().decode(b))),glb('can.glb'),glb('kizlar.glb'),glb('heads.glb'),glb('gokce2.glb'),glb('kadin.glb'),glb('cocuk.glb')]);
+  const G=new GLTFLoader(),DEP=Promise.race([Promise.resolve().then(async()=>{const c=await caches.open('bozkir-3.71');for(const k of await caches.keys())if(/^bozkir-/.test(k)&&k!='bozkir-3.71')caches.delete(k);return c}).catch(()=>null),new Promise(q=>setTimeout(q,400,null))]),get=async(f)=>{const D=await DEP;let r=await D?.match(base+f).catch(()=>null);if(!r){r=await fetch(base+f);if(r.ok&&D)D.put(base+f,r.clone()).catch(()=>{})}if(!r.ok)throw Error(f+' '+r.status);if(!r.body){const b=new Uint8Array(await r.arrayBuffer());onBytes(b.length);return b}const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onBytes(value.length)}const o=new Uint8Array(n);let p=0;for(const c of ch){o.set(c,p);p+=c.length}return o};
+  // küçük paket: .gz.glb (tarayıcı açamıyorsa veya paket bozuksa düz dosya)
+  const ac=async f=>{if(typeof DecompressionStream=='undefined')return get(f);try{const u=await get(f.replace('.glb','.gz.glb'));if(!u||u[0]!=0x1f)return u&&u[0]!=0x1f?u:await get(f);return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}catch(e){console.warn('sıkıştırılmış model açılamadı, düz dosya deneniyor',f,e);return get(f)}};
+  const GT=new GLTFLoader().register(eklenti),bos=()=>new T.Group,glb=async f=>{const parse=async buf=>(await (f=='can.glb'?G:GT).parseAsync(buf,'')).scene;try{return await parse((f=='can.glb'?await get(f):await ac(f)).buffer)}catch(e){console.warn('model yüklenemedi',f,e);if(f!='can.glb')try{return await parse((await get(f)).buffer)}catch(e2){console.warn('düz model de yüklenemedi',f,e2)}if(f=='can.glb'||f=='heads.glb')throw e;return bos()}};
+  const al=async(ad,p)=>{try{return await p}catch(e){console.warn('yüklenemedi',ad,e);return null}};
+  yuzYukle();let [,an,can,kz,hd,gk,yk,ck]=await Promise.all([al('govde',ac('govde.glb').then(govdeOku)),al('anim',get('anim.json').then(b=>JSON.parse(new TextDecoder().decode(b)))),al('can',glb('can.glb')),al('kizlar',glb('kizlar.glb')),al('heads',glb('heads.glb')),al('gokce2',glb('gokce2.glb')),al('kadin',glb('kadin.glb')),al('cocuk',glb('cocuk.glb'))]);
+  if(!an||!can)throw Error('karakterler yüklenemedi');
+  kz??=bos();hd??=bos();gk??=bos();yk??=bos();ck??=bos();
   B=an.bones;B.forEach((b,i)=>IX[b]=i);AN=an.clips;for(const c of Object.values(AN)){const s=atob(c.q),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);c.q=new Int16Array(u.buffer)}
-  for(const s of[can,kz,hd,gk,yk,ck])s.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material,n=o.name;if(!m.userData.p){m.userData.p=1;
+  try{
+  for(const s of[can,kz,hd,gk,yk,ck])s.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material,n=o.name;if(!m?.userData)return;if(!m.userData.p){m.userData.p=1;
     if(/hair|brow|lash|beard/.test(n)){m.side=T.DoubleSide;m.envMapIntensity=.7;if(m.alphaTest)m.alphaTest=.3}
     if(/lash|brow|eye|beard/.test(n))o.castShadow=false;patch(m)}else if(/lash|brow|eye|beard/.test(n))o.castShadow=false});
   kz.traverse?.(o=>{if(o.isMesh&&/_c_female_0$/.test(o.name))cocukGovde(o)});
-  lib.can=can;lib.heads={};CK={u:ck.getObjectByName('isk_umay'),e:ck.getObjectByName('isk_eymen'),koyu:ck.getObjectByName('yedek_ten_umayk').material};ck.getObjectByName('yedek_ten_umayk').removeFromParent();{const m=ck.getObjectByName('umay_skin').material.clone();m.map=CK.koyu.map;m.name='ten_umayk';m.userData={};CK.koyu=patch(m)}for(const r of[hd,kz,yk,gk,ck])r.updateMatrixWorld(true);elHepsi(ck,{bas:.3});kz.traverse(q=>{if(q.isMesh&&/_shoes$/.test(q.name))kenarDuz(q)});elHepsi(hd,{uz:.13,in:.1});elHepsi(kz,{uz:.05,in:.05});elHepsi(yk,{bas:.3});elHepsi(gk,{bas:.3});for(const h of[...hd.children]){lib.heads[h.name]=h;handMorph(h);faceMorph(h)}kizKur(kz);YK=yk.getObjectByName('isk_y');GK2=gk.getObjectByName('isk_y');for(const y of['Left','Right']){const k=GK2.getObjectByName(y+'Arm');k.position.x*=.72;k.position.y-=.06}GK2.getObjectByName('Neck').position.y-=.1;GK2.getObjectByName('Head').position.y-=.09; // omuzlar daha dar ve yumuşak
+  lib.can=can;lib.heads={};const yedek=ck.getObjectByName('yedek_ten_umayk'),umay=ck.getObjectByName('umay_skin');CK={u:ck.getObjectByName('isk_umay'),e:ck.getObjectByName('isk_eymen'),koyu:yedek?.material};yedek?.removeFromParent();if(umay?.material?.clone&&CK.koyu){const m=umay.material.clone();m.map=CK.koyu.map;m.name='ten_umayk';m.userData={};CK.koyu=patch(m)}for(const r of[hd,kz,yk,gk,ck])r.updateMatrixWorld(true);elHepsi(ck,{bas:.3});kz.traverse(q=>{if(q.isMesh&&/_shoes$/.test(q.name))kenarDuz(q)});elHepsi(hd,{uz:.13,in:.1});elHepsi(kz,{uz:.05,in:.05});elHepsi(yk,{bas:.3});elHepsi(gk,{bas:.3});for(const h of[...hd.children]){lib.heads[h.name]=h;try{handMorph(h);faceMorph(h)}catch(e){console.warn('yüz hazırlanamadı',h.name,e)}}try{kizKur(kz)}catch(e){console.warn('kadın kalıbı kurulamadı',e)}YK=yk.getObjectByName('isk_y');GK2=gk.getObjectByName('isk_y');if(GK2){for(const y of['Left','Right']){const k=GK2.getObjectByName(y+'Arm');if(k){k.position.x*=.72;k.position.y-=.06}}const neck=GK2.getObjectByName('Neck'),head=GK2.getObjectByName('Head');if(neck)neck.position.y-=.1;if(head)head.position.y-=.09} // omuzlar daha dar ve yumuşak
+  }catch(e){console.error('karakter hazırlığı yarım kaldı',e);lib.can??=can;lib.heads??={}}
 }
 // Yüz biçimleri çalışma anında üretilir: [0] göz kapanışı, [1] ağız açılışı
 // Ayakkabı ağzındaki testere dişi kenar yumuşatılır
@@ -134,15 +139,18 @@ const KIDS=new Set(['umay','ogrenci','cocuk','eymen','ogul']);export const OZEL=
 let bakeA=0;
 export function makePerson(kind,look){
   const g=new T.Group();let m;
+  try{
   if(kind=='can')m=SK.clone(lib.can); // Can: kullanıcı modeli, olduğu gibi
   else if(OZEL[kind])m=OZEL[kind](look);
   else if(KIDS.has(kind))m=yeniCocuk(kind,look);
   else if(KDEF[kind]){const yn=YKISI(kind,look);m=yn?yeniKiz(kind,yn):kiz(kind,look);if(kind=='gokce')gkGiy(m,look);const k=.1*KBOY[kind];m.scale.setScalar(k);m.position.y=-m.userData.foot*k;
     if(look?.scarf){g.add(m);m.updateMatrixWorld(true);let nk;m.traverse(o=>{if(o.isBone&&/^Neck/.test(o.name))nk=o});const sc=scarf(look.scarf);nk.getWorldPosition(sc.position);sc.position.y+=.012;sc.position.z+=.012;sc.scale.set(1.12,1.1,1.12);g.add(sc);sc.updateMatrixWorld(true);nk.attach(sc)}}
   else{m=SK.clone(lib.heads[kind]||lib.heads.sivil);const f=m.userData.foot;m.scale.setScalar(.1);m.position.y=-f*.1;}
+  if(!m)throw Error(kind+' modeli yok');
   if(!bakeA)dokuAc(m);g.add(m);const rig=new Rig(g,m,kind);
   if(/_c$/.test(m.userData.kiy||'')||KIDS.has(kind))rig.b[5].scale.setScalar(kind=='eymen'?1.08:1.12); // çocuk oranı: baş gövdeye göre iri
-  return OZEL[kind]?.son?OZEL[kind].son(rig):rig}
+  return OZEL[kind]?.son?OZEL[kind].son(rig):rig
+  }catch(e){console.warn('kişi kurulamadı, yedek model',kind,e);const yedek=lib.can||lib.heads?.sivil;if(!yedek)throw e;m=SK.clone(yedek);g.add(m);return new Rig(g,m,kind=='can'?'can':kind)}}
 
 const P0=new T.Vector3,P1=new T.Vector3,P2=new T.Vector3,P3=new T.Vector3,P4=new T.Vector3,P5=new T.Vector3;const q1=new T.Quaternion,q2=new T.Quaternion,q3=new T.Quaternion,v1=new T.Vector3,e1=new T.Euler;
 function sample(c,t,out){const n=c.n-1;let f=((t/c.dur)%1+1)%1*n;const i=Math.floor(f),u=f-i,a=i*22*4,b=((i+1)%c.n)*22*4,q=c.q;
@@ -158,7 +166,7 @@ export function mkPose(p){const o=new Float32Array(88),W={};const E=a=>new T.Qua
   const lg=(s,u,l,ft)=>{u=V(u,L(.08,-1,0));l=V(l,L(.04,-1,-.04));const a=u.clone().applyQuaternion(hip),b=l.clone().applyQuaternion(hip);set(s+'UpLeg',q1.setFromUnitVectors(DN,a));set(s+'Leg',q2.setFromUnitVectors(DN,b));const f=E(ft||p.hip);set(s+'Foot',f);set(s+'ToeBase',f)};
   lg('Left',p.LU||L(.08,-1,0),p.LL||L(.04,-1,-.04),p.LT);lg('Right',p.RU||L(-.08,-1,0),p.RL||L(-.04,-1,-.04),p.RT);
   return{d:o,hy:p.hy??1}}
-let P=null;const EK={};const poseVec=p=>{const q={...p};for(const k of['LA','LF','RA','RF','LU','LL','RU','RL'])if(Array.isArray(q[k]))q[k]=L(...q[k]);return q};export const addPose=(k,p)=>{EK[k]=p;if(P)P[k]=mkPose(poseVec(p))};
+let P=null;const EK={};const poseVec=p=>{const q={...p};for(const k of['LA','LF','RA','RF','LU','LL','RU','RL'])if(Array.isArray(q[k]))q[k]=L(...q[k]);return q};export const addPose=(k,p)=>{EK[k]=p;if(P)try{P[k]=mkPose(poseVec(p))}catch(e){console.warn('poz atlandı',k,e)}};
 function poses(){if(P)return P;P={
   drive:mkPose({hy:.98,sp:[-.12,0,0],LA:L(.28,-.42,.75),LF:L(-.18,.28,1),RA:L(-.28,-.42,.75),RF:L(.18,.28,1),LU:L(.2,-.12,1),LL:L(.05,-.75,.62),RU:L(-.18,-.12,1),RL:L(-.02,-.75,.62)}),
   sit:mkPose({hy:.98,sp:[.12,0,0],LA:L(.22,-.9,.3),LF:L(-.1,-.35,1),RA:L(-.22,-.9,.3),RF:L(.1,-.35,1),LU:L(.22,-.05,1),LL:L(.03,-1,.02),RU:L(-.22,-.05,1),RL:L(-.03,-1,.02)}),
@@ -210,7 +218,7 @@ function poses(){if(P)return P;P={
   tufek:mkPose({hy:.98,hip:[0,-.5,0],sp:[.08,.1,0],hd:[.05,.4,-.05],LA:L(.35,-.45,.85),LF:L(-.35,.3,.9),RA:L(-.75,-.45,.35),RF:L(.45,.5,.75),LU:L(.15,-1,.25),LL:L(.04,-1,-.12),RU:L(-.2,-1,-.15),RL:L(-.05,-1,-.25)}),
   sopaA:mkPose({hy:.97,hip:[0,-.5,0],sp:[.0,-.25,0],hd:[0,.6,0],LA:L(-.1,.2,.9),LF:L(-.7,.6,.2),RA:L(-.8,.35,-.1),RF:L(.1,1,-.1),LU:L(.18,-1,.3),LL:L(.05,-1,-.15),RU:L(-.2,-1,-.15),RL:L(-.05,-1,-.3)}),
   sopaB:mkPose({hy:.94,hip:[0,.45,0],sp:[.25,.35,0],hd:[-.1,-.6,0],LA:L(.5,-.35,.7),LF:L(.6,-.1,.7),RA:L(.1,-.25,.95),RF:L(.55,-.1,.8),LU:L(.18,-1,.35),LL:L(.05,-1,-.1),RU:L(-.2,-1,-.3),RL:L(-.05,-.95,-.5)}),
-  arrest:mkPose({hy:1,LA:L(.75,.55,.1),LF:L(-.2,1,.05),RA:L(-.75,.55,.1),RF:L(.2,1,.05)})};for(const k in EK)P[k]=mkPose(poseVec(EK[k]));return P}
+  arrest:mkPose({hy:1,LA:L(.75,.55,.1),LF:L(-.2,1,.05),RA:L(-.75,.55,.1),RF:L(.2,1,.05)})};for(const k in EK)try{P[k]=mkPose(poseVec(EK[k]))}catch(e){console.warn('poz atlandı',k,e)}return P}
 // Ritimli pozlar: [[poz, süre], ...] döner
 const DYN={dance:[['dA',.48],['dB',.48],['dA',.48],['dB',.48],['dC',.48],['dA',.48],['dC',.48],['dB',.48]],dansF:[['fA',.6],['fB',.6]],clap:[['clapA',.24],['clapB',.24]],swim:[['swA',.62],['swB',.62]],yuzHizli:[['yuzA',.2],['yuzB',.2]]};
 const QBP=new T.Quaternion;
@@ -272,7 +280,7 @@ export class Rig{
 export function hold(rig,obj,bone,pos,rot){const b=rig.b[IX[bone]];const s=new T.Vector3;b.updateWorldMatrix(true,false);b.getWorldScale(s);obj.scale.multiplyScalar(1/s.x);obj.position.set(...pos).multiplyScalar(1/s.x);obj.rotation.set(...rot);b.add(obj);return obj}
 
 // Skinned kişiyi tek, köşe renkli sabit geometriye pişirir (trafik sürücüleri)
-export function bakePerson(kind,pose){bakeA=1;let g;try{g=makePerson(kind)}finally{bakeA=0}g.setPose(pose);for(let i=0;i<50;i++)g.update(.05,0);g.root.updateMatrixWorld(true);const P=[],N=[],C=[],V=new T.Vector3,cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d',{willReadFrequently:true});
+export function bakePerson(kind,pose){bakeA=1;let g;try{g=makePerson(kind)}catch(e){console.warn('pişirilecek kişi yok',kind,e);bakeA=0;return new T.BufferGeometry()}finally{bakeA=0}try{g.setPose(pose);for(let i=0;i<50;i++)g.update(.05,0);g.root.updateMatrixWorld(true)}catch(e){console.warn('kişi pozu pişirilemedi',kind,e)}const P=[],N=[],C=[],V=new T.Vector3,cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d',{willReadFrequently:true});
   g.root.traverse(m=>{if(!m.isSkinnedMesh||!m.visible||/_(lash|eye|shoes)/.test(m.name))return;m.skeleton.update();const G=m.geometry,p=G.attributes.position,u=G.attributes.uv,ix=G.index;let px=null;const mp=m.material.map,co=m.material.color;if(mp?.image&&u){try{x.clearRect(0,0,256,256);x.drawImage(mp.image,0,0,256,256);px=x.getImageData(0,0,256,256).data}catch{}}
     const W=[];for(let i=0;i<p.count;i++){V.fromBufferAttribute(p,i);m.applyBoneTransform(i,V);V.applyMatrix4(m.matrixWorld);W.push(V.clone())}const c=new T.Color;const n=ix?ix.count:p.count;for(let t=0;t<n;t+=3){const a=[0,1,2].map(k=>ix?ix.getX(t+k):t+k);const e=W[a[1]].clone().sub(W[a[0]]).cross(W[a[2]].clone().sub(W[a[0]])).normalize();for(const i of a){P.push(W[i].x,W[i].y,W[i].z);N.push(e.x,e.y,e.z);if(px){const X=((u.getX(i)%1+1)%1*255)|0,Y=((u.getY(i)%1+1)%1*255)|0,q=(Y*256+X)*4;if(px[q+3]<60){c.copy(co).multiplyScalar(.3)}else c.setRGB(px[q]/255,px[q+1]/255,px[q+2]/255,T.SRGBColorSpace).multiply(co)}else c.copy(co);C.push(c.r,c.g,c.b)}}});
   // köşe kümeleme: ~2,2 cm ızgara

@@ -1,9 +1,10 @@
 // Yuva: Can'ın eşi (Gökçe ya da Alev), Alev'le yeniden başlama, boşanma, düğünden sonra eve ışınlanma, ailece gezme
-import {doors,collide} from './world.js';import {EVX,act,iceri,disari} from './life.js';import {Ped,speak} from './npc.js';import {addPose} from './people.js';import {de} from './sofra.js';import * as YO from './yoldas.js';import * as AL from './alev.js';import {GOKCE_ASK} from './kardes.js';import {EVLER} from './evler.js';import {sms} from './phone.js';import {koy,geri,yorgan} from './aile.js';
+import * as T from 'three';import {doors,collide} from './world.js';import {EVX,act,iceri,disari} from './life.js';import {Ped,speak} from './npc.js';import {addPose} from './people.js';import {de} from './sofra.js';import * as YO from './yoldas.js';import * as AL from './alev.js';import {GOKCE_ASK} from './kardes.js';import {EVLER} from './evler.js';import {sms} from './phone.js';import {koy,geri,yorgan} from './aile.js';
 
-// Öpüşme için ayrı rig pozları: ozA-ozD selamlama/kol hareketleriydi, dudak teması için uygun değildi.
-addPose('kissCan',{hy:1,sp:[.10,0,0],hd:[.24,-.08,0],LA:[-.45,-.34,.82],LF:[-.18,-.72,.67],RA:[.45,-.34,.82],RF:[.18,-.72,.67]});
-addPose('kissAlev',{hy:1,sp:[.10,0,0],hd:[.24,.08,0],LA:[-.45,-.34,.82],LF:[-.18,-.72,.67],RA:[.45,-.34,.82],RF:[.18,-.72,.67]});
+// Öpüşme için ayrı rig pozları: uzuv yönleri diğer pozlar gibi Vector3 olmalı; düz dizi mkPose içinde clone() arar ve açılışı düşürür.
+const L=(x,y,z)=>new T.Vector3(x,y,z).normalize();
+addPose('kissCan',{hy:1,sp:[.10,0,0],hd:[.24,-.08,0],LA:L(-.45,-.34,.82),LF:L(-.18,-.72,.67),RA:L(.45,-.34,.82),RF:L(.18,-.72,.67)});
+addPose('kissAlev',{hy:1,sp:[.10,0,0],hd:[.24,.08,0],LA:L(-.45,-.34,.82),LF:L(-.18,-.72,.67),RA:L(.45,-.34,.82),RF:L(.18,-.72,.67)});
 const {w,fadeRun,snd}=EVX,R=Math.random,pick=a=>a[R()*a.length|0],AD={gokce:'Gökçe',alev:'Alev'};let G,C,H;
 const E=()=>G.ev.evl??={a:0},gun=()=>G.ev.gun||0,s=()=>AL.st();
 export const kim=()=>E().k||'gokce',es=()=>G?.ev?.evl?.a==2?kim():null,yuvam=()=>es()?'ev4':null;
