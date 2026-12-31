@@ -4,8 +4,8 @@ import * as T from 'three';
 import {makePerson} from './people.js';
 
 const BORDO=new T.Color('#8a2230');
-const OLCEK=4;
-let KAYNAK=null;
+const OLCEK=4,MAX=1024;
+let KAYNAK=null,DOKU=null,SKINB=null;
 
 function kaynak(){
   if(KAYNAK)return KAYNAK;
@@ -30,7 +30,8 @@ function ciltOrnek(p,w,h,x,y,hedef){
 
 function haritaOku(map,olcek=1){
   const im=map?.image;if(!im||!im.width)return null;
-  const w=im.width*olcek,h=im.height*olcek;
+  let w=im.width*olcek,h=im.height*olcek;
+  const k=Math.min(1,MAX/Math.max(w,h,1));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const g=c.getContext('2d',{willReadFrequently:true});
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -141,6 +142,7 @@ function hipYer(geo,w,h,ust){
 }
 
 function mayoDoku(src,rig,geo){
+  if(DOKU)return DOKU;
   const im=src?.image;if(!im||!im.width)return src;
   const a=haritaOku(src,OLCEK);if(!a)return src;
   const {c,g,w,h}=a,p=a.d.data,is=new Uint8Array(w*h),ust=Math.floor(h*.58),S=OLCEK;
@@ -221,7 +223,7 @@ function mayoDoku(src,rig,geo){
   }
   g.putImageData(a.d,0,0);
   const t=new T.CanvasTexture(c);t.colorSpace=src.colorSpace||T.SRGBColorSpace;t.flipY=src.flipY;t.needsUpdate=true;t.anisotropy=src.anisotropy||4;
-  t.minFilter=T.LinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=false;return t;
+  t.minFilter=T.LinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=false;return DOKU=t;
 }
 
 function dus(v,a,b){const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)}
@@ -241,6 +243,7 @@ function gogus(geo,sk){
 }
 
 function skinbTenCek(map,ten){
+  if(SKINB)return SKINB;
   const a=haritaOku(map,3);if(!a)return map;
   const {c,g,w,h}=a,p=a.d.data;
   const hedefLum=(ten[0]+ten[1]+ten[2])/3||1;
@@ -256,7 +259,7 @@ function skinbTenCek(map,ten){
   g.putImageData(a.d,0,0);
   const t=new T.CanvasTexture(c);t.colorSpace=map.colorSpace||T.SRGBColorSpace;t.flipY=map.flipY;t.needsUpdate=true;
   t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=map.anisotropy||4;
-  return t;
+  return SKINB=t;
 }
 
 export function mayoGiy(rig){
