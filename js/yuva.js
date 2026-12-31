@@ -8,7 +8,7 @@ const TL=n=>'₺'+n.toLocaleString('tr-TR'),uyku=()=>G.sky.hour>=23.5||G.sky.hou
 // Umay 20:00'de yatar, 06:48'de kalkar. Alev 06:30'da normale döner: Umay uyanmadan ve personel 08:00'de gelmeden önce.
 const umayUyku=()=>G.sky.hour>=20||G.sky.hour<6.8;
 const geceKiyafet=()=>G.sky.hour>=20||G.sky.hour<6.5;
-const personelGitti=()=>{const h=G.sky.hour;return h<8||h>=18.5};
+const personelGitti=()=>{const h=G.sky.hour;return h<8||h>=20};
 export const esAd=()=>AD[es()]||'';
 export const esin=()=>{const a=esAd();return a?a+(a=='Gökçe'?"'nin":"'in"):''};
 // Kıyafet kancası: görsel iş ayrı PR'da. alevKiyafet yoksa sessizce geçer, iki dal temiz birleşir.
