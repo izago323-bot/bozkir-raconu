@@ -19,6 +19,76 @@ export function gulevKur({B,at,mul,cyl,rod,hip,solar,solid,tree,doors,pumps,park
     B.box('plain',S,0,Y+1.1,.06,1.25,2.2,.12,0xf8f8f6,{skip:'Z'});B.quad('glass',mul(S,0,Y+1.35,.13),[[-.42,-.7,0],[.42,-.7,0],[.42,.7,0],[-.42,.7,0]],0x7d8c95);B.box('metal',S,.46,Y+1.05,.16,.04,.3,.05,0xb8b8b8);for(const s of[-1,1])B.box('plain',S,s*.72,Y+1.15,.05,.16,2.3,.12,GR,{skip:'Z'});
     const P=(x,y,z)=>V(x,y,z).applyMatrix4(S);for(const z of[1.46]){rod('metal',P(-1,Y+.9,z),P(1,Y+.9,z),.03,0xe8e8e6);rod('metal',P(1,Y+.9,z),P(3.1,.95,z),.03,0xe8e8e6);for(let i=0;i<5;i++)rod('metal',P(-1+i*.5,Y,z),P(-1+i*.5,Y+.9,z),.018,0xe8e8e6);for(let i=1;i<7;i++){const h=Y-i*.194;rod('metal',P(1+i*.3,h,z),P(1+i*.3,h+.9,z),.018,0xe8e8e6)}}rod('metal',P(-1,Y+.9,0),P(-1,Y+.9,1.46),.03,0xe8e8e6);
     const k=V(1,0,.75).applyMatrix4(S);solid(k.x,k.z,.8,2.05,ro,Y);const d=V(3.75,0,.75).applyMatrix4(S);doors.push({x:d.x,z:d.z,a:-Math.PI/2+ro,k:'can',n:'Can\'ın evi',s:0});lamps.push(V(d.x,3.1,d.z));B.box('bulb',S,0,Y+2.55,.14,.2,.22,.16,0xffffff)}
+  // ===== EVİN İÇ MEKÂNI (Ev_Planı_Gülhüyük.pdf fotoğraflarına birebir uygun) =====
+  {
+    const FY=1.55,CH=3.15,duv=0xf2f0eb,lam=0xc8a478,ser=0xd8c6a8,krm=0x6e1f2e;
+    const IN=mul(M,0,FY,0);
+    B.box('plain',IN,0,.04,0,W-.3,.08,D-.3,lam);
+    B.box('plain',IN,0,CH+.05,0,W-.3,.1,D-.3,0xf7f7f5);
+    const iw=(x,z,w,d,h=CH)=>{B.box('plain',IN,x,h/2,z,w,h,d,duv,{ao:1});kat(x,z,w/2,d/2,FY+h)};
+    iw(-1.2,-2.6,.12,4.2);
+    iw(-3.1,-.5,3.8,.12);
+    iw(0,1.6,.12,3.4);
+    iw(-2.6,1.6,2.8,.12);
+    iw(1.2,-2.8,.12,7.6);
+    iw(3.0,-1.0,3.6,.12);
+    {
+      const K0=mul(IN,2.4,0,4.2);
+      B.box('plain',K0,1.9,.45,0,.65,.9,4.2,0xf0eee8);
+      B.box('conc',K0,1.9,.92,0,.7,.05,4.25,0xcfcac0);
+      B.box('plain',K0,.2,.45,1.8,3.2,.9,.65,0xf0eee8);
+      B.box('conc',K0,.2,.92,1.8,3.25,.05,.7,0xcfcac0);
+      B.box('plain',K0,2.05,1.95,0,.38,.78,4.0,0xeeeae2);
+      B.box('glass',K0,1.85,1.95,-.6,.05,.62,1.2,0x4a4540);
+      B.box('plain',K0,.6,.43,1.8,.6,.85,.62,0xffffff);
+      B.box('plain',K0,-1.6,.95,-1.5,.75,1.9,.75,0xf7f7f5);
+      B.box('sign',mul(K0,-1.6,1.35,-1.11),0,0,0,.55,.2,.02,0xffffff,{uv:suv('MUTFAK'),skip:'xXyYZ'});
+      B.quad('plain',mul(K0,.2,.09,.1),[[-.9,0,1.5],[.9,0,1.5],[.9,0,-1.5],[-.9,0,-1.5]],krm);
+      lamps.push(V(.2,CH-.3,0).applyMatrix4(K0));B.box('bulb',K0,.2,CH-.2,0,.14,.18,.14,0xffffff);
+    }
+    {
+      const O0=mul(IN,-2.4,0,4.2);
+      B.quad('stone',mul(O0,0,.09,0),[[-2.2,0,2.4],[2.2,0,2.4],[2.2,0,-2.4],[-2.2,0,-2.4]],ser);
+      B.quad('plain',mul(O0,-.1,.1,0),[[-.55,0,2.0],[.55,0,2.0],[.55,0,-2.0],[-.55,0,-2.0]],0x2f3b4c);
+      B.box('metal',O0,1.65,.38,-.4,.6,.7,.75,0x22201e);
+      cyl('metal',O0,1.65,1.65,-.4,.07,2.0,0x282624);
+      rod('metal',V(1.65,2.6,-.4).applyMatrix4(O0),V(2.2,2.6,-.4).applyMatrix4(O0),.07,0x282624);
+      B.box('plain',O0,-1.85,1.9,-1.8,.42,.75,.32,0xf6f6f4);
+      B.box('glass',O0,-1.3,1.6,-2.28,1.35,.78,.06,0x1a2845);
+      B.box('plain',O0,1.1,.45,2.32,1.6,.6,.09,0xf4f4f2);
+      B.box('plain',O0,-.4,2.45,-2.32,.35,.35,.04,0xc8231c);
+      B.box('plain',O0,-1.55,.35,.2,.85,.45,2.4,0xb89668);
+      B.box('plain',O0,-1.95,.68,.2,.18,.55,2.4,0x8a3022);
+      B.box('plain',O0,.2,.35,1.85,2.2,.45,.85,0x9e3a2a);
+      B.box('plain',O0,2.26,1.05,1.05,.08,2.1,.9,0xf4f4f0);
+      lamps.push(V(0,CH-.3,0).applyMatrix4(O0));B.box('bulb',O0,0,CH-.2,0,.16,.18,.16,0xffffff);
+    }
+    {
+      const A0=mul(IN,-2.95,0,-2.6);
+      B.quad('plain',mul(A0,.9,.09,0),[[-.8,0,2.0],[.8,0,2.0],[.8,0,-2.0],[-.8,0,-2.0]],0x222224);
+      for(let i=0;i<5;i++)B.quad('plain',mul(A0,.9,.095,-1.5+i*.75),[[-.32,0,.32],[.32,0,.32],[.32,0,-.32],[-.32,0,-.32]],0xf0f0ee);
+      B.box('wood',A0,1.45,1.05,-1.1,.42,2.1,1.65,0x7a4224);
+      B.box('plain',A0,1.23,1.05,-1.5,.04,1.9,.55,0xeeeae2);
+    }
+    {
+      const Y0=mul(IN,3.0,0,-3.9);
+      B.box('plain',Y0,0,.32,-1.1,1.6,.5,2.0,0xf0eee8);
+      B.box('plain',Y0,0,.78,-2.1,1.65,.55,.08,0xf6f6f4);
+      B.box('wood',Y0,1.35,1.05,.6,.6,2.1,1.6,0x6e4e36);
+      B.box('plain',Y0,-1.15,.28,-1.85,.45,.5,.4,0x1f1d1b);
+      B.box('plain',Y0,-1.15,.42,.8,.5,.78,1.0,0xf6f6f4);
+      B.quad('plain',mul(Y0,-.2,.09,.4),[[-.5,0,1.1],[.5,0,1.1],[.5,0,-1.1],[-.5,0,-1.1]],0x6e2432);
+      lamps.push(V(0,CH-.3,0).applyMatrix4(Y0));B.box('bulb',Y0,0,CH-.2,0,.14,.18,.14,0xffffff);
+    }
+    {
+      const R0=mul(IN,3.0,0,.3);
+      B.box('plain',R0,.9,.3,-.4,1.3,.45,1.8,0xd9c2a8);
+      B.box('plain',R0,-.9,.35,.3,1.2,.45,1.6,0xc8a898);
+      cyl('plain',R0,.9,.62,.6,.35,.65,0xe0d0a0);
+      lamps.push(V(0,CH-.3,0).applyMatrix4(R0));B.box('bulb',R0,0,CH-.2,0,.14,.18,.14,0xffffff);
+    }
+  }
+
   // avlu: kilit taş yol, kırmızı desen, saksılar, bahçe toprağı
   const I=at(0,0),yz=(m,x,z,w,d,y,c,a=0,s=.5)=>B.quad(m,at(x,z,a,y),[[-w/2,0,d/2],[w/2,0,d/2],[w/2,0,-d/2],[-w/2,0,-d/2]],c,s);
   yz('walk',158.9,705.6,4.6,14.4,.035,0xe6e2da,ro);yz('walk',158.6,708.4,1.9,1.9,.05,0xc4664e,ro+Math.PI/4);yz('walk',158.6,703.2,1.6,1.6,.05,0xc4664e,ro+Math.PI/4);yz('plain',152,702,8.4,8,.03,0x6b4f36);
