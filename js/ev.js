@@ -2,7 +2,7 @@
 import * as T from 'three';import {EKLE} from './rooms.js';import * as LF from './life.js';import {I} from './hud.js';import {initSofra,sofraTick,sofraOda,sofraSaat,spotAile,spotVar,masaKur} from './sofra.js';
 let G,C,oda=null,ph=null,oT=0;const PI=Math.PI;
 // baba evi: altı kişilik gerçek sofra masası, sandalyeler, kaseler
-EKLE.can=R=>{R.rug(3.35,1.95,2.3,3,1,PI/2);R.table(3.35,1.95,1.9,.92,.75,0xa87344,{cl:0xf3ead6});for(const x of[2.9,3.8]){R.chair(x,1.25,0,0x8a5a34,0xb5472e);R.chair(x,2.65,PI,0x8a5a34,0xb5472e)}R.chair(4.56,1.95,-PI/2,0x8a5a34,0xb5472e);R.chair(2.14,1.95,PI/2,0x8a5a34,0xb5472e);masaKur(R,'can');for(const[x,z,r]of[[1.85,2.45,.62],[3.3,.86,.6]])R.spot(x,z,r,'Sofraya otur, ailece ye','',{fn:spotAile,var:spotVar})};
+EKLE.can=R=>{R.table(5.68,1.18,.96,1.92,.68,0x5c3a24,{cl:0xe8dfd0});masaKur(R,'can');for(const[x,z,r]of[[4.75,1.25,.75],[5.55,2.55,.75]])R.spot(x,z,r,'Sofraya otur, ailece ye','',{fn:spotAile,var:spotVar})};
 EKLE.koy=R=>{if(R.tip)return;masaKur(R,'koy');R.spot(2.05,2.35,.5,'Ev sahibiyle sofraya otur','',{fn:spotAile,var:spotVar})};
 EKLE.daire=R=>{if(!R.tip)masaKur(R,'koy',1)};
 export function initEv(g,c){G=g;C=c;G.ev.gun??=0;initSofra(g,c)}
