@@ -206,3 +206,5 @@ body:has(#phone:not([hidden])) #bGoz,body:has(#talk:not([hidden])) #bGoz{visibil
 #yonok{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;pointer-events:none}
 #yonok:before{content:"";position:absolute;left:-46px;top:-128px;width:92px;height:26px;border-top:10px solid #ff3d1f;border-radius:50%/100% 100% 0 0;filter:drop-shadow(0 0 5px rgba(216,49,31,.8))}
 body.opus #baski,body.opus #yonok{display:none}
+
+[data-set=car] #btns .pa{display:none;right:104px;bottom:150px;--b:58px}body.atesli[data-set=car] #btns .pa{display:grid}

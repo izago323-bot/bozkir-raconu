@@ -43,7 +43,7 @@ const svg=k=>{const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,
 // Başparmak altı: [ad, tuş, yer+sınıf, simge]. kv: yalnız kavgada, sl: silahı varsa, yv: araç yavaşken
 const SET={foot:[['Vur','hit','p0 m','vur'],['Koş','runT','pl','kos'],['Zıpla','jump','pt','zip'],['Tekme','kick','pd kv','tek'],['Koru','block','pf kv','koru'],['Silah','wheel','ph sl','sil']],
  gun:[['Ateş','hit','p0 m','sil'],['Koş','runT','pl','kos'],['Zıpla','jump','pt','zip'],['Nişan','aim','pd','nis'],['Doldur','block','pf','dol'],['Değiş','wheel','ph','hepsi']],
- car:[['Gaz','up','p0 g'],['Fren','dn','pl m'],['Nitro','run','pt','nitro'],['El freni','jump','pd','el'],['Korna','horn','pf','korna'],['İn','veh','ph yv','inn']],
+ car:[['Gaz','up','p0 g'],['Fren','dn','pl m'],['Nitro','run','pt','nitro'],['El freni','jump','pd','el'],['Korna','horn','pf','korna'],['Ateş','atc','pa','sil'],['İn','veh','ph yv','inn']],
  sofor:[['İn','veh','ph yv','inn']],
  boat:[['Gaz','up','p0 g'],['Geri','dn','pl m'],['Hızlan','run','pt','nitro'],['Korna','horn','pf','korna'],['İn','veh','ph yv','inn']],
  heli:[['Yüksel','jump','p0 g','zip'],['Alçal','block','pl','dal'],['Hızlı','run','pt','nitro'],['İn','veh','ph','inn']],
