@@ -106,7 +106,7 @@ function halay(G,s,d,end){const P=G.P,L=[],dur=22,bt=.56;for(let i=0;i<6;i++){co
   const done=()=>{HU.bar?.(null);G.isik=null;for(const p of L)p.remove();P.rig.setPose(null);P.rig.smile=0;AU.radio?.(-1);const m=Math.min(1500,d.hs*60);G.money+=m;toast('Takı parası +₺'+m);G.fx.confetti?.(P.x,P.y+2,P.z);end()};
   if(G.act)G.act((function*(){let dt=yield;while(tick(dt))dt=yield;done()})(),{loop:1,noskip:1});else done()}
 // ---------- yan işler ----------
-export const RACES=[{n:'Çarşı turu',fee:100,pay:450,p:[80,-160,Math.PI],pts:[[80,-80],[160,-80],[160,80],[0,80],[0,-80],[-80,-80],[-80,-160],[80,-160]]},{n:'D750 sprinti',fee:200,pay:900,p:[256,120,0],pts:[[256,220],[256,330],[256,440],[256,560],[264,560],[264,400],[264,220],[264,90]]},{n:'Tuz çemberi',fee:300,pay:1400,p:[-376,20,-Math.PI/2],pts:[[-480,-60],[-620,-150],[-780,-80],[-820,90],[-700,240],[-520,230],[-400,90]]}];
+export const RACES=[{n:'Çarşı turu',fee:100,pay:450,p:[80,-160,Math.PI],pts:[[80,-80],[160,-80],[160,80],[0,80],[0,0],[-63,-100],[-125,-200],[0,-200],[80,-160]]},{n:'D750 sprinti',fee:200,pay:900,p:[256,120,0],pts:[[256,220],[256,330],[256,440],[256,560],[264,560],[264,400],[264,220],[264,90]]},{n:'Tuz çemberi',fee:300,pay:1400,p:[-376,20,-Math.PI/2],pts:[[-480,-60],[-620,-150],[-780,-80],[-820,90],[-700,240],[-520,230],[-400,90]]}];
 export const SIDE=[
  {id:'taksi',n:'Taksicilik',x:'Bir taksiye bin, yolcu taşı. Hızlı ve hasarsız götürürsen bahşiş var.',p:[92,14],k:'taksi',lab:'Taksiciliğe başla'},
  {id:'dolmus',n:'Dolmuşçuluk',x:'Altı durak, sarsmadan sür. Konfor puanı parayı belirler.',p:[52,7],k:'dolmus',lab:'Dolmuş seferine başla'},

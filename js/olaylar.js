@@ -1,10 +1,10 @@
 // Sokak olayları ve 112: kapkaç, saldırı, kavga; ambulans, polis, jandarma ve itfaiye gerçekten yola çıkar, işini yapar, döner
-import * as T from 'three';import {adiff,damp,patch} from './util.js';import {nodes,edges,route,collide,GX,GZ} from './world.js';import {Car,cars} from './cars.js';import {Kit} from './yasam.js';import {jandarmaAraci} from './guvenlik.js';import {yelek,sapka,boya} from './sokak.js';import {vanSus} from './agir.js';import * as AU from './audio.js';
+import {yayaNokta} from './kocmerkez.js';import * as T from 'three';import {adiff,damp,patch} from './util.js';import {nodes,edges,route,collide,GX,GZ} from './world.js';import {Car,cars} from './cars.js';import {Kit} from './yasam.js';import {jandarmaAraci} from './guvenlik.js';import {yelek,sapka,boya} from './sokak.js';import {vanSus} from './agir.js';import * as AU from './audio.js';
 const R=Math.random,pick=a=>a[R()*a.length|0],hyp=Math.hypot,PI=Math.PI;let G,C,H,O=null,bek=95,E=[],sa=0;
 const kent=P=>Math.abs(P.x)<200&&Math.abs(P.z)<200,koy=P=>P.z>425&&P.z<800&&P.x>-330&&P.x<210;const GS=()=>GS.l??=edges.filter(e=>e.gul==1&&e.l>16);
 const git=(p,dt,x,z,v)=>{p.sit=0;return p.move(dt,x,z,v)},soz=(ad,t,p)=>{H.sub(ad,t,1.4+t.length*.055);if(p?.rig)p.rig.talk=1.5};
 // ---------- olayı kur ----------
-function yer(P){for(let t=0;t<16;t++){let x,z;if(kent(P)){const cx=pick(GX.slice(0,4))+40,cz=pick(GZ.slice(0,4))+40,u=(R()*2-1)*30;[x,z]=R()<.5?[cx+u,cz+(R()<.5?-33:33)]:[cx+(R()<.5?-33:33),cz+u]}else{const e=pick(GS()),a=nodes[e.a],k=2+R()*(e.l-4);x=a.x+e.dx*k-e.dz*(e.w/2-.7);z=a.z+e.dz*k+e.dx*(e.w/2-.7)}const d=hyp(x-P.x,z-P.z);if(d>16&&d<46&&!collide(x,z,.6).hit)return[x,z]}}
+function yer(P){for(let t=0;t<16;t++){let x,z;if(kent(P)){const cx=pick(GX.slice(0,4))+40,cz=pick(GZ.slice(0,4))+40,u=(R()*2-1)*30;[x,z]=R()<.5?[cx+u,cz+(R()<.5?-33:33)]:[cx+(R()<.5?-33:33),cz+u];if(cx<0&&cz<0)[x,z]=yayaNokta(R)}else{const e=pick(GS()),a=nodes[e.a],k=2+R()*(e.l-4);x=a.x+e.dx*k-e.dz*(e.w/2-.7);z=a.z+e.dz*k+e.dx*(e.w/2-.7)}const d=hyp(x-P.x,z-P.z);if(d>16&&d<46&&!collide(x,z,.6).hit)return[x,z]}}
 const kur=(k,x,z,n,o={})=>{const p=G.mkPed(k,x,z,R()*6,{name:n,...o});p.kis='sakin';p.up=1;return p};
 export function baslat(t){const P=G.P,q=yer(P);if(!q||O)return 0;const[x,z]=q;O={t,x,z,T:0,s:0,S:[],v:null,para:0};
   if(t=='kavga'){const a=kur('sivil',x,z,'Kavgacı'),b=kur('esnaf',x+1.3,z,'Kavgacı');O.S=[a,b];a.saldir(b);b.saldir(a);H.toast('Yakında iki kişi kavga ediyor. Araya gir ya da 112\'yi ara',5200)}

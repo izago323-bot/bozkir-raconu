@@ -1,5 +1,5 @@
 // Deniz araçları: ahşap balıkçı teknesi, jet ski; su fiziği, dümen suyu, iskeleler, yüzme
-import * as T from 'three';import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {kaldirim} from './kocmerkez.js';import * as T from 'three';import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {patch,canvasTex,clamp,lerp,damp,sm,adiff,TAU,U} from './util.js';import {height,collide,LAKE,SALT,ISL,adaUz,BS,BEACH,shoreX,solid} from './world.js';import * as PP from './people.js';import * as AU from './audio.js';
 const L3=(x,y,z)=>new T.Vector3(x,y,z).normalize(),WY=LAKE.y;let G=null,scene=null;
 // Oturuş/yüzüş pozları (people.js addPose verirse)
@@ -21,7 +21,7 @@ for(const[p,r]of PONT){DK.push([...p,-1.72]);DK.push(r)}
 export function deckY(x,z){let y=null;if(x>2000)return null;for(const d of DK)if(x>=d[0]&&x<=d[2]&&z>=d[1]&&z<=d[3]){const v=d[5]===undefined?d[4]:lerp(d[4],d[5],d[6]?(z-d[1])/(d[3]-d[1]):(x-d[0])/(d[2]-d[0]));if(y===null||v>y)y=v}
   if(BS.deck&&x>BS.deck[0]&&x<BS.deck[2]&&z>BS.deck[1]&&z<BS.deck[3])y=Math.max(y??-99,BS.deck[4]);if(x>324.5&&x<329.5&&z>-549.5&&z<-329)y=Math.max(y??-99,height(x,z)+.12);return y}
 // Yürünen zemin: arazi + kaldırım + iskele. py verilirse altından geçilen iskele sayılmaz
-export function floorY(x,z,py){let y=height(x,z);if(x>2000)return y;if(Math.abs(x)<160&&Math.abs(z)<160){const a=((x+160)%80+80)%80,b=((z+160)%80+80)%80;if(a>5.4&&a<74.6&&b>5.4&&b<74.6)y=.18}const d=deckY(x,z);return d!==null&&d>y&&!(py!==undefined&&py<d-1.05)?d:y}
+export function floorY(x,z,py){let y=height(x,z);if(x>2000)return y;if(kaldirim(x,z)>0)y=.18;const d=deckY(x,z);return d!==null&&d>y&&!(py!==undefined&&py<d-1.05)?d:y}
 export const depth=(x,z)=>x>2000?-9:WY-height(x,z);
 export const inWater=(x,z,py)=>{if(depth(x,z)<1.02||Math.hypot(x-LAKE.x,z-LAKE.z)>LAKE.r+60)return false;const d=deckY(x,z);return d===null||py!==undefined&&py<d-1.05};
 // Yüzme sınırı: şamandıra hattı, ada çevresi, iskele ve tekne yakını
