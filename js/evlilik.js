@@ -13,7 +13,7 @@ const AKRABA=/^(Leyla|Sevda|Umay|Elif|Zeynep|Eymen|Hatice|Döndü|Gül|Nine|teyz
 
 // Mevcut adlı yetişkin kadınlar. Alev ayrı menüde kalır, burada yalnızca eş adı için durur.
 const ESKI=[
-  {id:'gokce',ad:'Gökçe',model:'gokce',yer:'Cumhuriyet Meydanı',spk:'gokce',look:{body:'kot:#efe9df'},kis:'Muhabir, çocukluk arkadaşı. Lafını sakınmaz.',soz:['Haber yetişecek Can, ama bir çay içecek vaktim var.','Meydan bugün kalabalık, sen yine Uno\'yla mı geldin?','Annene selam söyle. Ben gazeteye dönüyorum.']},
+  {id:'gokce',ad:'Gökçe',model:'gokce',ozel:1,yer:'Cumhuriyet Meydanı',spk:'gokce',look:{body:'kot:#efe9df'},kis:'Muhabir, çocukluk arkadaşı. Lafını sakınmaz.',soz:['Haber yetişecek Can, ama bir çay içecek vaktim var.','Meydan bugün kalabalık, sen yine Uno\'yla mı geldin?','Annene selam söyle. Ben gazeteye dönüyorum.']},
   {id:'alev',ad:'Alev',model:'alev',yer:'Hastane ve kendi evi',ozel:1},
   {id:'buse',ad:'Kasiyer Buse',model:'melis',yer:'Bozkır Petrol market',spk:'f2',look:{body:'kot:#efe9df',sac:'gokce'},kis:'Kasada güler yüzlü, yolu tarif eder.',soz:['Kahve taze, istersen doldurayım.','Tuz Gölü bu saatte güzel olur.','Yolun açık olsun Can.']},
   {id:'seher',ad:'Veznedar Seher',model:'ayla',yer:'Banka',spk:'f3',look:{body:'ofis'},kis:'Dikkatli, işini ciddiye alır.',soz:['Kartını kimseye gösterme, tamam mı?','Öğleden sonra vezne daha sakin.','İşin bitince bir çay iç.']},
@@ -34,7 +34,7 @@ export const YENI=[
   {id:'ipek',ad:'İpek',model:'ayla',x:33.5,z:-36.2,a:.4,yer:'Cumhuriyet Meydanı',spk:'f3',look:{body:'midi:#3a5a78',sac:'defne',sacr:[.35,.22,.16]},kis:'Sakin, kitap okur, az konuşur.',soz:['Meydanda güvercinlere simit atanları izliyorum.','Bugün kütüphaneden iki kitap aldım.','Acele etme Can, çay soğumasın.','Akşam ezanından önce eve dönerim.']},
   {id:'burcu',ad:'Burcu',model:'defne',x:-44.2,z:48.6,a:-.6,yer:'Pazar yeri',spk:'f2',look:{body:'cicek',sac:'defne',sacr:[.55,.32,.18]},kis:'Çiçekçi, neşeli, herkese selam verir.',soz:['Karanfiller taze, kokla bak.','Pazar bugün bereketli.','Annene bir demet ayırayım mı?','Gül dikeni batar ama kokusu değer.']},
   {id:'ceren',ad:'Ceren',model:'melis',x:331.2,z:-444.8,a:1.2,yer:'Mavi Sahil Cafe',spk:'f4',look:{body:'kot:#c08a3a',sac:'melis',sacr:[.2,.14,.1]},kis:'Sahilde büyümüş, denizi anlatır.',soz:['Göl bugün çarşaf gibi.','Tost sıcak, otur istersen.','Akşam rüzgârı çıkınca içeri geçerim.','Uno\'nun sesini iskeleden duydum.']},
-  {id:'derya',ad:'Derya',model:'selda',x:16.4,z:4.2,a:0.2,yer:'Taş Fırın önü',spk:'f1',look:{body:'mont',sac:'selda',sacr:[.42,.28,.2]},kis:'Fotoğraf çeker, fırından sıcak ekmek alır.',soz:['Işık güzel, bir kare alayım.','Fırının önü sabahları en kalabalık yer.','Bu kasabada herkesin bir hikâyesi var.','Makinemi düşürme, rica ederim.']}
+  {id:'derya',ad:'Derya',model:'selda',x:40.1,z:73,a:.3,yer:'Taş Fırın önü',spk:'f1',look:{body:'mont',sac:'selda',sacr:[.42,.28,.2]},kis:'Fotoğraf çeker, fırından sıcak ekmek alır.',soz:['Işık güzel, bir kare alayım.','Fırının önü sabahları en kalabalık yer.','Bu kasabada herkesin bir hikâyesi var.','Makinemi düşürme, rica ederim.']}
 ];
 
 const HEP=[...ESKI,...YENI];

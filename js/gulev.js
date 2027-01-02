@@ -1,9 +1,10 @@
 // Gülhüyük'teki ev, ahırı, asma kemerli kapısı ve karşıdaki petrol (fotoğraflara bakılarak elle çizildi)
 import * as T from 'three';import {rampaSet} from './world.js';
 let kapiYap,kapiSol,kapiZ,kapiG,kapiA=0;
+// (kenarda park hâlindeki araba sayılmaz; kapı ağzındaki araba sayılır ki üstüne kapanmasın)
 // demir dış kapı: araba ya da oyuncu yaklaşınca sol duvar arkasına yana doğru kayarak açılır
 export function gulevKapiDunya(world,scene){if(!kapiYap)return;const g=new T.Group(),B=world.kit.B;kapiYap();B.flush(g,world.mats);g.traverse(o=>{o.matrixAutoUpdate=true});scene.add(g);kapiG=g}
-export function gulevKapiTick(dt,P,cars){if(!kapiG)return;const X=158,Z=kapiZ,yak=Math.hypot(P.x-X,P.z-Z)<7.5||cars.some(c=>c.hp>0&&Math.hypot(c.x-X,c.z-Z)<10);kapiA+=((yak?1:0)-kapiA)*Math.min(1,dt*2.4);kapiG.position.x=-kapiA*4.75;kapiSol.off=kapiA>.35;kapiG.visible=Math.hypot(P.x-X,P.z-Z)<260}
+export function gulevKapiTick(dt,P,cars){if(!kapiG)return;const X=158,Z=kapiZ,yak=Math.hypot(P.x-X,P.z-Z)<7.5||cars.some(c=>{const d=Math.hypot(c.x-X,c.z-Z);return d<3.6||c.hp>0&&c.mode!='park'&&d<10});kapiA+=((yak?1:0)-kapiA)*Math.min(1,dt*2.4);kapiG.position.x=-kapiA*4.75;kapiSol.off=kapiA>.35;kapiG.visible=Math.hypot(P.x-X,P.z-Z)<260}
 export function gulevKur({B,at,mul,cyl,rod,hip,solar,solid,tree,doors,pumps,parking,lamps,sb,suv,G,flag,binada,onRoad}){
   const V=(x,y,z)=>new T.Vector3(x,y,z),BY=0xf4f3ef,GR=0x5a6067,TB=0x858b91,BO=0x7a1f22,W=10,D=14,H=5.1,ro=-.05,cx=166.1,cz=705.6,M=at(cx,cz,ro);
   const loc=(x,z)=>{const p=V(x,0,z).applyMatrix4(M);return[p.x,p.z]},kat=(x,z,hw,hd,h,o)=>{const p=loc(x,z);solid(p[0],p[1],hw,hd,ro,h,o)};
