@@ -1,6 +1,6 @@
 // Görsel katman: sokak lambası ışık havuzu ve huzmesi, vitrin ışığı, diken, taş, uçuşan yaprak ve toz, savrulan çalı, köy önü eşyası, duvar dibi otu, lastik izi, su sıçratması
 import * as T from 'three';import {U,patch,canvasTex,clamp,lerp,damp,sm,rng,tx,AYAR} from './util.js';import {height,lamps,doors,boxes,onRoad,collide,edges,nodes} from './world.js';import {kaldirim} from './kocmerkez.js';import {cars} from './cars.js';import {Kit} from './yasam.js';
-let G,sc,K=null,hafif=0;const PI=Math.PI,TAU=PI*2,O=new T.Object3D(),C=new T.Color,R=Math.random,S=2400;
+let G,sc,K=null,hafif=0;const PI=Math.PI,TAU=PI*2,O=new T.Object3D(),C=new T.Color,R=Math.random,S=1800;
 const yerY=(x,z)=>height(x,z)+.18*kaldirim(x,z);
 const gece={value:0},puslu={value:0},ruz={value:0};
 export const YO={};

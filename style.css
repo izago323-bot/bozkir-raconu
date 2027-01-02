@@ -112,7 +112,7 @@ body:has(#phone:not([hidden])) :is(#btns,#mini,#zone,#topb){visibility:hidden}
 .touch #topb{display:none}.touch #mm{width:100px;top:calc(10px + var(--st))}.touch #zone{font-size:14px;margin-top:2px}.touch #money{font-size:22px}.touch #clock{font-size:16px}
 .touch #task{top:calc(42px + var(--st));width:fit-content;max-width:min(250px,36cqw);padding:6px 11px 7px;background:rgba(20,13,10,.46);border-radius:6px;font-size:16px;line-height:1.2;text-shadow:0 1px 2px #000}.touch #task b{font-size:15px}.touch #task.az b{display:none}.touch #task.az p,.touch #task.az small{display:inline}.touch #task.az small:before{content:" "}.touch #task.az{background:rgba(20,13,10,.34);padding:4px 10px 5px;font-size:15px}
 .touch:has(#mm.sq) #task{top:calc(66px + var(--st))}
-.touch #speed{bottom:auto;top:calc(6px + var(--st));right:calc(176px + var(--sr));width:92px}
+.touch #speed{bottom:auto;top:calc(6px + var(--st));right:calc(230px + var(--sr));width:92px}
 .touch #needs{bottom:auto;left:auto;top:calc(64px + var(--st));right:calc(130px + var(--sr));flex-direction:column;gap:5px}.touch #needs div{width:30px;height:30px}.touch #needs span{width:24px;height:24px}.touch #needs svg{width:15px;height:15px}.touch #needs .hi{display:none}
 .touch #pop{bottom:auto;top:calc(152px + var(--st));right:calc(16px + var(--sr));font-size:23px}.touch #pop small{font-size:16px;margin-top:1px}
 .touch #prm,.touch #act{left:calc(158px + var(--sl));right:calc(210px + var(--sr));bottom:calc(14px + var(--sb));translate:none;max-width:none}.touch #prm{flex-flow:row wrap-reverse;justify-content:center;gap:6px}.touch #prm button{min-height:44px;font-size:17px;padding:0 15px;max-width:100%;border-radius:22px}.touch[data-set=car] #prm,.touch[data-set=boat] #prm{right:calc(228px + var(--sr))}

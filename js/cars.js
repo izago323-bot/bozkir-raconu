@@ -215,7 +215,7 @@ export class Car{
     if(vn<0){const e=vn<-3?1.2:1.01;this.vx-=nx*vn*e;this.vz-=nz*vn*e;
       // sürtünme darbeyle orantılı: sıyırınca kayar, yapışmaz
       const tx=-nz,tz=nx,vt=this.vx*tx+this.vz*tz,q=Math.sign(vt)*Math.min(Math.abs(vt),-vn*.08+1.1*dt);this.vx-=tx*q;this.vz-=tz*q;if(vn<-3)savrul(this,-nx*vn*e,-nz*vn*e,t);
-      if(vn<-4&&!(this.hsT>0)){this.hsT=.3;if(vn<-5.5)this.hp-=(-vn-4.6)*1.9*(this.arm||1);this.darbe?.(this,px-nx*r,pz-nz*r,nx,nz,-vn);fx?.(px-nx*r,this.y+.6,pz-nz*r,-vn,this)}}
+      if(vn<-4&&!(this.hsT>0)){this.hsT=.3;if(vn<-5.5)this.hp-=((-vn-4.6)*1.9+Math.max(0,-vn-13)**2*.24)*(this.arm||1);this.darbe?.(this,px-nx*r,pz-nz*r,nx,nz,-vn);fx?.(px-nx*r,this.y+.6,pz-nz*r,-vn,this)}}
     // burun duvar boyunca döner
     if(t&&this.gT_!==undefined){const go=t>0?this.gT_>0||vf>1:this.gT_<0||vf<-1,k=t>0?hd:-hd;if(go&&k>.06)this.a+=clamp(lv*2.4+(this.dS||0)*(t>0?.9:-.9),-1.7,1.7)*Math.sign(t)*Math.min(1,.45+Math.abs(vf)*.12)*dt}}}
   // y: zemin düzlemi (4 tekerlek); gövde yaylı, tekerlekler tek tek yere basar

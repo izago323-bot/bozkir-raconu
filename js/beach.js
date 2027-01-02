@@ -1,6 +1,6 @@
 // Sahil hayatı: güneşlenenler, yüzenler, voleybol, kafe, garson, cankurtaran, gezenler, sohbet edenler; akşam ateş başı. Mera Adası kıyısında birkaç misafir
 // Uzaktakiler pişmiş tek parça model (1 çizim), yaklaşınca aynı yerde gerçek Ped olur (vurulur, konuşur); ikisi arasındaki geçiş kareler arasına yayılır
-import * as T from 'three';import {canvasTex,patch,clamp,damp,adiff,TAU,U} from './util.js';import {height,collide,lamps,BS,BEACH,shoreX,LAKE,ISL} from './world.js';import {wave,ripple,depth,floorY} from './boats.js';import {prop} from './props.js';import {hold,makePerson,addPose} from './people.js';import * as AU from './audio.js';
+import * as T from 'three';import {canvasTex,patch,clamp,damp,adiff,TAU,U} from './util.js';import {height,collide,lamps,BS,BEACH,shoreX,LAKE,ISL} from './world.js';import {wave,ripple,depth,floorY} from './boats.js';import {prop} from './props.js';import {hold,makePerson,addPose,halkBoya} from './people.js';import * as AU from './audio.js';
 const R=Math.random,pick=a=>a[R()*a.length|0],H=Math.hypot,PI=Math.PI,K=['sivil','ayla','esnaf','defne','melis','ciftci','selda'],HUB=-455,RY=38,RU=45;let G,S,ball=null,bs=null,guard=null;
 const n3=(x,y,z)=>new T.Vector3(x,y,z).normalize();
 // kumda oturuş (dizler yukarıda / geriye yaslanmış / bağdaş) ve fotoğraf çekme
@@ -14,8 +14,8 @@ addPose('foto',{hy:1,hd:[.06,0,0],LA:n3(.16,-.28,.8),LF:n3(-.3,.85,.5),RA:n3(-.1
 // ---------- pişmiş uzak model ----------
 // Tür başına bir kez sadeleştirilen, kemik ağırlıklı kalıp (~3,4 cm ızgara). Poz pişirmek kalıptan ~1 ms sürer. (people.js bakePerson kadınların kemiğe takılı başını atlıyor, onun için ayrı)
 const KAL={},GEO={},HC=.037,LIN=Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});let MT=null,bos0=null,isler=[],pb=0;
-const MAYO={ayla:'#1d3557',defne:'#8a2230',melis:'#d8982c',selda:'#2f5a55'},plajG=k=>MAYO[k]?{body:'mayo:'+MAYO[k]}:undefined;
-function*kalip(k){const g=makePerson(k,plajG(k));g.root.updateMatrixWorld(true);yield;const ms=[];g.root.traverse(m=>{if(!m.isMesh||/_(lash|eye)/.test(m.name))return;let v=m;while(v&&v.visible)v=v.parent;if(!v)ms.push(m)});
+const MAYO={ayla:'#1d3557',defne:'#8a2230',melis:'#d8982c',selda:'#2f5a55'},SORT={sivil:'#24506e',esnaf:'#8a3a2a',ciftci:'#3f6a48'},plajG=k=>MAYO[k]?{body:'mayo:'+MAYO[k]}:undefined;
+function*kalip(k){const er=!MAYO[k]&&!/^(umay|eymen|ogul|cinar)/.test(k),g=makePerson(er?'h:p1':k,plajG(k));if(er)halkBoya({rig:g},SORT[k]||'#2f5a7a');g.root.updateMatrixWorld(true);yield;const ms=[];g.root.traverse(m=>{if(!m.isMesh||/_(lash|eye)/.test(m.name))return;let v=m;while(v&&v.visible)v=v.parent;if(!v)ms.push(m)});
   const cv=document.createElement('canvas');cv.width=cv.height=256;const cx=cv.getContext('2d',{willReadFrequently:true}),map=new Map,cn=[],sp=[],sc=[],tri=[],parts=[],SL=[],A=new T.Matrix4;
   for(const m of ms){const g2=m.geometry,p=g2.attributes.position,u=g2.attributes.uv,ix=g2.index,n=p.count,co=m.material.color,mp=m.material.map,W=new Float32Array(n*3),id=new Int32Array(n),sk=m.isSkinnedMesh;let px=null;if(mp?.image&&u){try{cx.clearRect(0,0,256,256);cx.drawImage(mp.image,0,0,256,256);px=cx.getImageData(0,0,256,256).data}catch{}yield}
     const s0=SL.length,MM=[];for(const[b,o]of(sk?m.skeleton.bones:[null]).entries()){SL.push([m,sk?b:-1]);MM.push(slot(m,sk?b:-1,A).elements.slice())}const J=g2.attributes.skinIndex,Q=g2.attributes.skinWeight;

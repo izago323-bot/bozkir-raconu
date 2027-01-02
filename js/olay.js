@@ -3,9 +3,10 @@ import * as T from 'three';import {U,clamp,patch,canvasTex,rng,damp} from './uti
 const {w,snd,need,sitAt}=EVX,R=Math.random,pick=a=>a[R()*a.length|0],PI=Math.PI;let G,C,H;
 // ---------- nezaret odası ----------
 EKODA.nezaret=()=>{const Q=new Room(),H0=2.9,ow={h:H0,t:.22,c:0xc9cfc8,cu:0x5a7a6a};Q.name='karakol';Q.floor('tile',-4,-3,4,3,0xb9bdb6,.6);Q.ceil(-4,-3,4,3,H0);
-  Q.wall(-4,3,4,3,{...ow,in:-1,op:[[6.6,1,0,2.1,'exit']]});Q.wall(-4,-3,4,-3,{...ow,in:1,op:[[2,.9,1.9,2.4,'win']]});Q.wall(-4,-3,-4,3,ow);Q.wall(4,-3,4,3,ow);
+  Q.wall(-4,3,4,3,{...ow,in:-1,op:[[6.6,1,0,2.1,'exit']]});Q.wall(-4,-3,4,-3,{...ow,in:1});Q.wall(-4,-3,-4,3,ow);Q.wall(4,-3,4,3,ow);
   // demir parmaklık: solda hücre
   const M=Q.at(.4,0,0,PI/2);for(let i=0;i<=30;i++){const x=-3+i*.2;if(x>.5&&x<1.4)continue;Q.cyl(M,'chrome',x,1.2,0,.016,2.4,0x5a6064)}for(const y of[.1,1.2,2.4])Q.bx(M,'metal',0,y,0,6,.05,.05,0x4a5054);for(const x of[.5,1.4])Q.bx(M,'metal',x,1.2,0,.06,2.4,.06,0x3a4044);for(let i=1;i<5;i++)Q.cyl(M,'chrome',.5+i*.18,1.2,.02,.014,2.3,0x8a9094);Q.sol(.4,0,.08,3,0,2.4);
+  {const W=Q.at(-2.2,2.12,-2.87);Q.bx(W,'plain',0,0,0,1.06,.6,.03,0x8e9590);Q.bx(W,'lampon',0,0,.012,.94,.48,.02,0xb9cfdd);for(let i=0;i<7;i++)Q.cyl(W,'chrome',-.42+i*.14,0,.05,.013,.56,0x3a4044);for(const y of[-.27,.27])Q.bx(W,'metal',0,y,.05,1.04,.035,.035,0x3a4044)}
   Q.box('wood',-2.2,.42,-2.62,3.2,.08,.5,0x8a6a48);Q.box('metal',-3.5,.2,-2.62,.06,.4,.4,0x4a5054);Q.box('metal',-.9,.2,-2.62,.06,.4,.4,0x4a5054);Q.sol(-2.2,-2.62,1.6,.25,0,.5);
   Q.table(2.4,-1.3,1.5,.75,.76,0x6a4a30,{});{const m=Q.at(2.4,.77,-1.3);Q.bx(m,'plain',-.4,.02,.05,.3,.03,.22,0xf6f1e4);Q.bx(m,'gloss',.35,.16,-.1,.4,.28,.03,0x15171a);Q.tea(m,0,0,.1)}Q.chair(2.4,-2.1,0,0x3a3a3c,0x2b2d30);Q.art(2.4,1.9,-2.88,0,.8,.55,3);Q.plant(3.6,2.5,1);
   Q.lampC(-1.8,0,H0,9,'#e8f0ff',0);Q.lampC(2.4,0,H0,12,'#fff0d8',1);Q.man('polis',2.4,-2.02,0,{name:'Komiser',sit:-.43,pose:'sit',chat:['İfadeni aldık, bir daha görmeyeyim seni.'],spk:'polis'});
