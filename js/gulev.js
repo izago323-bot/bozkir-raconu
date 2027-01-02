@@ -28,8 +28,8 @@ export function gulevKur({B,at,mul,cyl,rod,hip,solar,solid,tree,doors,pumps,park
   for(let i=0;i<7;i++)B.box('plain',at(152,698.8+i*1.05),0,.06,0,7.8,.13,.5,0x5c4229);
   for(let i=0;i<7;i++){const x=156.3,z=700.4+i*1.1,Q=at(x,z);cyl('stone',Q,0,.16,0,.19,.32,0xb5603c);cyl('leafy',Q,0,.46,0,.24,.36,i%2?0x4f8a3a:0x3f7a34,'sph');if(i%2)for(let k=0;k<4;k++){sb(1);cyl('plain',Q,Math.cos(k*1.7)*.16,.58,Math.sin(k*1.7)*.16,.05,.09,[0xd8432f,0xf2efe8,0xe9a0b8][i%3],'sph')}}
   // paslı çardak, üstünde asma
-  for(const x of[156.8,160.2])for(const z of[704.8,709.2])cyl('metal',I,x,1.25,z,.04,2.5,0x5e3528);for(const z of[704.8,707,709.2])rod('metal',V(156.8,2.5,z),V(160.2,2.5,z),.035,0x5e3528);for(const x of[156.8,158.5,160.2])rod('metal',V(x,2.5,704.8),V(x,2.5,709.2),.035,0x5e3528);
-  for(let i=0;i<11;i++)B.geo('leafy',G.sp,at(157+(i*.618%1)*3,705+(i*.38%1)*4,i,2.62).multiply(new T.Matrix4().makeScale(.55,.2,.55)),0x5a8a3c);
+  for(const x of[156.8,158.4])for(const z of[707,709.2])cyl('metal',I,x,1.25,z,.04,2.5,0x5e3528);for(const z of[707,708.1,709.2])rod('metal',V(156.8,2.5,z),V(158.4,2.5,z),.035,0x5e3528);for(const x of[156.8,157.6,158.4])rod('metal',V(x,2.5,707),V(x,2.5,709.2),.035,0x5e3528);
+  for(let i=0;i<11;i++)B.geo('leafy',G.sp,at(157+(i*.618%1)*1.4,707+(i*.38%1)*1.9,i,2.62).multiply(new T.Matrix4().makeScale(.55,.2,.55)),0x5a8a3c);
   // bahçe duvarı, beyaz kalpli kapı: sağ kanat aralık durur ki içeri girilsin
   const Z=713.1,KW=(x0,x1,h,c)=>{B.box('plaster',at((x0+x1)/2,Z),0,h/2,0,x1-x0,h,.28,c,{ao:1});B.box('conc',at((x0+x1)/2,Z),0,h+.04,0,x1-x0+.04,.08,.36,0xc9c2b4);solid((x0+x1)/2,Z,(x1-x0)/2,.15,0,h)};KW(147,155.6,1.75,0xe2d9c8);B.box('plain',at(160.65,Z),0,.95,0,.5,1.9,.4,BY);B.box('plain',at(160.65,Z),0,.55,0,.54,1.1,.44,TB);solid(160.65,Z,.26,.2,0,1.9);
   B.box('plaster',at(147.1,702),0,.7,0,.24,1.4,9.4,0xe2d9c8);solid(147.1,702,.14,4.7,0,1.4);B.box('plaster',at(154,697.4),0,.7,0,14,1.4,.24,0xe2d9c8);solid(154,697.4,7,.14,0,1.4);
