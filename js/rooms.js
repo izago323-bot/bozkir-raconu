@@ -139,8 +139,8 @@ function canEv(){const R=new Room(0),H=2.85,PI=Math.PI,W=(...a)=>R.wall(...a),du
   // dış duvarlar
   const ow={h:H,t:.24,c:duv,sk:0xc9a57a,cu:0};
   W(-6.0,6.2,-2.55,6.2,{...ow,in:-1,op:[[1.7,.85,1.45,2.15,'win']]}); // banyo güney
-  W(5.65,6.2,7.4,6.2,{...ow,in:-1,op:[[0.85,1.02,0,2.12,'kapali']]}); // kış odası güney-doğu (GİRİŞ KAPISI)
-  W(7.4,-1.0,7.4,6.2,{...ow,in:-1,op:[[2.2,2.1,.85,2.3,'win'],[4.9,2.1,.85,2.3,'win']]}); // kış odası doğu
+  W(5.65,6.2,7.4,6.2,{...ow,in:-1}); // kış odası güney-doğu
+  W(7.4,-1.0,7.4,6.2,{...ow,in:-1,op:[[2.2,2.1,.85,2.3,'win'],[4.5,1.8,.85,2.3,'win'],[6.35,1.02,0,2.12,'kapali']]}); // kış odası doğu (GİRİŞ KAPISI)
   W(2.5,-1.0,7.4,-1.0,{...ow,in:1,op:[[3.05,1.65,.85,2.15,'win']]}); // kış odası kuzey
   W(2.5,-2.6,2.5,-1.0,{...ow,in:-1}); // hol-kış odası kuzey bağlantı
   W(2.5,-2.6,4.9,-2.6,{...ow,in:-1}); // küçük salon güney-doğu
@@ -165,9 +165,9 @@ function canEv(){const R=new Room(0),H=2.85,PI=Math.PI,W=(...a)=>R.wall(...a),du
   W(-6.0,1.4,-2.55,1.4,{...iw,wm:'tile',wn:0xd8d0d2,wh:2.4,op:[[2.45,.96,0,2.06,'arch']]}); // ıslak hol / banyo bölmesi (giriş tuvalet tarafından)
   W(-4.5,-0.6,-4.5,1.4,{...iw,wm:'tile',wn:0xd8d0d2,wh:2.4});
   W(-4.5,-0.6,-2.55,-0.6,{...iw,op:[[0.98,.92,0,2.06,'arch']]});
-  // === 1. İLK DIŞ GİRİŞ (KIŞ ODASI GÜNEY-DOĞU — ortada TV, sağda Mutfak kapısı) ===
-  {const G0=R.at(6.50,0,6.14,PI);R.bx(G0,'gloss',0,1.06,0,.98,2.12,.06,0xd2d7d3);R.bx(G0,'gloss',0,.7,0,.8,1.1,.07,0xc0c6c2);R.bx(G0,'gloss',0,1.62,0,.74,.46,.072,0x262c32);R.bx(G0,'chrome',.34,1,.055,.11,.022,.022,0xd4d8da)}
-  R.spot(6.50,5.55,.85,'Dışarı çık','cik',{exit:1});R.entry=[...R.w(6.50,5.05),PI];R.spot(5.78,5.85,.45,'Işıkları aç / kapat','isik');
+  // === 1. İLK DIŞ GİRİŞ (KIŞ ODASI SOL/DOĞU DUVARI — güney duvarda TV ve Mutfak kapısı) ===
+  {const G0=R.at(7.34,0,5.35,-PI/2);R.bx(G0,'gloss',0,1.06,0,.98,2.12,.06,0xd2d7d3);R.bx(G0,'gloss',0,.7,0,.8,1.1,.07,0xc0c6c2);R.bx(G0,'gloss',0,1.62,0,.74,.46,.072,0x262c32);R.bx(G0,'chrome',.34,1,.055,.11,.022,.022,0xd4d8da)}
+  R.spot(6.72,5.35,.85,'Dışarı çık','cik',{exit:1});R.entry=[...R.w(6.25,5.35),-PI/2];R.spot(6.15,5.85,.45,'Işıkları aç / kapat','isik');
   const tvKis=R.tv(5.05,1.48,6.06,PI,1.15);
   R.spot(5.05,4.9,.75,'Kış odası televizyonu','tv',{p:[5.55,-.22,0,.44],tv:tvKis});
   // === 1B. ORTA HOL & VESTİYER (Fotoğraf 5 & 9 — kış odasından kalpli kapıyla girilir) ===
@@ -254,8 +254,8 @@ function canEv(){const R=new Room(0),H=2.85,PI=Math.PI,W=(...a)=>R.wall(...a),du
   // Osmanlı arması & Türk bayrağı üçlü tablo (duvar yüzeyi z=-0.88 önünde)
   {const M=R.at(5.55,2.48,-.85);K.B.quad('gulArma',M,[[-.625,-.23,0],[.625,-.23,0],[.625,.23,0],[-.625,.23,0]],0xffffff,1,[0,0,1,1])}
   // stor perde ruloları ve doğu peteği
-  for(const z of[1.2,3.9])R.rb(R.at(7.24,2.32,z),'fabric',0,0,0,.09,.09,2.15,0xd8ceb8,.04);
-  petek(7.22,3.9,-PI/2,1.25);
+  R.rb(R.at(7.24,2.32,1.2),'fabric',0,0,0,.09,.09,2.15,0xd8ceb8,.04);R.rb(R.at(7.24,2.32,3.5),'fabric',0,0,0,.09,.09,1.85,0xd8ceb8,.04);
+  petek(7.22,3.5,-PI/2,1.25);
   // U şeklinde 3 kanepe (sobanın kuzeyinde sol çiçekli, PVC pencere önünde bej, sağda yemek kanepesi)
   R.sofa(3.14,.28,PI/2,2.05,0xc8b4a0,{p:0xd8cfc0,eski:1});R.rb(R.at(3.14,0,.28,PI/2),'fabric',-.82,.44,.22,.42,.42,.44,0x9e1b22,.05);R.rb(R.at(3.14,0,.28,PI/2),'fabric',.08,.72,-.22,1.5,.32,.14,0xa44642,.04);
   R.sofa(5.55,-.38,0,2.18,0xcfc6b2,{p:0xe4dcc8,eski:1});
