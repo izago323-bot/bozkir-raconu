@@ -77,9 +77,9 @@ export class Sky{
     this.sun.color.copy(this.u.sunC.value);this.sun.intensity=lerp(A.si,B.si,t)*(1-ov*.75)*lerp(1.14,1,night);
     this.exposure=lerp(A.x,B.x,t);
     this.hemi.color.copy(this.zen).lerp(this.hor,.55);this.hemi.groundColor.set('#a48a66').multiplyScalar(lerp(1,.3,night));this.hemi.intensity=lerp(A.hi,B.hi,t)*lerp(.68,.9,Math.max(night,ov*.7))*(1+night*1.1);
-    if(this.in){const d=this.in.dark;this.hemi.intensity=d?2.3:this.hemi.intensity*.42;if(d)this.hemi.color.set('#a29ab4');this.exposure=d?1.35:this.exposure*lerp(1.45,.9,night);this.hemi.groundColor.set(d?'#8a7078':'#a08a70')}this.scene.fog.color.copy(this.hor);this.scene.fog.density=lerp(.00115,.0034,Math.max(ov*.55,this.rain*.7));if(this.in)this.scene.fog.density=0;
+    if(this.in){const d=this.in.dark;this.hemi.intensity=d?2.3:this.hemi.intensity*.42;if(d)this.hemi.color.set('#a29ab4');this.exposure=d?1.35:this.exposure*lerp(1.45,.9,night);this.hemi.groundColor.set(d?'#8a7078':'#a08a70')}this.scene.fog.color.copy(this.hor);this.scene.fog.density=lerp(.00115,.0034,Math.max(ov*.55,this.rain*.7));if(this.in)this.scene.fog.density=0;this.yon=null;this.in?.isik?.(this);
     // Gölge kamerası: titremesin diye doku adımına yasla
-    const d=this.sun,ld=new T.Vector3(L.x,Math.max(L.y,.16),L.z).normalize(),st=this.R*2/d.shadow.mapSize.x*4;
+    const d=this.sun,LY=this.yon||L,ld=new T.Vector3(LY.x,Math.max(LY.y,.16),LY.z).normalize(),st=this.R*2/d.shadow.mapSize.x*4;
     d.target.position.set(Math.round(focus.x/st)*st,focus.y,Math.round(focus.z/st)*st);d.position.copy(d.target.position).addScaledVector(ld,200);
     this.rainU.a.value=this.rain;this.rainM.visible=this.rain>.02&&!this.in;
     if(Math.abs(this.hour-this.lastEnv)>.09||Math.abs(ov-(this.lastOv||0))>.12){this.lastEnv=this.hour;this.lastOv=ov;this.u.env.value=1;const old=this.rt;this.rt=this.pm.fromScene(this.envScene,0,.1,50);this.scene.environment=this.rt.texture;this.u.env.value=0;old?.dispose();this.scene.environmentIntensity=this.in?(this.in.dark?.22:.42):.85}

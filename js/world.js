@@ -86,7 +86,7 @@ class Batch{
 export const TURBIN=[[430,-130],[520,-60],[610,20],[640,-150],[-120,-420],[-40,-500],[150,-490],[560,560],[420,600]];
 // kanat: kökte geniş, uca doğru incelen ve burulan profil
 const kanat=()=>{const g=new T.BoxGeometry(1,25,1,2,9,1).translate(0,13.3,0),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),u=(y-.8)/25,w=u<.16?.9+u*7.5:2.1*(1-(u-.16)/.84*.82),x=p.getX(i),z=p.getZ(i)*(u<.1?.8:.42*(1-u)+.07)*(1-Math.abs(x)*.9),b=.28*(1-u),X=x*w+.18*w;p.setXYZ(i,X*Math.cos(b)-z*Math.sin(b),y,X*Math.sin(b)+z*Math.cos(b))}g.computeVertexNormals();return g};
-export const BOS=[[-176,616,-154.6,631.6],[-157,549,-146,580],[208,686,233,711],[141,698,161,713],[138,684,155,706]];const bos=(x,z)=>BOS.some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3]);
+export const BOS=[[299,-13,323,20],[-176,616,-154.6,631.6],[-157,549,-146,580],[208,686,233,711],[141,698,161,713],[138,684,155,706]];const bos=(x,z)=>BOS.some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3]);
 const YAR=new T.SphereGeometry(1,7,5);export const lamps=[],npcSpots=[],parking=[];export const BS={seat:[],bed:[],towel:[],shower:[]};
 const at=(x,z,r=0,y=0)=>new T.Matrix4().makeRotationY(r).setPosition(x,y,z),mul=(M,x,y,z,r=0)=>M.clone().multiply(at(x,z,r,y));
 

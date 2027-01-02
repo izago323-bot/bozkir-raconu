@@ -1,6 +1,6 @@
 // Arabanın altı ve tabanı: içeride hali, kauçuk paspas, şaft tüneli; altta karter, egzoz hattı, şaft, dingil, depo, kirişler.
 // Egzoz dumanı da burada: her aracın boru yeri, dumanının rengi ve yoğunluğu ayrı.
-import * as T from 'three';import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import * as T from 'three';import {KOL,PAS} from './ic.js';import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 const R=Math.random,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const ni=(g,c)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count;if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));const C=new T.Color(c),a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([C.r,C.g,C.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));for(const k of Object.keys(g.attributes))if(!/^(position|normal|uv|color)$/.test(k))g.deleteAttribute(k);return g};
 const bx=(w,h,d,x,y,z,c)=>ni(new T.BoxGeometry(w,h,d).translate(x,y,z),c);
@@ -11,8 +11,8 @@ const boru=(L,r,c)=>ni(new T.TubeGeometry(new T.CatmullRomCurve3(L.map(p=>new T.
 function zemin(g,x,z,y0){const p=g.attributes.position.array;let b=-9;for(let i=0;i<p.length;i+=9){const ax=p[i],az=p[i+2],bx_=p[i+3],bz=p[i+5],cx=p[i+6],cz=p[i+8],d=(bz-cz)*(ax-cx)+(cx-bx_)*(az-cz);if(Math.abs(d)<1e-8)continue;const u=((bz-cz)*(x-cx)+(cx-bx_)*(z-cz))/d,v=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/d;if(u<0||v<0||u+v>1)continue;const y=u*p[i+1]+v*p[i+4]+(1-u-v)*p[i+7];if(y<y0&&y>b)b=y}return b}
 const ARKA=/^(sahin|dogan|kartal|taksi|polis|bavyera|makam|cip|poyraz)$/;
 export const hali=c=>'#'+new T.Color(c).lerp(new T.Color('#2b2a29'),.66).getHexString();
-function paspas(o,g,s,x,z0,z1,w,y0,c){const z=(z0+z1)/2;let l=z1-z0;const y=zemin(g,x,z,y0);if(y<-1)return;for(const q of[-1,1])while(l>.24&&Math.abs(zemin(g,x,z+q*l/2,y0)-y)>.02)l-=.04;const Y=y+.008;o.push(yb(w,.016,l,x,Y,z,c,.006));const u='#55534f';for(const q of[-1,1])o.push(bx(.012,.008,l-.05,x+q*(w/2-.025),Y+.01,z,u),bx(w-.04,.008,.012,x,Y+.01,z+q*(l/2-.025),u));const n=Math.max(4,(l-.12)/.045|0);for(let i=0;i<n;i++)o.push(bx(w-.1,.007,.012,x,Y+.01,z-l/2+.06+(l-.12)*(i+.5)/n,'#2d2c2b'));return y}
-export function altKat(k,s,r){if(!r||!r.trimO||s.moto||s.tractor||s.boat||r.alt)return r;const o=[],W=s.W,agir=s.W>1.95&&!/^(cip|poyraz)$/.test(k),van=/^(dolmus|ambulans|cevik)$/.test(k),sx=s.seat[0]||s.ic?.[0]||.4,g=r.trimO,wf=s.wb[0],wb=s.wb[1],hip=(agir?s.belt-.6:s.belt-.5);
+function paspas(o,g,s,x,z0,z1,w,y0,c){const z=(z0+z1)/2;let l=z1-z0;const y=zemin(g,x,z,y0);if(y<-1)return;for(const q of[-1,1])while(l>.24&&Math.abs(zemin(g,x,z+q*l/2,y0)-y)>.02)l-=.04;const Y=y+.008;PAS.push({x,y,z,w,l,on:PAS.length<2});o.push(yb(w,.016,l,x,Y,z,c,.006));const u='#55534f';for(const q of[-1,1])o.push(bx(.012,.008,l-.05,x+q*(w/2-.025),Y+.01,z,u),bx(w-.04,.008,.012,x,Y+.01,z+q*(l/2-.025),u));const n=Math.max(4,(l-.12)/.045|0);for(let i=0;i<n;i++)o.push(bx(w-.1,.007,.012,x,Y+.01,z-l/2+.06+(l-.12)*(i+.5)/n,'#2d2c2b'));return y}
+export function altKat(k,s,r){if(r&&!r.kol){r.kol=KOL.splice(0);r.ayy=KOL.ay;KOL.ay=null}KOL.length=0;PAS.length=0;if(!r||!r.trimO||s.moto||s.tractor||s.boat||r.alt)return r;const o=[],W=s.W,agir=s.W>1.95&&!/^(cip|poyraz)$/.test(k),van=/^(dolmus|ambulans|cevik)$/.test(k),sx=s.seat[0]||s.ic?.[0]||.4,g=r.trimO,wf=s.wb[0],wb=s.wb[1],hip=(agir?s.belt-.6:s.belt-.5);
   // --- kabin ---
   const on=k=='poyraz'?1.18:s.cab[0][0]-(van?.3:agir?.28:.16),ar=s.seat[1]+(k=='poyraz'?.3:.3),sol=k=='poyraz'?.39:sx;if(on-ar>.2)for(const q of[-1,1])paspas(o,g,s,q*sol,ar,Math.min(on,ar+.58),Math.min(.46,sol*1.12),hip,'#1f1f20');
   if(!agir&&k!='poyraz'){const gl=s.wr-.09,fl=gl+.06,zr=s.cab[3][0]+.08,h=s.el?.05:.085,z1=s.cab[0][0]-.12,z0=Math.max(zr+.55,wb+s.wr*1.2+.06);o.push(yb(s.el?.3:.2,h,z1-z0,0,fl+h/2,(z0+z1)/2,hali(s.el?'#8f969b':'#3a3835'),.025));for(const q of[-1,1])paspas(o,g,s,q*sx,s.seat[1]-.78,s.seat[1]-.42,.4,hip,'#1f1f20');
@@ -32,11 +32,11 @@ export function altKat(k,s,r){if(!r||!r.trimO||s.moto||s.tractor||s.boat||r.alt)
   else if(van){for(const q of[-1,1])o.push(bx(.1,.06,4.6,q*.5,.29,-.3,'#33363a'));o.push(yb(.56,.2,.62,0,.3,1.72,'#53575b',.05),rod([0,.31,1.4],[0,s.wb[1]?.34:.3,s.wb[1]],.04,'#5a5d61',10),ni(new T.SphereGeometry(.14,12,9).translate(0,s.wr-.03,s.wb[1]),'#4a4d51'),boru([[.3,.29,1.5],[.5,.28,.9],[.55,.28,-.7]],.03,eg_),yb(.6,.2,.8,-.48,.3,.2,'#2c2e31',.05));for(let i=0;i<5;i++)o.push(bx(1.7,.05,.08,0,.33,1.1-i*.75,'#33363a'))}
   else if(k=='tir')for(const q of[-1,1])o.push(rod([q*1.14,.95,.34],[q*1.14,3.72,.34],.058,'#d3d7da',14),rod([q*1.14,1.25,.34],[q*1.14,2.5,.34],.088,'#a9aeb2',14),rod([q*1.14,1,.34],[q*.6,.85,.34],.05,eg_));
   else if(k=='kamyon')o.push(rod([-1.02,.9,1.6],[-1.02,3.05,1.6],.05,'#8d9196',12),rod([-1.02,1.2,1.6],[-1.02,2.2,1.6],.08,'#6f7276',12));
-  if(!o.length)return r;if(!r.trimO.attributes.uv)for(const g of o)g.deleteAttribute('uv');const ek=mergeGeometries(o);r.trimO=mergeGeometries([r.trimO,ek]);r.trim=mergeGeometries([r.trim,ek]);r.alt=1;return r}
+  if(r)r.pas=PAS.splice(0);if(!o.length)return r;if(!r.trimO.attributes.uv)for(const g of o)g.deleteAttribute('uv');const ek=mergeGeometries(o);r.trimO=mergeGeometries([r.trimO,ek]);r.trim=mergeGeometries([r.trim,ek]);r.alt=1;return r}
 const eg_='#7b7268';
 // boru ağızları: [x,y] araç eksenine göre
 const CIFT={bavyera:.52,makam:.6,cip:.58};
-function tipler(k,s){const y=s.wr-.07;return CIFT[k]?[[-CIFT[k],y],[CIFT[k],y]]:[[-.45,y]]}
+function tipler(k,s){const y=s.wr-.07;if(k=='uno')return[[.36,y-.03]];return CIFT[k]?[[-CIFT[k],y],[CIFT[k],y]]:[[-.45,y]]}
 const BZN=[.66,.67,.7],ESKI=[.5,.52,.58],DZL=[.17,.16,.16];
 // r duman rengi, a yoğunluk, n boşta saniyedeki öbek, g gazda çarpan, b büyüklük
 const D={uno:{r:BZN,a:.15,n:5,g:2,b:1},sahin:{r:ESKI,a:.2,n:6,g:2.3,b:1.1},kartal:{r:ESKI,a:.22,n:6,g:2.2,b:1.15},dogan:{r:[.42,.43,.48],a:.24,n:7,g:2.6,b:1.2,pat:1},toros:{r:[.46,.5,.6],a:.3,n:7,g:2.2,b:1.25},taksi:{r:BZN,a:.12,n:4,g:1.8,b:.9},polis:{r:BZN,a:.12,n:4,g:2.2,b:1},bavyera:{r:BZN,a:.08,n:3,g:2,b:.8},makam:{r:BZN,a:.07,n:3,g:1.7,b:.85},cip:{r:[.4,.4,.42],a:.15,n:4,g:2.4,b:1.1},poyraz:{r:BZN,a:.1,n:4,g:2.6,b:.9,pat:1,p:[[-.42,.42,-2.36],[.42,.42,-2.36]]},

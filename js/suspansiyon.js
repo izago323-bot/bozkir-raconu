@@ -3,7 +3,7 @@ import * as T from 'three';import {U,clamp,lerp,canvasTex} from './util.js';impo
 // f yay frekansı (Hz), z amortisör sertliği, yol çökme payı (m), dem viraj demiri, yat/dal yatma ve dalma çarpanı
 const Y=(f,z,yol,dem,yat,dal)=>({f,z,yol,dem,yat,dal});
 const AY={_:Y(1.5,.3,.07,.25,1,1),uno:Y(1.55,.27,.07,.15,1.05,1.1),sahin:Y(1.4,.23,.075,.15,1.1,1.15),kartal:Y(1.4,.22,.075,.12,1.15,1.15),toros:Y(1.2,.19,.085,.05,1.4,1.35),dogan:Y(1.95,.36,.045,.4,.7,.75),polis:Y(1.6,.34,.07,.35,.9,1),dolmus:Y(1.35,.24,.08,.1,1.2,1),
-  bavyera:Y(1.65,.46,.06,.5,.7,.75),makam:Y(1.1,.5,.085,.4,.9,.85),cip:Y(1.35,.36,.1,.3,1.15,1),togan:Y(1.45,.42,.075,.45,.8,.8),poyraz:Y(2.3,.55,.04,.7,.4,.5),kamyon:Y(1.75,.26,.07,.2,.85,.6),tir:Y(1.5,.34,.075,.25,.85,.65),eyuk:Y(1.7,.28,.065,.15,1,.95),
+  bavyera:Y(1.65,.46,.06,.5,.7,.75),makam:Y(1.1,.5,.085,.4,.9,.85),cip:Y(1.35,.36,.1,.3,1.15,1),togan:Y(1.45,.42,.075,.45,.8,.8),poyraz:Y(2.3,.55,.04,.7,.4,.5),kamyon:Y(1.75,.26,.07,.2,.85,.6),tir:Y(1.5,.34,.075,.25,.85,.65),eyuk:Y(1.8,.42,.06,.45,.75,.8),
   traktor:Y(2.5,.15,.04,0,.45,.45),bicer:Y(2.1,.17,.045,0,.35,.35),motor:Y(1.7,.3,.09,0,1,1.5),krosm:Y(1.45,.3,.12,0,1,1.7),sporm:Y(2.1,.42,.07,0,1,1.3),chopper:Y(1.5,.3,.08,0,1,1.2),atv:Y(1.6,.25,.1,.1,1,1)};
 AY.taksi=AY.sahin;AY.traktorK=AY.traktor;AY.kurtarici=AY.itfaiye=AY.kamyon;AY.ambulans=AY.cevik=AY.dolmus;AY.emotor=AY.motor;
 const ESKI={uno:1,sahin:1,kartal:1,toros:1,taksi:1,dolmus:1,kamyon:1,traktor:1,traktorK:1};

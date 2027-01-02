@@ -486,3 +486,5 @@ export const EKODA={},EKLE={};
 const MK={can:()=>home('can',0),koy:s=>home('koy',1+s%5),daire:s=>home('daire',1+s%6),market:s=>market(s%3),lokanta:()=>lokanta(0),firin,kahve,muhtar,cami,pavyon,villa,berber:()=>salon('berber'),kuafor:()=>salon('kuafor'),giyim,silah};
 const KEY=(k,s)=>k=='koy'?k+(1+s%5):k=='daire'?k+(1+s%6):k=='market'?k+s%3:k;
 export function room(scene,k,s=0){const id=KEY(k,s);let R=cache.get(id);if(!R){R=(EKODA[k]||MK[k])(s);R.id=id;R.k=k;EKLE[k]?.(R,s);R.done(scene);cache.set(id,R)}return R}
+// uzay gibi ağır odalar çıkışta bellekten düşer
+export function odaSil(f){for(const[id,q]of cache)if(f(q.k)){q.g.traverse(o=>{if(o.isMesh||o.isPoints){o.geometry?.dispose();if(o.isInstancedMesh)o.dispose()}});q.g.removeFromParent();cache.delete(id)}}

@@ -18,7 +18,7 @@ function* degis(on){const w=G.LF.EVX.w;C.fade(1);yield*w(.45);yerles(on);AU.fx.k
 export function basla(c=G.P.car){const k=kim();if(!k)return;if(k=='gokce')G.yoldas.al('gokce',G.npc.gokce);K={c,k,t:0,s:0,lf:14,off:0,geri:0,bekle:.6};G.LF.act(degis(true),{noskip:1,end:()=>{const h=G.sky.hour;de(h>22.5||h<6?'gece':'bin');if(!c.on)c.start?.()}})}
 export function bitir(){if(!K)return;G.LF.act(degis(false),{noskip:1,end:()=>de('ver')})}
 // araçtan inince Kemal direksiyonda bekler, binince Can yana oturur
-export function indi(c){if(!K||K.c!==c)return;if(K.k=='gokce'){c.setDriver(null);c.setPassenger(null)}else if(K.on)c.setDriver('sivil');K.in=1}
+export function indi(c){if(!K||K.c!==c)return;if(K.k=='gokce'){c.setDriver(null);c.setPassenger(null)}else if(K.on)c.setDriver('h:kemal');K.in=1}
 export function bindi(c){if(!K)return;if(K.c!==c){const k=K.k,on=K.on;birak();if(!on||!olur(c))return;sec=k;if(kim()!=k)return;K={c,k,t:0,s:0,lf:14,off:0,geri:0,bekle:1};if(k=='gokce')G.yoldas.al('gokce',G.npc.gokce);yerles(true);if(!c.on)c.start?.();return}K.in=0;if(K.on){yerles(true);K.bekle=1;K.vardi=null;if(uz()>60)de('don')}}
 export function birak(){if(!K)return;const c=K.c;if(c!==G.P.car)c.setDriver(null);c.setPassenger(null);c.sagda=0;K=null;G.sofor=0}
 // hedef yoksa ya da çok yakınsa önce nereye gidileceği sorulur

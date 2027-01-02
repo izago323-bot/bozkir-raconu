@@ -172,7 +172,7 @@ export function evlilikTick(dt){
     const k=E().a==2?E().k:null;
     if(k&&pedler[k]){const p=pedler[k];p.rig.root.visible=false;const i=G.peds.indexOf(p);if(i>=0)G.peds.splice(i,1)}
     else if(k){/* mevcut NPC gizleme gizleEs'te */}
-    else for(const id in pedler){const p=pedler[id];if(p&&!p.gone&&!G.peds.includes(p)&&!G.room){G.peds.push(p);p.rig.root.visible=true}}
+    else for(const id in pedler){const p=pedler[id];if(p&&!p.gone&&!p.evde&&!G.peds.includes(p)&&!G.room){G.peds.push(p);p.rig.root.visible=true}}
   }catch(err){console.warn('evlilik',err)}
 }
 
