@@ -144,7 +144,7 @@ export const MISSIONS=[
   {t:'say',l:[[N_,'Uno bu, Uno! Beni Uno geçti!'],[C,'Üzülme, senden önce Doğan\'ı da geçti.'],[N_,'Bu gece fırına dikkat et Arslan. Ekmek çabuk yanar.']]}]},
  {id:'firin',n:'Fırının gecesi',at:'hasan',pay:2800,saat:[19.5,23.5,20.5],steps:[
   {t:'talk',who:'hasan',x:'Fırıncı Hasan\'la konuş',l:[[H,'Kooperatifin ilk toplantısı bu gece burada. Listeyi de un çuvalına sakladım.'],[C,'Kara Nail geliyor Hasan abi.'],[H,'Gelsin. Kırk senedir ateşin başındayım, dumandan mı korkacağım?'],[C,'Sen hamura bak, kapı bende.']]},
-  {t:'fight',p:[24,36],dalga:[3,3,4],x:'Fırını koru',taunt:'"Bu fırın bu gece kapanıyor!"'},
+  {t:'fight',p:[49,31],dalga:[3,3,4],x:'Fırını koru',taunt:'"Bu fırın bu gece kapanıyor!"'},
   {t:'talk',who:'hasan',x:'Hasan\'a haber ver',l:[[H,'Üç posta geldiler, üç posta gittiler. Pide gibi dizildiler.'],[C,'Liste sağlam mı?'],[H,'Kırk iki imza, biraz unlu. Ama Kemal gelmedi oğlum. O hiç geç kalmazdı.']]}]},
  {id:'kemal',n:'Kemal nerede?',at:'sevda',pay:3000,steps:[
   {t:'talk',who:'sevda',x:'Annenle konuş',l:[[S,'Can, Kemal\'in telefonu kapalı. Okuldan çıkmış, eve varmamış.'],[C,'Anne, sen çayı koy. İki kişi döneceğim.'],[S,'Pavyonun oradan bir Şahin\'e binerken görmüşler. Zorla değil, "abin çağırıyor" demişler.']]},

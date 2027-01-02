@@ -4,7 +4,7 @@ const {w,tw,hand,snd,sitAt,fadeRun}=EVX,PI=Math.PI,R=Math.random,pick=a=>a[R()*a
 // g: garaj [x,z,yön]; ağzı yerel -z tarafında. m: mangal [x,z,yön], önü yerel +z. t: masa
 export const AVLU=[
  {k:'baba',n:'Baba evi garajı',g:[127,728.2,0],m:[158.3,698.5,0],t:[158.3,702]},
- {k:'ev1',n:'Merkez daire garajı',g:[17.2,28.6,PI/2],m:[24.4,26.6,PI],t:[25.6,29.9]},
+ {k:'ev1',n:'Merkez daire garajı',g:[64.5,9.4,PI/2],m:[79,20,0],t:[83.2,21]},
  {k:'ev2',n:'Köy evi garajı',g:[104.9,403.9,PI],m:[82.6,401,PI/2],t:[86.5,405.1],mv:1},
  {k:'ev3',n:'Göl evi garajı',g:[341.4,-557.6,PI/2],m:[350.6,-558.6,0],t:[350.6,-553.8]},
  {k:'ev4',n:'Villa garajı',g:[297.6,-299.5,PI/2],gv:1,m:[312.6,-297.2,PI],t:[316.6,-300.6],y:.68},

@@ -2,7 +2,7 @@
 import {villaDis} from './villa.js';import * as T from 'three';import * as AU from './audio.js';import {clamp,lerp,sm,patch,canvasTex} from './util.js';import {height,solid,boxes,doors,BOS,lamps,rampaF} from './world.js';import {EKODA,fire,home,villa,Room,sedir} from './rooms.js';import {EVX,act,gir} from './life.js';
 const {w,need,snd,otur,SP}=EVX,PI=Math.PI,R0=Math.random;let G,C,H,grp=[],kit;
 export const EVLER=[
- {k:'ev1',n:'Merkez 1+1 daire',y:'Çarşı içi, meydana iki adım',kira:2500,fiyat:780000,p:[14.6,8.4]},
+ {k:'ev1',n:'Merkez 1+1 daire',y:'Çarşı içi, meydana iki adım',kira:2500,fiyat:780000,p:[43.5,20.2]},
  {k:'ev2',n:'Bahçeli köy evi',y:'Kıllık yolu, bostanı ve sobası var',kira:1800,fiyat:620000,p:[95,404]},
  {k:'ev3',n:'Göl manzaralı ev',y:'Sahilin kuzeyi, şömineli, veranda göle bakar',kira:5500,fiyat:1650000,p:[343,-566]},
  {k:'ev4',n:'Can\'ın villası',y:'Sahilin güneyi; havuz, garaj, balkon, teras, çocuk odaları',kira:12000,fiyat:2850000,p:[292.6,-303.5]}];
@@ -33,7 +33,7 @@ function levhalar(){const mk=(a,b,c,f)=>patch(new T.MeshStandardMaterial({roughn
   for(const[k,x,z,a,y,s]of P){const g=new T.Group(),p=new T.Mesh(new T.PlaneGeometry(1.15,.72),m1);p.scale.setScalar(s);p.position.z=.03;g.add(p);if(s==1){const d=new T.Mesh(new T.BoxGeometry(.08,1.9,.05),patch(new T.MeshStandardMaterial({color:'#7a5232'})));d.position.set(0,-.55,-.01);g.add(d)}g.position.set(x,(k=='ev1'?.18:height(x,z))+y,z);g.rotation.y=a;G.scene.add(g);levha.push({k,g,p,x,z,m1,m2})}}
 const benimV=()=>{if(G.ev&&G.ev.ev?.ev4?.t!='mulk'){(G.ev.ev??={}).ev4={t:'mulk',son:0};return 1}},levhaTaze=()=>{benimV();for(const l of levha)l.p.material=var_(l.k)?l.m2:l.m1;for(const d of doors){const e=bul(d.k);if(e)d.n=(var_(d.k)&&d.k!='ev4'?'Evim: ':'')+e.n}};
 export function evlerDunya(world,scene){kit=world.kit;for(const f of[()=>villaDis(kit,world.mats,VX,VZ,VY,PADS),golDis,koyDis]){const g=new T.Group();f(g);kit.B.flush(g,world.mats);scene.add(g);const b=new T.Box3().setFromObject(g),c=b.getCenter(new T.Vector3);grp.push({g,x:c.x,z:c.z,r:b.getSize(c).length()/2})}
-  const d=doors.reduce((a,b)=>b.k=='daire'&&Math.hypot(b.x-14,b.z-8)<(a?Math.hypot(a.x-14,a.z-8):9)?b:a,null);if(d){d.k='ev1';d.s=0;bul('ev1').p=[d.x,d.z]}}
+  const d=doors.reduce((a,b)=>b.k=='daire'&&Math.hypot(b.x-43.5,b.z-20.2)<(a?Math.hypot(a.x-43.5,a.z-20.2):9)?b:a,null);if(d){d.k='ev1';d.s=0;bul('ev1').p=[d.x,d.z]}}
 // ---------- iç mekân yardımcıları ----------
 const kitapSira=['b','d','l','d','o','d'];
 export function mutfak(R,x,z,a,seq=kitapSira,c,t){const k=R.kitchen(x,z,a,seq,c,t),s=Math.sin(a),q=Math.cos(a),W=(u,d)=>[x+q*u+s*d,z-s*u+q*d];for(const[o,n,f]of[['b','Buzdolabını aç','dolap'],['l','Musluktan su iç','musluk'],['o','Yemek pişir','pisir']]){if(k.o[o]==null)continue;const[X,Z]=W(k.o[o],.92),b=o=='b',p=W(k.o[o]-(b?.12*k.o.kap.hs:0),b?1.02:.68);R.spot(X,Z,.58,n,f,{p:[p[0],p[1],a+PI],...(b?{kap:k.o.kap}:{})})}return k}

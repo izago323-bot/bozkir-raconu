@@ -1,5 +1,5 @@
 // Çarşı: her dükkânın kendi adı, vitrini, tentesi ve kapı önü eşyası
-import * as T from 'three';import {canvasTex,patch,rng} from './util.js';
+import {YENITUR} from './kocgd.js';export {YENITUR};import * as T from 'three';import {canvasTex,patch,rng} from './util.js';
 const TUR={
  firin:['#8c2f1c','#ffe9c4','sıcak ekmek, simit, poğaça',['ÖZ BOZKIR UNLU MAMUL','KARADENİZ EKMEK']],
  market:['#17365c','#ffffff','gıda, içecek, temizlik',['BOZKIR MARKET','BAKKAL NURİ','GÜVEN MARKET','HALK BAKKALİYESİ']],
@@ -26,7 +26,7 @@ const TUR={
  oyuncak:['#2f86b8','#fff06a','oyuncak, bisiklet',['OYUNCAKÇI','BİSİKLETÇİ']],
  cay:['#5a3a1c','#ffe6b0','demli çay, tost',['ÇAY OCAĞI','KAHVECİ DURSUN']]};
 const KEYS=Object.keys(TUR),YERI={'TAŞ FIRIN':'firin','BERBER ALİ':'berber','KARAKOL':'ofis','BOZKIR BANK':'ofis'};
-export const tur=n=>YERI[n]||KEYS.find(k=>TUR[k][3].includes(n))||'ofis';
+export const tur=n=>YERI[n]||YENITUR[n]||KEYS.find(k=>TUR[k][3].includes(n))||'ofis';
 export const ADLAR=KEYS.flatMap(k=>TUR[k][3]).filter(n=>n!='PTT');
 export const KAPI={firin:'firin',market:'market',lokanta:'lokanta',berber:'berber',kuafor:'kuafor',giyim:'giyim',av:'silah',...Object.fromEntries('manav kuruyemis pastane kasap eczane kirtasiye kuyum telefon ofis gozluk kumas cicek ayakkabi hirdavat beyaz oyuncak cay'.split(' ').map(k=>[k,'dk_'+k]))};
 // tabelası türünden ayrılan dükkânlar kendi içine açılır

@@ -192,7 +192,7 @@ function konus(w){const p=w.p,K=KO_[w.o.k];let i=R()*K.length|0;if(i===w.kn)i=(i
 const BO=[];
 function bolge(x,z,g,p,r=165){const M_=[];if(g.length)M_.push(mesh(M(g)));if(p?.length)M_.push(mesh(mergeGeometries(p),MS,0));for(const m of M_)G.scene.add(m);const b={x,z,r,M:M_};BO.push(b);return b}
 const yatak=(w,d,r,ot)=>{const o=[bx(w,.14,d,'#b9b0a2',0,.07,0),bx(w-.2,.06,d-.2,ot?'#5d8a3a':'#4a3324',0,.13,0)];if(ot){for(let i=0;i<w;i+=1)o.push(bx(.5,.008,d-.24,'#6d9c45',-w/2+.4+i,.163,0));return o}for(let i=0;i<w*7;i++){const x=(r()-.5)*(w-.5),z=(r()-.5)*(d-.4),h=.14+r()*.16;o.push(sp(.13,r()<.5?'#3f7a35':'#558b3c',x,.14+h*.5,z,1,1.1,1,5));if(i%2)o.push(sp(.055,['#e23b4a','#f3c233','#f5f1ee','#d76bb4'][r()*4|0],x+.05,.2+h,z+.03,1,.7,1,5))}return o};
-const YAT=[[24,-14.5,10,1.8],[56,-14.5,10,1.8]],CIM=[[22.5,-42.5,11,7],[57.5,-42.5,11,7]],KON={kent:[-132,-108,-52,-28,28,52,108,132].map(x=>[x,86.05]),koy:[[176,722],[119,723],[190,690],[182,645],[98,660]]};
+const YAT=[[24,-14.5,10,1.8],[56,-14.5,10,1.8]],CIM=[[22.5,-42.5,11,7],[57.5,-42.5,11,7]],KON={kent:[...[-132,-108,-52,-28].map(x=>[x,86.05]),[101.5,20.6],[129.5,20.2],[38,141],[149.5,91.5]],koy:[[176,722],[119,723],[190,690],[182,645],[98,660]]};
 
 function kurSabit(){const r=rng(77),g=ge('konteyner');
   // meydan: çiçeklik, çim, durak, iş panosu, su vanası, konteyner
@@ -264,7 +264,7 @@ export function sokakAction(P){if(!G||P.car||G.room||P.sw?.on)return null;let w=
 // ---------- kurulum ve tik; hata veren alan sessizce kapatılır, oyun durmaz ----------
 const HT=[];function dene(s,f){try{return f()}catch(e){HT.push(s.id+': '+(e.stack||e).slice(0,260));console.warn('sokak',s.id,e);s.h=[];try{kapat(s)}catch{for(const w of[...s.W]){w.p.remove();const i=W.indexOf(w);if(i>=0)W.splice(i,1)}s.W=[];s.on=0}}}
 export function initSokak(g,ctx){try{G=g;C=ctx;malzeme();kurSabit();
-  copEkibi('cop',[[7,11.5],[13,16.5]],82.4,86.4,[-120,-60,-20,30,60,110]);supurgeci('supur',[[6,11],[14,17.5]],[[13,-11.2,1.57],[17,-11.2,1.57],[32,-11.4,1.57],[37,-11.6,1.57],[43,-11.6,1.57],[48,-12,1.57]],'esnaf');supurgeci('supurkoy',[[8.2,11.5],[15,17.5]],[[155,720.3,-1.57],[150,720.3,-1.57],[143,720.2,-1.57],[138,720.2,-1.57],[146,720.2,1.57],[152,720.3,1.57]],'ciftci');bahcivan();const M_=[[8,12.2],[13.2,17.3]];tamirat('tamir',65,-18,0,M_);tamirat('tamirkoy',-95.2,233,Math.PI/2,M_);elektrikci();
+  copEkibi('cop',[[7,11.5],[13,16.5]],82.4,86.4,[-140,-118,-100,-60,-40,-20]);supurgeci('supur',[[6,11],[14,17.5]],[[13,-11.2,1.57],[17,-11.2,1.57],[32,-11.4,1.57],[37,-11.6,1.57],[43,-11.6,1.57],[48,-12,1.57]],'esnaf');supurgeci('supurkoy',[[8.2,11.5],[15,17.5]],[[155,720.3,-1.57],[150,720.3,-1.57],[143,720.2,-1.57],[138,720.2,-1.57],[146,720.2,1.57],[152,720.3,1.57]],'ciftci');bahcivan();const M_=[[8,12.2],[13.2,17.3]];tamirat('tamir',65,-18,0,M_);tamirat('tamirkoy',-95.2,233,Math.PI/2,M_);elektrikci();
   posta('posta',[[9.5,12.5],[13.5,16.5]],doors.filter(d=>Math.abs(d.z-8.8)<.6&&d.x>0&&d.x<80).sort((a,b)=>a.x-b.x));posta('postakoy',[[9,12.5],[13.5,16.5]],doors.filter(d=>/^(koy|agakis)$/.test(d.k)&&d.x>95&&d.x<185&&d.z>712&&d.z<724).sort((a,b)=>a.x-b.x),719);
   /* dükkân önü yıkama kapalı: yeri park hâlindeki dolmuşla çakışıyor */yikayan('hali','hali','selda',[[9.5,12.5],[13.5,17]],112,727.4,Math.PI,{hali:1,k:{n:'Hatice Abla'}});gezginler();
   G.sokak={S,W,HT,yonet,kapat,say:()=>used,git:()=>{for(const s of S)if(s.on)kapat(s);grace=G.time+3;manT=0}};grace=G.time+4}catch(e){console.error('sokak',e);HT.push('init '+e.stack);S=[];for(const b of BO)for(const m of b.M)m.removeFromParent()}}

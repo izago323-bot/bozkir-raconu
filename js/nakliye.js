@@ -75,7 +75,7 @@ export const tirlar=()=>W;
 export function initNakliye(g,ctx){G=g;H=ctx.H;const sc=ctx.scene,A=sinirKur(sc,-1,'ANKARA YOLU','148 km',AKX,AKZ,AYOL[AYOL.length-1]),K=sinirKur(sc,1,'AKSARAY YOLU','76 km');tuzKur(sc);sinirKur(sc,-1,'KULU YOLU','58 km');
   // yol devamında ot bitmesin
   {const t=g.world?.cim,d=t?.image;if(d){for(const s of[-1,1])for(let z=656;z<=745;z+=1.5)for(let x=HW-10;x<=HW+10;x+=1.5)d.data[(((s*z+900)/1800*d.height|0)*d.width+((x+900)/1800*d.width|0))*4]=0;for(let z=748;z<=838;z+=1.5)for(let x=AKX-10;x<=AKX+10;x+=1.5)d.data[(((900-z)/1800*d.height|0)*d.width+((x+900)/1800*d.width|0))*4]=0;t.needsUpdate=true}}
-  const n=(...p)=>p.map(([x,z])=>bul(x,z)),ku=n(...AYOL.slice().reverse(),[HW,-160]),gu=n([HW,160],[HW,300],[HW,420],[HW,660]),or=n([HW,0]),se=n([160,0],[80,0],[0,0],[-80,0],[-160,0]),h0=bul(-300,0),hl=[h0];for(let i=0;i<6;i++)hl.push(YK-2+i);hl.push(h0);
+  const n=(...p)=>p.map(([x,z])=>bul(x,z)),ku=n(...AYOL.slice().reverse(),[HW,-160]),gu=n([HW,160],[HW,300],[HW,420],[HW,660]),or=n([HW,0]),se=n([160,0],[148,0],[80,0],[39,0],[0,0],[-80,0],[-160,0]),h0=bul(-300,0),hl=[h0];for(let i=0;i<6;i++)hl.push(YK-2+i);hl.push(h0);
   const oto=[A,...ku,...or,...gu,K],tz=[A,...ku,...or,...se,...hl,...se.slice().reverse(),...or,...gu,K];
   W=[new Tir(tz,romork('tuz','#a8b0b6'),{tuz:hl,renk:'#1f4f8a',kim:'esnaf'}),new Tir(tz,romork('tuz','#8c9aa4'),{tuz:hl,renk:'#e8e4da',kim:'ciftci'}),new Tir(oto,romork('branda','#1f3f6e'),{renk:'#c9281e',kim:'sivil'}),new Tir([...oto].reverse(),romork('tanker','#c9ced2'),{renk:'#f0eee8',kim:'esnaf'})];
   // başlangıçta yola dağıt
