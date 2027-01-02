@@ -30,6 +30,7 @@ const S=1800,N=240,ST=S/N,Hh=new Float32Array((N+1)**2);
 export function height(x,z){if(x>2000)return 0;const u=clamp((x+S/2)/ST,0,N-.001),v=clamp((z+S/2)/ST,0,N-.001),i=u|0,j=v|0,a=u-i,b=v-j,k=j*(N+1)+i,h00=Hh[k],h10=Hh[k+1],h01=Hh[k+N+1],h11=Hh[k+N+2];return a+b<1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}
 // --- çarpışma ızgarası ---
 const CG=new Map(),CS=16;export const boxes=[];
+export let rampaF=null;export const rampaSet=f=>{rampaF=f};
 export function solid(x,z,hw,hd,r=0,h=9,o={}){const b={x,z,hw,hd,c:Math.cos(r),s:Math.sin(r),h,...o};boxes.push(b);const R=Math.hypot(hw,hd)+1;for(let i=Math.floor((x-R)/CS);i<=Math.floor((x+R)/CS);i++)for(let j=Math.floor((z-R)/CS);j<=Math.floor((z+R)/CS);j++){const k=i*4096+j;(CG.get(k)||CG.set(k,[]).get(k)).push(b)}return b}
 // Daireyi kutulardan dışarı iter; itme normalini döndürür
 const HR={x:0,z:0,nx:0,nz:0,hit:false,b:null};

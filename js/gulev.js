@@ -1,5 +1,5 @@
 // Gülhüyük'teki ev, ahırı, asma kemerli kapısı ve karşıdaki petrol (fotoğraflara bakılarak elle çizildi)
-import * as T from 'three';
+import * as T from 'three';import {rampaSet} from './world.js';
 export function gulevKur({B,at,mul,cyl,rod,hip,solar,solid,tree,doors,pumps,parking,lamps,sb,suv,G,flag,binada,onRoad}){
   const V=(x,y,z)=>new T.Vector3(x,y,z),BY=0xf4f3ef,GR=0x5a6067,TB=0x858b91,BO=0x7a1f22,W=10,D=14,H=5.1,ro=-.05,cx=166.1,cz=705.6,M=at(cx,cz,ro);
   const loc=(x,z)=>{const p=V(x,0,z).applyMatrix4(M);return[p.x,p.z]},kat=(x,z,hw,hd,h,o)=>{const p=loc(x,z);solid(p[0],p[1],hw,hd,ro,h,o)};
@@ -18,7 +18,10 @@ export function gulevKur({B,at,mul,cyl,rod,hip,solar,solid,tree,doors,pumps,park
   {const S=mul(bat,-2.6,0,0),Y=1.55;B.box('stone',S,0,Y/2,.75,2,Y,1.5,0xa8765c);B.box('conc',S,0,Y+.03,.75,2.1,.08,1.6,0xe6e0d4);for(let i=0;i<7;i++){const h=Y-(i+1)*.194;B.box('stone',S,1+.15+i*.3,h/2,.75,.3,h,1.5,0xa8765c);B.box('conc',S,1+.15+i*.3,h+.01,.75,.33,.04,1.54,0xe6e0d4)}
     B.box('plain',S,0,Y+1.1,.06,1.25,2.2,.12,0xf8f8f6,{skip:'Z'});B.quad('glass',mul(S,0,Y+1.35,.13),[[-.42,-.7,0],[.42,-.7,0],[.42,.7,0],[-.42,.7,0]],0x7d8c95);B.box('metal',S,.46,Y+1.05,.16,.04,.3,.05,0xb8b8b8);for(const s of[-1,1])B.box('plain',S,s*.72,Y+1.15,.05,.16,2.3,.12,GR,{skip:'Z'});
     const P=(x,y,z)=>V(x,y,z).applyMatrix4(S);for(const z of[1.46]){rod('metal',P(-1,Y+.9,z),P(1,Y+.9,z),.03,0xe8e8e6);rod('metal',P(1,Y+.9,z),P(3.1,.95,z),.03,0xe8e8e6);for(let i=0;i<5;i++)rod('metal',P(-1+i*.5,Y,z),P(-1+i*.5,Y+.9,z),.018,0xe8e8e6);for(let i=1;i<7;i++){const h=Y-i*.194;rod('metal',P(1+i*.3,h,z),P(1+i*.3,h+.9,z),.018,0xe8e8e6)}}rod('metal',P(-1,Y+.9,0),P(-1,Y+.9,1.46),.03,0xe8e8e6);
-    const k=V(1,0,.75).applyMatrix4(S);solid(k.x,k.z,.8,2.05,ro,Y);const d=V(3.75,0,.75).applyMatrix4(S);doors.push({x:d.x,z:d.z,a:-Math.PI/2+ro,k:'can',n:'Can\'ın evi',s:0});lamps.push(V(d.x,3.1,d.z));B.box('bulb',S,0,Y+2.55,.14,.2,.22,.16,0xffffff)}
+    const k=V(0,0,.75).applyMatrix4(S),k2=V(1.05,0,1.5).applyMatrix4(S),k3=V(-1.05,0,.75).applyMatrix4(S);solid(k.x,k.z,.8,1.05,ro,Y-.6);solid(k2.x,k2.z,.1,2.15,ro);solid(k3.x,k3.z,.8,.08,ro);
+    // basamaklı yürünebilir kot: sahanlık Y, her basamak üstü; yanlar korkuluk kutusuyla kapalı
+    {const Si=S.clone().invert();rampaSet((x,z)=>{const q=V(x,0,z).applyMatrix4(Si);if(q.z<0||q.z>1.5||q.x<-1||q.x>3.1)return;if(q.x<=1)return Y;return Y-(Math.min(6,Math.floor((q.x-1)/.3))+1)*.194})}
+    const d=V(0,0,.95).applyMatrix4(S);doors.push({x:d.x,z:d.z,a:-Math.PI/2+ro,k:'can',n:'Can\'ın evi',s:0});lamps.push(V(d.x,3.1,d.z));B.box('bulb',S,0,Y+2.55,.14,.2,.22,.16,0xffffff)}
   // avlu: kilit taş yol, kırmızı desen, saksılar, bahçe toprağı
   const I=at(0,0),yz=(m,x,z,w,d,y,c,a=0,s=.5)=>B.quad(m,at(x,z,a,y),[[-w/2,0,d/2],[w/2,0,d/2],[w/2,0,-d/2],[-w/2,0,-d/2]],c,s);
   yz('walk',158.9,705.6,4.6,14.4,.035,0xe6e2da,ro);yz('walk',158.6,708.4,1.9,1.9,.05,0xc4664e,ro+Math.PI/4);yz('walk',158.6,703.2,1.6,1.6,.05,0xc4664e,ro+Math.PI/4);yz('plain',152,702,8.4,8,.03,0x6b4f36);

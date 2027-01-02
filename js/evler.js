@@ -1,5 +1,5 @@
 // Kiralık ve satılık evler: ilan, kira günü, dış kabuklar, içleri. İki katlı villada merdiven gerçekten çıkılır
-import {villaDis} from './villa.js';import * as T from 'three';import * as AU from './audio.js';import {clamp,lerp,sm,patch,canvasTex} from './util.js';import {height,solid,boxes,doors,BOS,lamps} from './world.js';import {EKODA,fire,home,villa,Room,sedir} from './rooms.js';import {EVX,act,gir} from './life.js';
+import {villaDis} from './villa.js';import * as T from 'three';import * as AU from './audio.js';import {clamp,lerp,sm,patch,canvasTex} from './util.js';import {height,solid,boxes,doors,BOS,lamps,rampaF} from './world.js';import {EKODA,fire,home,villa,Room,sedir} from './rooms.js';import {EVX,act,gir} from './life.js';
 const {w,need,snd,otur,SP}=EVX,PI=Math.PI,R0=Math.random;let G,C,H,grp=[],kit;
 export const EVLER=[
  {k:'ev1',n:'Merkez 1+1 daire',y:'Çarşı içi, meydana iki adım',kira:2500,fiyat:780000,p:[14.6,8.4]},
@@ -11,7 +11,7 @@ const bul=k=>EVLER.find(e=>e.k==k),var_=k=>G.ev.ev?.[k],TL=n=>'₺'+Math.round(n
 const VX=299.5,VZ=-310,VY=.62,PADS=[[293.6,-328,329,-301.9,VY],[301.2,-301.95,329,-292,VY],[355.2,-571.4,359.4,-560.6,.55]];
 BOS.push([266,-330,330,-290],[334,-575,362,-556],[268,-570,336,-562],[80,384,111,414]);
 // yürünen yükseklik: villa terası, basamak, göl evi verandası
-export function zemin(x,z,y){if(x>2000){const f=G?.room?.R.zemin;return f?f(x-G.room.R.ox,z,y):undefined}if(x<283||x>362||z<-575||z>-291)return;for(const p of PADS)if(x>p[0]&&x<p[2]&&z>p[1]&&z<p[3])return p[4];if(x>292.2&&x<=293.6&&z>-306&&z<-301.9)return lerp(height(x,z),VY,sm(292.2,293.6,x))}
+export function zemin(x,z,y){if(x>2000){const f=G?.room?.R.zemin;return f?f(x-G.room.R.ox,z,y):undefined}if(x<283||x>362||z<-575||z>-291)return rampaF?.(x,z);for(const p of PADS)if(x>p[0]&&x<p[2]&&z>p[1]&&z<p[3])return p[4];if(x>292.2&&x<=293.6&&z>-306&&z<-301.9)return lerp(height(x,z),VY,sm(292.2,293.6,x))}
 // ---------- dış kabuklar ----------
 function yol(x0,z0,x1,z1,m='walk',c=0xe9dcc4,st=3){const B=kit.B;for(let x=x0;x<x1-.01;x+=st)for(let z=z0;z<z1-.01;z+=st){const a=Math.min(x1,x+st),b=Math.min(z1,z+st),h=(p,q)=>height(p,q)+.055;B.quad(m,kit.at(0,0),[[x,h(x,b),b],[a,h(a,b),b],[a,h(a,z),z],[x,h(x,z),z]],c,.25)}}
 const cam=(M,x,y,z,W,Hh,a=0,s=0)=>{const F=kit.mul(M,x,y,z,a);kit.B.quad('lit',F,[[-W/2,-Hh/2,.02],[W/2,-Hh/2,.02],[W/2,Hh/2,.02],[-W/2,Hh/2,.02]],0xffffff,1,s?[.26,.01,.49,.24]:[.01,.01,.24,.24]);const n=Math.max(1,Math.round(W/1.5));for(let i=0;i<=n;i++)kit.B.box('metal',F,-W/2+i*W/n,0,.04,.07,Hh+.06,.08,0x23282c);for(const e of[-1,1])kit.B.box('metal',F,0,e*Hh/2,.04,W+.07,.07,.08,0x23282c)};
