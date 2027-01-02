@@ -24,7 +24,7 @@ const ALLAF=['Gel kuzum, annen burada.','Biraz dinlenelim, kimse rahatsız etmes
 function hud(){const n=kalan(),el=hudEl??=(()=>{const d=document.createElement('div');d.id='izinSay';d.style.cssText='position:absolute;left:12px;top:86px;padding:6px 10px;border-radius:8px;background:rgba(20,16,12,.72);color:#f6efe4;font:700 15px "Barlow Condensed",Arial;letter-spacing:.02em;z-index:4;pointer-events:none';(document.getElementById('hud')||document.body).append(d);return d})();
   if(!n||G.mode=='title'){el.hidden=true;return}el.hidden=false;el.textContent='Doğum izni: '+n+' gün kaldı'}
 function battaniye(){if(ortu)return ortu;const m=new T.Mesh(new T.BoxGeometry(.42,.28,.18),patch(new T.MeshStandardMaterial({color:'#f3e6d4',roughness:.92})));m.castShadow=true;ortu=m;return m}
-function birakBebek(r){const b=r?.bbM;if(!b)return;if(r.bes&&b.parent!==r.bes){r.bes.add(b);b.position.set(0,.5,0);b.rotation.set(0,0,0)}b.visible=bebekVar();ortu?.removeFromParent()}
+function birakBebek(r){const b=r?.bbM;if(!b)return;if(r.bbEv){const[bx,by,bz,ba]=r.bbEv;r.add(b,bx,by,bz,ba)}else if(r.bes&&b.parent!==r.bes){r.bes.add(b);b.position.set(0,.5,0);b.rotation.set(0,0,0)}b.visible=bebekVar();ortu?.removeFromParent()}
 function tutBebek(p,r,otur){const b=r?.bbM;if(!b||!p)return;if(b.parent!==G.scene)G.scene.add(b);b.visible=true;
   if(otur){const f=[Math.sin(p.a),Math.cos(p.a)],y=(p.y0||0)+.92;b.position.set(p.x+f[0]*.26,y,p.z+f[1]*.26);b.rotation.set(.55,p.a-PI/2,.08,'YXZ');
     const o=battaniye();if(o.parent!==G.scene)G.scene.add(o);o.position.set(p.x+f[0]*.22,y+.02,p.z+f[1]*.22);o.rotation.set(.2,p.a,0,'YXZ')}
@@ -35,8 +35,8 @@ function birakKisi(p){if(!p?.rig)return;if(p.cmd&&p.cmd._bb)p.cmd=null;p.sit=0;p
 function hizmetli(){return G.room?.R?.hzm}
 function alev(){return G.room?.R?.es?.p}
 
-const besYer=r=>{const b=r.besYer||[2.15,3.28,PI/2,UH];return b};
-function yerBakim(r){const[bx,bz]=besYer(r),[x,z]=r.w(bx+.15,bz-.85),a=Math.atan2(r.w(bx,bz)[0]-x,r.w(bx,bz)[1]-z);return[x,z,a]}
+const besYer=r=>{const b=r.bebekYatak||r.besYer||[1.62,-4.25,0,UH];return b};
+function yerBakim(r){const[bx,bz]=besYer(r),[x,z]=r.bebekYatak?r.w(.55,-3.55):r.w(bx+.15,bz-.85),a=Math.atan2(r.w(bx,bz)[0]-x,r.w(bx,bz)[1]-z);return[x,z,a]}
 function yerEmzir(r){const[x,z]=r.w(.55,4.35);return[x,z,PI+(r.rot||0)]}
 function tutBakim(){const r=G.room?.R,p=hizmetli();if(!r||!p?.rig)return;const[x,z,a]=yerBakim(r);koy(p,x,z,a,UH,0,'kucak');p.rig.smile=.7;kucakla(p);tutBebek(p,r,0)}
 function tutEmzir(){const r=G.room?.R,p=alev();if(!r||!p?.rig)return;const[x,z,a]=yerEmzir(r);koy(p,x,z,a,UH,-.42,'emzir');p.rig.smile=.85;kucakla(p);tutBebek(p,r,1);

@@ -9,3 +9,8 @@ Telefonda yan çevirerek oynanır. Kurulum yoktur; kendi bilgisayarında denemek
 ## Ses kaynakları
 
 Ezan: "patara-ezan.wav", sazman, https://freesound.org/s/28775, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kısaltıldı, ses düzeyi ayarlandı.
+
+## 3B model kaynakları
+
+Çınar gelişim modelleri (`assets/cinar.glb`) ve bebek modeli (`assets/bebek.glb`): [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) temel ağı, yaş morphları, göz modeli ve Mixamo iskelet ağırlıkları ([CC0 1.0 Public Domain](https://creativecommons.org/publicdomain/zero/1.0/)).
+

@@ -121,40 +121,54 @@ function canEv(){const R=new Room(0),H=2.85,PI=Math.PI,W=(...a)=>R.wall(...a),du
   const camliKapi=(x,z,a,w=.92,h=2.04)=>{const M=R.at(x,0,z,a);R.bx(M,'gloss',w/2,h/2,0,w,h,.046,0xd2d7d3);R.bx(M,'gloss',w/2,.7,0,w-.16,1.1,.052,0xc0c6c2);R.bx(M,'gloss',w/2,1.62,0,w-.22,.46,.056,0x22282e);R.bx(M,'chrome',w-.09,.98,.048,.11,.02,.02,0xd4d8da);R.bx(M,'chrome',w-.09,.98,-.048,.11,.02,.02,0xd4d8da)};
   const kalpliKapi=(x,z,a,w=.92,h=2.05)=>{const M=R.at(x,0,z,a);R.bx(M,'gloss',w/2,h/2,0,w,h,.05,0xf6f6f2);for(let i=0;i<7;i++)R.bx(M,'plain',.11+i*(w-.22)/6,h/2,.027,.012,h-.16,.008,0xc8c8c2);for(let i=0;i<7;i++)R.bx(M,'plain',.11+i*(w-.22)/6,h/2,-.027,.012,h-.16,.008,0xc8c8c2);for(const s of[1,-1]){R.bx(M,'chrome',w-.09,.98,s*.05,.11,.02,.02,0xd0d4d6);R.rb(M,'wood',w/2,1.42,s*.036,.16,.15,.018,0x9a5a2c,.03,[0,0,.78]);R.rb(M,'wood',w/2-.03,1.56,s*.036,.12,.11,.016,0x844a22,.02,[0,0,.6]);R.cyl(M,'plain',w/2,1.72,s*.034,.014,.16,0xe8dcc0)}};
   const tulDuvar=(x0,z0,x1,z1,y0=.05,y1=H-.06)=>{const dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz),a=Math.atan2(-dz,dx),M=R.at((x0+x1)/2,0,(z0+z1)/2,a);K.B.quad('tulle',M,[[-L/2,y0,0],[L/2,y0,0],[L/2,y1,0],[-L/2,y1,0]],0xffffff,1,[0,0,Math.ceil(L*1.1),1]);R.bx(M,'metal',0,y1+.02,0,L+.1,.03,.03,0xd8d8d4)};
-  // dış sınırlar ve tavan
-  R.floor('parquet',-2.55,-2.6,2.5,6.2,0xc99a68,.42);
-  R.floor('parquet',-1.35,-7.0,2.5,-2.6,0xc69663,.42);
-  R.floor('conc',-7.4,-7.0,-1.35,-2.6,0x96938c,.55);
-  R.floor('parquet',2.5,-7.0,7.4,-1.0,0xc99a68,.42);
-  R.floor('gulTas',2.5,-1.0,7.4,6.2,0xffffff,.55);
+  // dış sınırlar, zeminler ve tavanlar (ilk giriş kış odası, kalpli kapıdan orta hol, karşı-sol küçük salon, karşı-sağ anne-baba yatak odası, vestiyer yanı kiler/Can ve kardeşlerinin odası)
+  R.floor('parquet',-2.55,-2.6,2.5,6.2,0xc99a68,.42); // orta hol
+  R.floor('parquet',-5.3,-7.0,-0.1,-2.6,0xc99a68,.42); // küçük salon (karşı-sol)
+  R.floor('parquet',-0.1,-7.0,4.9,-2.6,0xc69663,.42); // anne-baba yatak odası (karşı-sağ)
+  R.floor('conc',-2.55,6.2,2.5,10.6,0x96938c,.55); // kiler: Can ve kardeşlerinin odası (vestiyer yanı)
+  R.floor('gulTas',2.5,-1.0,7.4,6.2,0xffffff,.55); // kış odası / ilk giriş (yemek yenilen yer)
   R.floor('tile',-4.7,-0.6,-2.55,1.4,0xd8d4d0,.8);
   K.B.quad('gloss',R.M,[[-2.75,.006,1.35],[-2.52,.006,1.35],[-2.52,.006,-.55],[-2.75,.006,-.55]],0xd4acb8);
   K.B.quad('gulBaklava',R.M,[[-4.62,.009,1.32],[-2.75,.009,1.32],[-2.75,.009,-.52],[-4.62,.009,-.52]],0xffffff,1.2);
   R.floor('tile',-7.4,-2.6,-2.55,-0.6,0xdedad6,.85);
   R.floor('tile',-7.4,-0.6,-4.7,1.4,0xdedad6,.85);
   R.floor('tile',-7.4,1.4,-2.55,6.2,0xe4dfd4,.75);
-  R.ceil(-7.4,-7.0,7.4,6.2,H,0xf6f5f0);
+  R.ceil(-7.4,-2.6,2.5,6.2,H,0xf6f5f0);
+  R.ceil(2.5,-1.0,7.4,6.2,H,0xf6f5f0);
+  R.ceil(-5.3,-7.0,4.9,-2.6,H,0xf6f5f0);
+  R.ceil(-2.55,6.2,2.5,10.6,H,0xf6f5f0);
   // dış duvarlar
   const ow={h:H,t:.24,c:duv,sk:0xc9a57a,cu:0};
-  W(-7.4,6.2,7.4,6.2,{...ow,in:-1,op:[[2.3,1.25,.9,2.15,'win'],[6.45,1.02,0,2.12,'kapali'],[12.3,2.2,.85,2.25,'win']]});
-  W(-7.4,-7.0,7.4,-7.0,{...ow,in:1,op:[[2.7,1.8,1.12,2.25,'win'],[7.95,2.0,.85,2.25,'win']]});
-  W(-7.4,-7.0,-7.4,6.2,{...ow,in:1,op:[[5.4,.75,1.45,2.15,'win']]});
-  W(7.4,-7.0,7.4,6.2,{...ow,in:-1,op:[[3.0,2.6,.8,2.3,'win'],[8.2,2.1,.85,2.3,'win'],[10.9,2.1,.85,2.3,'win']]});
+  W(-7.4,6.2,-2.55,6.2,{...ow,in:-1,op:[[2.3,1.25,.9,2.15,'win']]}); // mutfak güney
+  W(2.5,6.2,7.4,6.2,{...ow,in:-1,op:[[2.15,1.02,0,2.12,'kapali'],[3.85,1.35,.85,2.25,'win']]}); // kış odası güney (İLK GİRİŞ)
+  W(7.4,-1.0,7.4,6.2,{...ow,in:-1,op:[[2.2,2.1,.85,2.3,'win'],[4.9,2.1,.85,2.3,'win']]}); // kış odası doğu
+  W(2.5,-1.0,7.4,-1.0,{...ow,in:1,op:[[3.05,1.65,.85,2.15,'win']]}); // kış odası kuzey
+  W(2.5,-2.6,2.5,-1.0,{...ow,in:-1}); // hol-kış odası kuzey bağlantı dış duvarı
+  W(2.5,-2.6,4.9,-2.6,{...ow,in:-1}); // anne-baba yatak odası güney-doğu
+  W(4.9,-7.0,4.9,-2.6,{...ow,in:-1,op:[[2.2,1.8,.85,2.25,'win']]}); // anne-baba yatak odası doğu
+  W(-5.3,-7.0,4.9,-7.0,{...ow,in:1,op:[[1.05,1.5,.85,2.25,'win'],[7.45,2.0,1.12,2.25,'win']]}); // küçük salon pencere solda (TV duvarda), yatak odası pencere yatak başında
+  W(-5.3,-7.0,-5.3,-2.6,{...ow,in:1,op:[[2.2,1.9,.85,2.25,'win']]}); // küçük salon batı
+  W(-7.4,-2.6,-5.3,-2.6,{...ow,in:1}); // banyo kuzey dış
+  W(-7.4,-2.6,-7.4,6.2,{...ow,in:1,op:[[1.0,.75,1.45,2.15,'win']]}); // banyo ve mutfak batı
+  W(-2.55,6.2,-2.55,10.6,{...ow,in:1}); // kiler batı
+  W(2.5,6.2,2.5,10.6,{...ow,in:-1}); // kiler doğu
+  W(-2.55,10.6,2.5,10.6,{...ow,in:-1,op:[[2.5,1.8,.95,2.25,'win']]}); // kiler güney
   // iç duvarlar
   const iw={h:H,t:.14,c:duv,dc:0xc9ceca,cu:0};
-  W(-7.4,-2.6,2.5,-2.6,{...iw,op:[[5.45,.96,0,2.06,'arch'],[6.72,.96,0,2.06,'arch']]});
-  W(-1.35,-7.0,-1.35,-2.6,iw);
-  W(2.5,-7.0,2.5,6.2,{...iw,op:[[5.15,1.04,0,2.08,'arch'],[10.4,1.04,0,2.08,'arch']]});
-  W(2.5,-1.0,7.4,-1.0,{...iw,op:[[1.05,1.15,1.05,2.05,'win'],[3.05,1.65,.85,2.15,'win']]});
-  W(-2.55,-2.6,-2.55,6.2,{...iw,op:[[3.0,1.02,0,2.06,'arch'],[7.2,1.02,0,2.06,'arch']]});
+  W(-5.3,-2.6,2.5,-2.6,{...iw,op:[[4.05,1.02,0,2.06,'arch'],[6.45,1.02,0,2.06,'arch']]}); // karşı duvar: sol küçük salon, sağ yatak odası
+  W(-0.1,-7.0,-0.1,-2.6,iw); // küçük salon / anne-baba yatak odası bölme
+  W(2.5,-1.0,2.5,6.2,{...iw,op:[[1.85,1.35,.92,2.15,'win'],[5.05,1.02,0,2.08,'arch']]}); // kış odası / orta hol (iç pencere + kalpli kapı)
+  W(-2.55,6.2,2.5,6.2,{...iw,op:[[3.6,1.02,0,2.08,'arch']]}); // orta hol / kiler (vestiyer yanı kapı)
+  W(-2.55,-2.6,-2.55,6.2,{...iw,op:[[3.0,1.02,0,2.06,'arch'],[7.2,1.02,0,2.06,'arch']]}); // orta hol / ıslak hol ve mutfak
   W(-4.7,-0.6,-4.7,1.4,{...iw,wm:'tile',wn:0xd8d0d2,wh:2.4});
   W(-4.7,-0.6,-2.55,-0.6,{...iw,op:[[1.08,.96,0,2.06,'arch']]});
   W(-7.4,1.4,-2.55,1.4,{...iw,op:[[3.8,.96,0,2.06,'arch']]});
-  // === 1. ORTA HOL & ANTRE (Fotoğraf 5 & 9) ===
-  {const G0=R.at(-0.95,0,6.14,PI);R.bx(G0,'gloss',0,1.06,0,.98,2.12,.06,0xd2d7d3);R.bx(G0,'gloss',0,.7,0,.8,1.1,.07,0xc0c6c2);R.bx(G0,'gloss',0,1.62,0,.74,.46,.072,0x262c32);R.bx(G0,'chrome',.34,1,.055,.11,.022,.022,0xd4d8da)}
-  R.spot(-0.95,5.55,.85,'Dışarı çık','cik',{exit:1});R.entry=[...R.w(-0.95,5.05),PI];R.spot(-1.75,5.85,.45,'Işıkları aç / kapat','isik');
-  // kiraz-mermer portmanto
-  {const M=R.at(0.95,0,5.84,PI);R.shade(M,2.35,.9);
+  // === 1. İLK DIŞ GİRİŞ (KIŞ ODASI / YEMEK YENİLEN YER) ===
+  {const G0=R.at(4.65,0,6.14,PI);R.bx(G0,'gloss',0,1.06,0,.98,2.12,.06,0xd2d7d3);R.bx(G0,'gloss',0,.7,0,.8,1.1,.07,0xc0c6c2);R.bx(G0,'gloss',0,1.62,0,.74,.46,.072,0x262c32);R.bx(G0,'chrome',.34,1,.055,.11,.022,.022,0xd4d8da)}
+  R.spot(4.65,5.6,.85,'Dışarı çık','cik',{exit:1});R.entry=[...R.w(4.65,5.15),PI];R.spot(3.6,5.85,.45,'Işıkları aç / kapat','isik');
+  // === 1B. ORTA HOL & VESTİYER (Fotoğraf 5 & 9 — kış odasından kalpli kapıyla girilir) ===
+  // kiraz-mermer portmanto (vestiyer, kiler kapısının hemen sağında / batısında)
+  {const M=R.at(-1.0,0,5.84,PI);R.shade(M,2.35,.9);
     R.bx(M,'wood',0,1.12,-.18,2.05,2.24,.05,0x8e462a);
     R.bx(M,'wood',-.68,1.12,.04,.68,2.24,.46,0x8e462a);
     R.bx(M,'marble',-.68,1.66,.278,.6,.98,.02,0xeeeae0);R.bx(M,'marble',-.68,1.02,.278,.6,.2,.02,0xeeeae0);R.bx(M,'marble',-.68,.46,.278,.6,.74,.02,0xeeeae0);
@@ -164,15 +178,16 @@ function canEv(){const R=new Room(0),H=2.85,PI=Math.PI,W=(...a)=>R.wall(...a),du
     R.bx(M,'wood',.34,1.5,-.18,1.3,1.54,.04,0x9e5432);R.bx(M,'wood',.34,2.22,.02,1.34,.08,.44,0x8e462a);
     for(const hx of[-.08,.34,.76]){R.cyl(M,'wood',hx,1.86,-.12,.035,.08,0x5a2e18)}
     for(const cx of[.06,.56]){R.rb(M,'fabric',cx,1.36,.04,.42,.82,.22,0x16181c,.06);R.rb(M,'fabric',cx,1.42,.04,.52,.44,.16,0x1a1c22,.04)}
-    R.rb(M,'fabric',-.12,.76,.12,.14,.07,.24,0xd46a92,.025);R.sol(0.95,5.84,1.03,.26,0,2.25)}
-  // uzun çiçekli yolluk ve koltuklar
+    R.rb(M,'fabric',-.12,.76,.12,.14,.07,.24,0xd46a92,.025);R.sol(-1.0,5.84,1.03,.26,0,2.25)}
+  // uzun çiçekli yolluk ve koltuklar (kış odası geçiş kapısı z≈4.05 tamamen açık)
   K.B.quad('gulCicek',R.at(-.05,.008,1.55),[[-.78,0,3.8],[.78,0,3.8],[.78,0,-3.8],[-.78,0,-3.8]],0xffffff,1,[0,0,1,1]);
   R.sofa(-1.92,3.55,PI/2,1.02,0xc8bca8,{eski:1});R.rb(R.at(-1.92,0,3.55,PI/2),'fabric',0,.48,.05,.64,.12,.66,0x7a1b20,.04);
   for(const[z,w]of[[2.35,1.02],[1.25,.96]]){R.sofa(-1.92,z,PI/2,w,0xd4cec4,{p:0xe6dfd0,eski:1});const M=R.at(-1.92,0,z,PI/2);for(const s of[-1,1])R.bx(M,'wood',s*(w/2-.09),.38,.43,.09,.44,.04,0x2a1c16)}
   R.sofa(-1.92,-1.25,PI/2,1.95,0x9c9892,{p:0xd8d2c6,eski:1});
-  petek(2.36,1.35,-PI/2,1.35);
+  petek(2.36,2.85,-PI/2,1.05);
+  tulDuvar(2.38,0.12,2.38,1.58,.85,2.2);
   R.sofa(1.82,1.95,-PI/2,.96,0xbcae9a,{p:0xe2d8c8,eski:1});R.sofa(1.82,.78,-PI/2,.96,0xbcae9a,{eski:1});R.sofa(1.82,-.62,-PI/2,1.45,0x969490,{p:0x243038,eski:1});
-  camliKapi(-2.43,-2.72,1.48);camliKapi(-0.20,-2.72,PI-1.48);camliKapi(2.62,-2.37,-0.08);
+  camliKapi(-1.76,-2.72,1.48);camliKapi(1.66,-2.72,PI-1.48);camliKapi(1.56,6.28,-1.55,.92,2.04);
   ampul(0,1.6,13);
   // === 2. MUTFAK (Son Fotoğraf) ===
   R.rug(-5.05,3.85,1.65,2.75,0,PI/2);
@@ -214,7 +229,7 @@ function canEv(){const R=new Room(0),H=2.85,PI=Math.PI,W=(...a)=>R.wall(...a),du
   // === 4. KIŞ ODASI / KAPALI VERANDA (Fotoğraf 3 & 4 — U kanepe, kanepede yemek) ===
   K.B.quad('gulLaci',R.at(4.22,.008,2.95),[[-.74,0,2.75],[.74,0,2.75],[.74,0,-2.75],[-.74,0,-2.75]],0xffffff,1,[0,0,1,1]);
   petek(2.66,5.25,PI/2,1.2);R.cyl(R.at(2.66,.64,5.48),'plain',0,.11,0,.06,.22,0xf6f6f2);R.bx(R.at(2.66,.64,5.15),'fabric',0,.04,0,.2,.08,.12,0x82b888);R.rb(R.at(2.7,.42,4.62),'fabric',0,0,0,.08,.24,.18,0x4c8ab0,.03);
-  kalpliKapi(2.58,4.02,0,.92,2.05);
+  kalpliKapi(2.43,4.56,-1.48,.92,2.05);
   // döküm kuzine soba, koruma sacı, çaydanlık, dirsekli boru
   {const S=R.at(2.95,0,2.15);R.bx(S,'metal',-.33,.48,0,.03,.92,1.02,0x7b8084);R.bx(S,'plain',.02,.015,0,.7,.03,.92,0x222428);
     R.rb(S,'metal',0,.44,0,.56,.64,.78,0x2e201b,.04);R.bx(S,'metal',0,.77,0,.6,.04,.82,0x1d1816);R.bx(S,'glass',.29,.42,.1,.012,.22,.26,0x3a1808);
@@ -223,8 +238,8 @@ function canEv(){const R=new Room(0),H=2.85,PI=Math.PI,W=(...a)=>R.wall(...a),du
     const P=R.at(2.95,2.42,1.93);R.bx(P,'metal',-.27,0,0,.44,.11,.11,0x38241e);fire(R,2.95,.36,2.54,0,.18,2.8);R.sol(2.95,2.15,.32,.42,0,.9)}
   R.spot(3.65,2.15,.72,'Sobada elini ısıt','isin',{p:[3.58,2.15,-PI/2]});
   R.spot(3.45,2.68,.62,'Semaverden / çaydanlıktan çay doldur','cay',{});
-  // Osmanlı arması & Türk bayrağı üçlü tablo
-  {const M=R.at(5.55,2.48,-.91);K.B.quad('gulArma',M,[[-.625,-.23,0],[.625,-.23,0],[.625,.23,0],[-.625,.23,0]],0xffffff,1,[0,0,1,1])}
+  // Osmanlı arması & Türk bayrağı üçlü tablo (duvar yüzeyi z=-0.88 önünde)
+  {const M=R.at(5.55,2.48,-.85);K.B.quad('gulArma',M,[[-.625,-.23,0],[.625,-.23,0],[.625,.23,0],[-.625,.23,0]],0xffffff,1,[0,0,1,1])}
   // stor perde ruloları ve doğu peteği
   for(const z of[1.2,3.9])R.rb(R.at(7.24,2.32,z),'fabric',0,0,0,.09,.09,2.15,0xd8ceb8,.04);
   petek(7.22,3.9,-PI/2,1.25);
@@ -234,63 +249,63 @@ function canEv(){const R=new Room(0),H=2.85,PI=Math.PI,W=(...a)=>R.wall(...a),du
   R.sofa(6.74,1.22,-PI/2,2.55,0xd8d0bc,{p:0xa83828,eski:1});R.rb(R.at(6.74,0,1.22,-PI/2),'fabric',0,.86,-.28,2.35,.16,.22,0x9e423e,.04);
   {const M=R.at(6.28,0,3.12,-2.4);R.bx(M,'plain',0,.24,0,.5,.48,.48,0x2a2c30);R.bx(M,'plain',0,.62,-.2,.5,.48,.08,0x2a2c30);R.rb(M,'fabric',0,.68,-.28,.54,.52,.1,0x141518,.04);R.sol(6.28,3.12,.28,.28,0,.85)}
   ampul(4.9,2.4,14,'#fff6ea');
-  // === 5. TV OTURMA ODASI (Fotoğraf 6) ===
-  const tv=R.tv(4.45,1.38,-6.84,0,1.35);
-  {const M=R.at(4.45,2.15,-6.86);R.cyl(M,'plain',0,0,0,.17,.04,0x8a2226,'cyl');R.cyl(M,'gloss',0,0,.025,.14,.02,0xf4f4f0,'cyl')}
-  petek(6.05,-6.82,0,1.35);
-  tulDuvar(7.24,-6.9,7.24,-1.1);
+  // === 5. KÜÇÜK SALON / TV OTURMA ODASI (Karşı-sol, Fotoğraf 6) ===
+  const tv=R.tv(-2.35,1.38,-6.84,0,1.35);
+  {const M=R.at(-2.35,2.15,-6.86);R.cyl(M,'plain',0,0,0,.17,.04,0x8a2226,'cyl');R.cyl(M,'gloss',0,0,.025,.14,.02,0xf4f4f0,'cyl')}
+  petek(-3.95,-6.82,0,1.25);
+  tulDuvar(-5.14,-6.85,-5.14,-2.75);
   // L köşe petrol-mavi + krem örtülü çekyatlar
-  R.sofa(6.76,-4.15,-PI/2,2.5,0x1c4668,{eski:1});R.rb(R.at(6.76,0,-4.15,-PI/2),'fabric',0,.56,-.04,2.12,.14,.74,0xdad4cc,.04);R.rb(R.at(6.76,0,-4.15,-PI/2),'fabric',-.65,.78,-.2,0.34,.32,.14,0x8c7058,.05);
-  R.sofa(5.55,-1.64,PI,2.25,0x1c4668,{eski:1});R.rb(R.at(5.55,0,-1.64,PI),'fabric',0,.56,-.04,1.88,.14,.74,0xdad4cc,.04);R.rb(R.at(5.55,0,-1.64,PI),'fabric',.55,.78,-.2,.34,.32,.14,0x6e8490,.05);
-  R.spot(5.85,-4.15,1.05,'Kanepeye otur, televizyon izle','tv',{p:[6.62,-4.15,-PI/2,.44],tv});
-  R.spot(5.35,-2.45,.75,'Koltuğa otur','otur',{p:[5.55,-1.75,PI,.44]});
+  R.sofa(-4.66,-4.55,PI/2,2.4,0x1c4668,{eski:1});R.rb(R.at(-4.66,0,-4.55,PI/2),'fabric',0,.56,-.04,2.05,.14,.74,0xdad4cc,.04);R.rb(R.at(-4.66,0,-4.55,PI/2),'fabric',-.65,.78,-.2,0.34,.32,.14,0x8c7058,.05);
+  R.sofa(-3.15,-3.24,PI,2.15,0x1c4668,{eski:1});R.rb(R.at(-3.15,0,-3.24,PI),'fabric',0,.56,-.04,1.8,.14,.74,0xdad4cc,.04);R.rb(R.at(-3.15,0,-3.24,PI),'fabric',.55,.78,-.2,.34,.32,.14,0x6e8490,.05);
+  R.spot(-3.75,-4.55,1.05,'Kanepeye otur, televizyon izle','tv',{p:[-4.52,-4.55,PI/2,.44],tv});
+  R.spot(-3.15,-4.05,.75,'Koltuğa otur','otur',{p:[-3.15,-3.35,PI,.44]});
   // açık gri halı ve siyah mermer desenli orta sehpa
-  K.B.quad('fabric',R.at(5.35,.008,-3.85),[[-.88,0,1.18],[.88,0,1.18],[.88,0,-1.18],[-.88,0,-1.18]],0xd4d0c8,1,[0,0,1,1]);
-  R.table(5.35,-3.85,1.05,.65,.45,0x22252a,{m:'marble'});
+  K.B.quad('fabric',R.at(-2.95,.008,-4.65),[[-.88,0,1.18],[.88,0,1.18],[.88,0,-1.18],[-.88,0,-1.18]],0xd4d0c8,1,[0,0,1,1]);
+  R.table(-2.95,-4.65,1.05,.65,.45,0x22252a,{m:'marble'});
   // ikinci kuzine soba ve tavana çıkan boru
-  {const S=R.at(3.55,0,-1.68);R.rb(S,'metal',0,.42,0,.52,.58,.52,0x34241e,.04);R.bx(S,'metal',0,.73,0,.56,.04,.56,0x1e1a18);R.bx(S,'metal',0,.92,-.22,.48,.34,.04,0x161618);R.cyl(S,'metal',0,1.79,-.06,.075,2.15,0x3b1e16);R.sol(3.55,-1.68,.3,.3,0,.95)}
-  R.man('sivil',5.1,-1.72,PI,{sit:-.43,pose:'couch',name:'Kemal',chat:['Abi iki dakika, şu eli bitireyim.','Tilki\'nin Doğan\'ı modifiyeliymiş, dikkat et.']});
-  ampul(5.0,-4.0,13,'#f6f4ff');
-  // === 6. YATAK ODASI (Fotoğraf 7) ===
-  tulDuvar(-1.3,-6.84,1.65,-6.84);tulDuvar(-1.21,-6.85,-1.21,-2.7);
-  // beyaz ferforje başlıklı yatak
-  R.bed(0.15,-5.78,0,1.56,0xf2eeea,{f:0xf2eeea});
-  {const B=R.at(0.15,0,-6.74);R.bx(B,'gloss',0,.98,0,1.58,.05,.04,0xf8f8f5);for(let i=-6;i<=6;i++){const h=.46+Math.cos(i/6*1.35)*.22;R.cyl(B,'gloss',i*.11,.7+h/2,0,.014,h,0xf8f8f5)}R.rb(B,'gloss',0,1.1,0,1.52,.04,.04,0xf8f8f5,.02)}
-  for(const px of[-.38,.38])R.rb(R.at(0.15+px,.62,-6.42),'fabric',0,0,0,.52,.14,.32,0xa8c4d0,.06,[.14,0,0]);
+  {const S=R.at(-0.48,0,-4.15);R.rb(S,'metal',0,.42,0,.52,.58,.52,0x34241e,.04);R.bx(S,'metal',0,.73,0,.56,.04,.56,0x1e1a18);R.bx(S,'metal',0,.92,-.22,.48,.34,.04,0x161618);R.cyl(S,'metal',0,1.79,-.06,.075,2.15,0x3b1e16);R.sol(-0.48,-4.15,.28,.28,0,.95)}
+  R.man('sivil',-2.75,-3.3,PI,{sit:-.43,pose:'couch',name:'Kemal',chat:['Abi iki dakika, şu eli bitireyim.','Tilki\'nin Doğan\'ı modifiyeliymiş, dikkat et.']});
+  ampul(-2.7,-4.6,13,'#f6f4ff');
+  // === 6. ANNE-BABA YATAK ODASI (Karşı-sağ, Fotoğraf 7) ===
+  tulDuvar(0.05,-6.84,3.8,-6.84);tulDuvar(0.04,-6.84,0.04,-2.75);
+  // beyaz ferforje başlıklı çift kişilik yatak
+  R.bed(2.15,-5.78,0,1.56,0xf2eeea,{f:0xf2eeea});
+  {const B=R.at(2.15,0,-6.74);R.bx(B,'gloss',0,.98,0,1.58,.05,.04,0xf8f8f5);for(let i=-6;i<=6;i++){const h=.46+Math.cos(i/6*1.35)*.22;R.cyl(B,'gloss',i*.11,.7+h/2,0,.014,h,0xf8f8f5)}R.rb(B,'gloss',0,1.1,0,1.52,.04,.04,0xf8f8f5,.02)}
+  for(const px of[-.38,.38])R.rb(R.at(2.15+px,.62,-6.42),'fabric',0,0,0,.52,.14,.32,0xa8c4d0,.06,[.14,0,0]);
   const ky=new T.Group();for(const[y,h,c,w]of[[.04,.08,0x163854,1.35],[.12,.07,0xe4a0a8,1.28],[.2,.08,0xcad8be,1.24],[.28,.07,0xdcb044,1.15],[.35,.06,0x3a3836,.95]]){const m=new T.Mesh(rb(w,h,.68,.03),new T.MeshStandardMaterial({color:c,roughness:.92}));m.position.y=y;ky.add(m)}
-  R.add(ky,0.15,.54,-5.55);R.up.push(()=>{ky.visible=!R.yor?.length});
-  R.spot(1.15,-5.3,.8,'Yatağa yat, uyu ve kaydet','uyu',{p:[0.15,-5.8,0,.52],var:()=>!R.yor?.length});
+  R.add(ky,2.15,.54,-5.55);R.up.push(()=>{ky.visible=!R.yor?.length});
+  R.spot(3.15,-5.3,.8,'Yatağa yat, uyu ve kaydet','uyu',{p:[2.15,-5.8,0,.52],var:()=>!R.yor?.length});
   // siyah komodin ve çamaşır kurutmalığı
-  {const M=R.at(1.38,0,-6.48);R.bx(M,'gloss',0,.27,0,.48,.52,.4,0x141518);for(const y of[.16,.38])R.bx(M,'chrome',0,y,.208,.18,.018,.015,0xd0d4d6);R.sol(1.38,-6.48,.26,.22,0,.55)}
-  {const M=R.at(1.38,0,-6.78);R.bx(M,'gloss',0,.62,0,.56,1.12,.025,0xf2f2ee);for(let i=0;i<6;i++)R.bx(M,'gloss',0,.22+i*.15,.014,.52,.015,.01,0xd8d8d4)}
-  R.rug(1.35,-4.55,.95,2.25,1,0);
+  {const M=R.at(3.48,0,-6.48);R.bx(M,'gloss',0,.27,0,.48,.52,.4,0x141518);for(const y of[.16,.38])R.bx(M,'chrome',0,y,.208,.18,.018,.015,0xd0d4d6);R.sol(3.48,-6.48,.26,.22,0,.55)}
+  {const M=R.at(3.48,0,-6.78);R.bx(M,'gloss',0,.62,0,.56,1.12,.025,0xf2f2ee);for(let i=0;i<6;i++)R.bx(M,'gloss',0,.22+i*.15,.014,.52,.015,.01,0xd8d8d4)}
+  R.rug(3.55,-4.55,.95,2.25,1,0);
   // ceviz sürgülü boy aynalı gardırop
-  {const M=R.at(2.16,0,-4.35,-PI/2);R.bx(M,'wood',0,1.17,0,2.25,2.35,.58,0x6b5038);R.bx(M,'chrome',-.42,1.1,.305,.02,.28,.02,0xd0d4d6);R.sol(2.16,-4.35,1.12,.3,-PI/2,2.35)}
-  R.mirror(1.86,1.18,-4.35,-PI/2,.75,1.85);
-  R.spot(1.38,-4.35,.68,'Gardırobu aç','dolapk',{p:[1.42,-4.35,PI/2]});
+  {const M=R.at(4.52,0,-4.45,-PI/2);R.bx(M,'wood',0,1.17,0,2.25,2.35,.58,0x6b5038);R.bx(M,'chrome',-.42,1.1,.305,.02,.28,.02,0xd0d4d6);R.sol(4.52,-4.45,1.12,.3,-PI/2,2.35)}
+  R.mirror(4.22,1.18,-4.45,-PI/2,.75,1.85);
+  R.spot(3.75,-4.45,.68,'Gardırobu aç','dolapk',{p:[3.78,-4.45,PI/2]});
   // beyaz şifonyer ve yuvarlak masa aynası
-  {const M=R.at(-0.95,0,-3.55,PI/2);R.bx(M,'gloss',0,.43,0,1.05,.86,.48,0xf6f6f4);R.rb(M,'chrome',-.22,1.05,-.12,.26,.28,.025,0xdce6ec,.12);R.bx(M,'metal',-.22,.89,-.12,.04,.07,.04,0xc8ccd0);R.cyl(M,'metal',.18,.89,.08,.018,.12,0xd4ae44);R.cyl(M,'wood',.02,.88,.1,.03,.16,0x6a2224);R.cyl(M,'plain',.34,.92,-.08,.03,.12,0x3a6a3c);R.sol(-0.95,-3.55,.52,.25,PI/2,.9)}
-  ampul(0.4,-4.6,11,'#fff4e4');
-  // === 7. DEPO / YEDEK YATAK ODASI (Fotoğraf 10) ===
-  R.bx(R.at(-4.7,2.32,-6.82),'wood',0,0,0,2.3,.16,.12,0x3e2216);tulDuvar(-5.7,-6.82,-3.7,-6.82,.85,2.25);
-  // sağ duvarda sarı-yeşil desenli boydan boya perde
-  {const M=R.at(-1.46,0,-4.8,-PI/2);K.B.quad('fabric',M,[[-2,.05,0],[2,.05,0],[2,H-.08,0],[-2,H-.08,0]],0xb8b24c,1,[0,0,1,1]);for(let i=0;i<18;i++)for(let j=0;j<6;j++){const x=-1.8+i*.22,y=.28+j*.4;if((i+j)%2==0)R.bx(M,'plain',x,y,.008,.09,.12,.006,(i+j)%4==0?0x4688b2:0xc8743a)}}
-  // Türkiye haritası
-  {const M=R.at(-7.31,1.68,-5.1,PI/2);K.B.quad('gulHarita',M,[[-.475,-.275,0],[.475,-.275,0],[.475,.275,0],[-.475,.275,0]],0xffffff,1,[0,0,1,1])}
+  {const M=R.at(0.32,0,-3.55,PI/2);R.bx(M,'gloss',0,.43,0,1.05,.86,.48,0xf6f6f4);R.rb(M,'chrome',-.22,1.05,-.12,.26,.28,.025,0xdce6ec,.12);R.bx(M,'metal',-.22,.89,-.12,.04,.07,.04,0xc8ccd0);R.cyl(M,'metal',.18,.89,.08,.018,.12,0xd4ae44);R.cyl(M,'wood',.02,.88,.1,.03,.16,0x6a2224);R.cyl(M,'plain',.34,.92,-.08,.03,.12,0x3a6a3c);R.sol(0.32,-3.55,.52,.25,PI/2,.9)}
+  ampul(2.4,-4.6,11,'#fff4e4');
+  // === 7. KİLER / CAN VE KARDEŞLERİNİN YATTIĞI ODA (Vestiyerin yanı, Fotoğraf 10) ===
+  R.bx(R.at(0,2.32,10.42),'wood',0,0,0,2.3,.16,.12,0x3e2216);tulDuvar(-1.0,10.42,1.0,10.42,.85,2.25);
+  // batı duvarında sarı-yeşil desenli boydan boya perde
+  {const M=R.at(-2.44,0,8.4,PI/2);K.B.quad('fabric',M,[[-2,.05,0],[2,.05,0],[2,H-.08,0],[-2,H-.08,0]],0xb8b24c,1,[0,0,1,1]);for(let i=0;i<18;i++)for(let j=0;j<6;j++){const x=-1.8+i*.22,y=.28+j*.4;if((i+j)%2==0)R.bx(M,'plain',x,y,.008,.09,.12,.006,(i+j)%4==0?0x4688b2:0xc8743a)}}
+  // doğu duvarında Türkiye haritası
+  {const M=R.at(2.38,1.68,8.1,-PI/2);K.B.quad('gulHarita',M,[[-.475,-.275,0],[.475,-.275,0],[.475,.275,0],[-.475,.275,0]],0xffffff,1,[0,0,1,1])}
   // köy yufkası yığınları
-  for(const z of[-3.55,-4.65]){const M=R.at(-6.45,0,z);R.cyl(M,'fabric',0,.03,0,.6,.06,0xf4f2ec);for(let i=0;i<14;i++)R.cyl(M,'plain',(i%3-1)*.02,.08+i*.065,((i*7)%3-1)*.02,.52+(i%2)*.04,.045,i%2?0xe6d3a3:0xdcc48e)}
-  R.sol(-6.45,-4.1,.58,1.15,0,1.05);
+  for(const z of[7.05,8.05]){const M=R.at(-1.95,0,z);R.cyl(M,'fabric',0,.03,0,.6,.06,0xf4f2ec);for(let i=0;i<14;i++)R.cyl(M,'plain',(i%3-1)*.02,.08+i*.065,((i*7)%3-1)*.02,.52+(i%2)*.04,.045,i%2?0xe6d3a3:0xdcc48e)}
+  R.sol(-1.95,7.55,.58,1.08,0,1.05);
   // kırmızı kazanlı elektrikli süpürge
-  {const M=R.at(-6.55,0,-6.15);R.cyl(M,'gloss',0,.24,0,.22,.42,0xb42422);R.cyl(M,'plain',0,.46,0,.19,.08,0x34363a);R.cyl(M,'metal',.18,.48,.16,.024,.68,0x222326);R.sol(-6.55,-6.15,.26,.26,0,.6)}
-  // iki yedek yatak ve dik krem rulo halı
-  R.bed(-4.65,-5.82,0,1.35,0x5c2c1c,{f:0x5a3822});R.rb(R.at(-4.65,.62,-5.82),'fabric',.12,.14,.15,.55,.36,.42,0x8d6742,.02);R.cyl(R.at(-4.85,.64,-5.35,PI/2),'fabric',0,0,0,.09,.95,0xeae6dc);
-  R.bed(-2.45,-4.55,0,1.15,0xdba8b8,{f:0x5a3822});R.rb(R.at(-2.45,.6,-4.2),'fabric',-.12,.04,.1,.68,.12,.62,0x3e6b5c,.04);
-  R.cyl(R.at(-2.95,0,-3.35),'fabric',0,.46,0,.18,.92,0xe4dec8);R.sol(-2.95,-3.35,.2,.2,0,.95);
-  R.spot(-3.35,-4.45,.85,'Yatağına yat, uyu ve kaydet','uyu',{p:[-2.45,-4.55,0,.52]});
-  ampul(-4.4,-4.7,11,'#eef4ff');
+  {const M=R.at(-1.9,0,9.65);R.cyl(M,'gloss',0,.24,0,.22,.42,0xb42422);R.cyl(M,'plain',0,.46,0,.19,.08,0x34363a);R.cyl(M,'metal',.18,.48,.16,.024,.68,0x222326);R.sol(-1.9,9.65,.26,.26,0,.6)}
+  // iki yatak: kardeş yatağı ve yeşil sweatshirt örtülü Can'ın yatağı
+  R.bed(-0.65,9.45,PI,1.3,0x5c2c1c,{f:0x5a3822});R.rb(R.at(-0.65,.62,9.45,PI),'fabric',.12,.14,.15,.55,.36,.42,0x8d6742,.02);R.cyl(R.at(-0.85,.64,8.98,PI/2),'fabric',0,0,0,.09,.95,0xeae6dc);
+  R.bed(1.45,9.45,PI,1.15,0xdba8b8,{f:0x5a3822});R.rb(R.at(1.45,.6,9.1,PI),'fabric',-.12,.04,.1,.68,.12,.62,0x3e6b5c,.04);
+  R.cyl(R.at(1.92,0,7.25),'fabric',0,.46,0,.18,.92,0xe4dec8);R.sol(1.92,7.25,.2,.2,0,.95);
+  R.spot(0.45,8.85,.85,'Yatağına yat, uyu ve kaydet','uyu',{p:[1.45,9.45,PI,.52]});
+  ampul(0,8.4,11,'#eef4ff');
   // aile uyku yerleri ve dış ortam
-  R.yer={buyuk1:[-0.22,-5.8,0,.46,'#8a3040'],buyuk2:[0.52,-5.8,0,.46,'#8a3040'],tek:[-4.65,-5.82,0,.46,'#5c2c1c'],kanepe:[5.55,-1.68,PI/2,.42,'#2a4a68'],koltuk:[-1.92,-1.25,0,.42,'#7a6858']};
-  R.outside();R.size=[15.2,13.6];return R}
+  R.yer={buyuk1:[1.78,-5.8,0,.46,'#8a3040'],buyuk2:[2.52,-5.8,0,.46,'#8a3040'],tek:[-0.65,9.45,PI,.46,'#5c2c1c'],kanepe:[-3.15,-3.28,PI/2,.42,'#2a4a68'],koltuk:[1.45,9.45,PI,.46,'#3e6b5c']};
+  R.outside();R.size=[15.2,18.0];return R}
 export function home(kind,seed,yer=0){if(kind=='can')return canEv();const mod=kind=='daire',can=kind=='can',R=new Room(can?0:(seed%2)*Math.PI),P=PALT[can?0:seed%4],r=rng(seed*91+7),H=mod?2.7:2.8,cu=P[3];R.name=kind;
   const W=(...a)=>R.wall(...a);const [cS,cY,cK]=P;
   // döşeme
