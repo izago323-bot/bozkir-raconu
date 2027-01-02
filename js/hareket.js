@@ -1,6 +1,9 @@
 // Can'ın kayıtlı hareketleri: yürüyüş, çömelme, koşudan ani duruş, yuvarlanma, sert iniş, yere serilip kalkma
 import * as BZ from './bez.js';import {MC} from './people.js';import {adiff} from './util.js';
-let hzl=0,son='';
+let hzl=0,son='',dr=0,lafT=70;
+// dururken etrafa bakıp kendi kendine konuşur; selam saate göre
+export function kendi(G,dt){const P=G.P;if(P.id!='can'||G.mode!='play'||P.car||G.room||P.v>.4||P.aim||G.wanted>0||G.story?.step?.t=='fight'){dr=0;return}dr+=dt;lafT-=dt;if(dr<5||lafT>0)return;const h=G.sky.hour,u=G.uno,d=u?Math.hypot(u.x-P.x,u.z-P.z):99;lafT=150+Math.random()*150;dr=0;if(d<7)G.mono('uno');else if(h>7&&h<19&&!(G.sky.rain>.1))G.mono(Math.random()<.5?'hava':'manzara')}
+export const selam=G=>{const h=G.sky.hour,k=Math.random()<.5?'selam':h>=5&&h<11?'gunaydin':h>=18||h<4?'aksam':'selam';G.mono(k,1)};
 // true: bu karede normal hareket poz ayarı yapılmasın
 export function can(P,dt,o,G){const r=P.rig,K=r.kl;if(r.kok)BZ.kok(P);const sar=(G.ev?.prom||0)>=3&&P.v<2.4&&!P.aim;
   r.yr=sar?'ySarhos':P.cr&&!P.aim?'kSessiz':(P.hp<22&&P.v<2.4)?'yTopal':P.id=='can'?'yDuz':null;r.bos=sar?'bekleSar':P.cr&&!P.aim&&MC.kEgik?'kEgik':null;

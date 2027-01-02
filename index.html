@@ -57,7 +57,7 @@
   <section data-s="set" hidden>
     <label>Görüntü kalitesi<select id="q"><option value="low">Düşük (eski telefon)</option><option value="mid">Orta (telefon)</option><option value="high">Yüksek (bilgisayar)</option></select></label>
     <label>Telefonda akıcılık<select id="kare"><option value="30">Serin: 30 kare, az ısınır, pil gitmez</option><option value="60">Akıcı: 60 kare, telefon ısınır</option></select></label>
-    <label>Ses<input id="vol" type="range" min="0" max="1" step=".05"></label><label>Radyo sesi<input id="mvol" type="range" min="0" max="1" step=".05"></label><label>Karakter sesleri<input id="cvol" type="range" min="0" max="1" step=".05"></label>
+    <label>Ses<input id="vol" type="range" min="0" max="1" step=".05"></label><label>Radyo sesi <span id="mvY" style="opacity:.7"></span><input id="mvol" type="range" min="0" max="1" step=".02"></label><label>Karakter sesleri<input id="cvol" type="range" min="0" max="1" step=".05"></label>
     <div class="rw"><span>Ses gelmiyorsa telefonun sessiz anahtarını kapat, sonra dene.</span><button id="vtest" type="button">Sesi dene</button></div>
     <label>Kamera hassasiyeti<input id="sens" type="range" min=".3" max="2.5" step=".1"></label>
     <label>Zorluk<select id="diff"><option value="0">Rahat</option><option value="1">Normal</option><option value="2">Çetin</option></select></label><label class="dk">Arabada yön<select id="dir"><option value="tus">Sağ sol tuşları</option><option value="cubuk">Çubuk</option></select></label><label>Mini harita<select id="mmk"><option value="yuvarlak">Yuvarlak</option><option value="kare">Köşeli</option></select></label>

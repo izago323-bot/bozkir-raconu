@@ -16,7 +16,7 @@ export class Story{
   // telefon kayıtları görev olayı olur (Lunapark vb.)
   kanca(){const p=this.G.phone;if(!p||p.kn)return;p.kn=1;const f=p.log;p.log=(t,n)=>{f(t,n);this.event(t)}}
   saat(a){const h=this.G.sky.hour;if(a&&(h<a[0]||h>a[1])){this.G.setHour(a[2]);toast('Saat ilerledi: '+(a[2]|0)+':'+(a[2]%1?'30':'00'))}}
-  begin(){const m=this.m;if(!m)return;this.kanca();this.saat(m.saat);this.tkp=null;this.s=0;this.G.say=null;big(m.n,'Bölüm '+(this.i+1));this.enter()}
+  begin(){const m=this.m;if(!m)return;this.kanca();this.saat(m.saat);this.tkp=null;this.s=0;this.G.say=null;big(m.n,'Bölüm '+(this.i+1));this.enter();const g=this.G;g.after(()=>{if(g.mode=='play'&&Math.random()<.5)g.mono?.('basla')},2600)}
   // kayıttan dönüş: bölüm başa sarmaz
   devam(s){const m=this.m;if(!m)return;this.kanca();this.s=Math.min(s,m.steps.length-1);this.G.say=null;this.enter()}
   enter(){const s=this.step,G=this.G,d=this.d={t:0};if(!s)return this.done();G.pathT=0;d.ev={};s.go?.(G);const P=G.P;if(s.yan&&!G.yoldas?.yaninda(s.yan)){const n=G.npc[s.yan];if(n&&!n.evde)G.yoldas?.al(s.yan,n)}if(s.who){const n=this.npc(s.who);if(n&&s.pos){n.ev0??=[n.hx,n.hz,n.ha];if(n.esl)G.yoldas?.birak(s.who);n.x=n.hx=s.pos[0];n.z=n.hz=s.pos[1];n.a=n.ha=s.pos[2]}}
