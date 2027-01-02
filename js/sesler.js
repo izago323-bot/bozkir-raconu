@@ -26,12 +26,14 @@ const P={
  traktor:{sl:3,at:[0,.31,.66],r:[560,2300],vt:[.3,.6,1],fm:[[400,5,17],[760,4,13],[1250,2.4,8]],dv:4,pr:.9,vu:[1.1,1250],ds:.05,lp:[1000,1900],g:1,dz:.3,ko:[[277],'square',1500,1.2],ms:4},
  bicer:{sl:6,r:[800,2200],vt:[.5,1],fm:[[450,3,11],[950,2.6,10],[1800,2,8]],dv:3,pr:.7,vu:[.8,1750],ds:.03,lp:[1100,2500],g:.86,bc:1,ko:[[233,294],'square',1700,1.2],ms:5},
  jetski:{sl:3,r:[1700,8200],vt:[1],fm:[[800,3,14],[1900,2.6,12],[3300,2,8]],dv:3,pr:.5,vu:[0,3000],lp:[1500,5200],g:.9,su:1,ko:[[880],'square',4000,.7],ms:15},
- tekne:{sl:1,r:[420,1050],vt:[1],fm:[[420,6,18],[800,5,14],[1500,3,7]],dv:3,pr:.7,vu:[.9,1300],lp:[1100,1700],g:1.15,su:1,ko:[[139,175],'sawtooth',2000,1.5],ms:4}};
+ tekne:{sl:1,r:[420,1050],vt:[1],fm:[[420,6,18],[800,5,14],[1500,3,7]],dv:3,pr:.7,vu:[.9,1300],lp:[1100,1700],g:1.15,su:1,ko:[[139,175],'sawtooth',2000,1.5],ms:4},
+ // tek silindir hava soğutmalı dizel: pat pat
+ kayik:{sl:1,r:[520,1750],vt:[1],fm:[[300,5,15],[720,4,15],[1900,2.4,10]],dv:4,pr:.95,vu:[.95,2100],lp:[1500,3200],g:1.05,su:1,ko:[[139,175],'sawtooth',2000,1.5],ms:5}};
 // telefonda eşit duyulsun: ölçülmüş düzey düzeltmesi [rölanti, tam gaz]
 {const m=P.motor;Object.assign(P,{krosm:{...m,sl:1,at:undefined,r:[1500,8200],lp:[1500,5000]},sporm:{...m,sl:4,at:undefined,r:[1400,12500],pr:.25,lp:[1800,7600]},chopper:{...m,at:[0,.31],r:[720,4700],pr:.8,lp:[1000,3300]},atv:{...m,sl:1,at:undefined,r:[1250,6400],lp:[1300,3800]}});
 // elektrikli: patlama yok, hızla incelen ıslık
 const el={sl:6,r:[900,5200],vt:[1],fm:[[500,1,-8],[1100,1,-8],[2200,1,-6]],dv:1.1,pr:0,vu:[0,3000],ds:.3,lp:[90,150],g:.7,ko:[[466,587],'square',3600,.8],ms:12};P.togan=el;P.emotor={...el,ds:.2,df:1.9,g:.62,ko:[[698],'square',4000,.6]};P.eyuk={...el,ds:.42,df:.55,pr:.3,vu:[.05,900],lp:[140,320],ko:[[392],'square',2200,.8]}}
-const DZ={krosm:[2.6,1.1],sporm:[2.8,1.1],chopper:[2.4,1.2],atv:[2.4,1.2],uno:[4.5,1.64],sahin:[3.71,0.86],dogan:[2.34,1.24],kartal:[4.5,1.07],toros:[3.02,1.8],taksi:[4.5,2.4],polis:[4.5,0.86],dolmus:[2.69,1.88],ambulans:[4.26,1.85],cevik:[3.1,1.6],kamyon:[2.17,1.31],tir:[1.76,0.8],itfaiye:[2.08,1.37],kurtarici:[1.69,1.45],makam:[4.5,0.41],bavyera:[4.5,0.9],cip:[2.82,0.41],poyraz:[4.5,0.88],motor:[2.79,1.12],traktor:[1.37,1.45],bicer:[1.68,1.6],jetski:[3.27,1.55],tekne:[1.34,1.85]};for(const k in P)P[k].dz2=DZ[k]||[1,1];P.traktorK={...P.traktor,sl:4,at:undefined,r:[640,2500],fm:[[330,4,14],[640,3,11],[1100,2,7]],pr:.6,g:.9};DZ.traktorK=DZ.traktor;P.traktorK.dz2=DZ.traktor;
+const DZ={krosm:[2.6,1.1],sporm:[2.8,1.1],chopper:[2.4,1.2],atv:[2.4,1.2],uno:[4.5,1.64],sahin:[3.71,0.86],dogan:[2.34,1.24],kartal:[4.5,1.07],toros:[3.02,1.8],taksi:[4.5,2.4],polis:[4.5,0.86],dolmus:[2.69,1.88],ambulans:[4.26,1.85],cevik:[3.1,1.6],kamyon:[2.17,1.31],tir:[1.76,0.8],itfaiye:[2.08,1.37],kurtarici:[1.69,1.45],makam:[4.5,0.41],bavyera:[4.5,0.9],cip:[2.82,0.41],poyraz:[4.5,0.88],motor:[2.79,1.12],traktor:[1.37,1.45],bicer:[1.68,1.6],jetski:[3.27,1.55],tekne:[1.34,1.85],kayik:[1.8,1.6]};for(const k in P)P[k].dz2=DZ[k]||[1,1];P.traktorK={...P.traktor,sl:4,at:undefined,r:[640,2500],fm:[[330,4,14],[640,3,11],[1100,2,7]],pr:.6,g:.9};DZ.traktorK=DZ.traktor;P.traktorK.dz2=DZ.traktor;
 export const PROFIL=P,profil=k=>P[k]||P.sahin;
 // ---------- motor: 12 çevrimlik vuruş dizisi, devir = çalma hızı ----------
 const mb=new WeakMap();

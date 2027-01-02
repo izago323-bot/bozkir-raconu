@@ -64,6 +64,8 @@ let HL=null;function halkaKur(){const n=G.Q.peds>9?110:60,g=new T.InstancedBuffe
   const m=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,uniforms:u,vertexShader:`attribute vec4 h;uniform float t;uniform vec3 pl;varying vec2 q;varying float f,s,d;void main(){q=uv*2.-1.;s=h.w;float T=t*(1.1+h.z*.6)+h.z*9.;f=fract(T);float k=floor(T);vec2 r=s>.5?h.xy:fract(h.xy+vec2(k*.618,k*.379));vec2 c=(fract(r-pl.xz/26.)-.5)*26.;d=1.-smoothstep(9.,13.,length(c));float z=s>.5?1.+h.z*1.5:.34;vec3 p=vec3(pl.x+c.x+position.x*z,pl.y+.022,pl.z+c.y+position.z*z*(s>.5?.62:1.));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader:`uniform float a;uniform vec3 gk;varying vec2 q;varying float f,s,d;void main(){float r=length(q),A;if(s>.5){r+=.13*sin(atan(q.y,q.x)*3.+d*2.)+.06*sin(atan(q.y,q.x)*7.);A=(1.-smoothstep(.62,.8,r))*.34;}else A=(1.-smoothstep(0.,.11,abs(r-f*.85)))*(1.-f)*.5;gl_FragColor=vec4(gk,A*a*d);\n#include <colorspace_fragment>\n}`});HL=new T.Mesh(g,m);HL.frustumCulled=false;HL.visible=false;HL.renderOrder=2;C.scene.add(HL)}
 function halka(){if(!HL)halkaKur();const P=G.P,a=clamp((G.sky.rain-.15)*1.6),v=a>0&&!G.room&&!kis()&&!P.sw?.on&&P.y<4&&Math.abs(height(P.x,P.z)-P.y)<.3;HL.visible=v;if(!v)return;const u=HL.material.uniforms;u.a.value=a;u.gk.value.copy(C.scene.fog?.color||u.gk.value).multiplyScalar(1.7)}
+// Can kışın dışarıda kabanını giyer, içeri girince çıkarır. Dolaptan ceket, deri ya da kaban seçtiyse ona dokunmaz
+let kbT=0;function kaban(dt){if((kbT-=dt)>0)return;kbT=.5;const c=G.cn;if(!c||!G.look?.can||G.mode=='scene'||G.uzayda||G.onluk||G.damatlik||G.yuzK||G.corap)return;const o=G.look.can.o||0,v=kis()&&!c.sw?.on&&!(G.room&&G.P===c)&&(!o||o>5&&o<11)?1:0;if(v==(G.hvK||0))return;G.hvK=v;G.dress('can')}
 // ---------- ana tik ----------
 let tT=0,nT=0,ld=null,oneT=6;
 export const nufus=()=>G?.hvN||1;
@@ -72,15 +74,16 @@ export function havaTick(dt){if(!G?.sky||G.mode=='title')return;const S=G.sky,k=
   const h=S.hour,d=G.ev?.gun||0,sc_=!k&&!S.rainT&&d%7==3&&h>11.5&&h<17;if(sc_&&G.ev.hvSc!==d){G.ev.hvSc=d;G.phone?.notify?.('Meteoroloji','Sıcak dalgası: 38 derece. Gölgede durun, bol su için.')}G.sicak=sc_;
   Traffic.yavas=trafikK();G.hvN=y?(G.firt?.4:.55):k?.75:sc_?.6:1;
   if(G.firt&&S.rain>.5){if((simT-=dt)<0){simT=7+R()*13;sim=1;gok(.5+R()*2)}}sim=Math.max(0,sim-dt*3.2);if(sim>0&&!G.room)S.exposure*=1+sim*(sim>.55&&sim<.75?.2:1.3);
-  silecek(dt);semCiz();halka();if(G.room)return;
+  silecek(dt);semCiz();halka();if(G.room){kaban(dt);return}
   if((tT-=dt)<0){tT=.25;let n=2;const L=G.peds.filter(p=>!p.gone&&p.k!='can'&&p.k!='polis'&&!p.enemy).sort((a,b)=>a.dist-b.dist);for(const p of L){if(k){if(!p.hvM&&p.dist<95&&n>0&&p.zone!='plaj'){n--;try{giydir(p)}catch(e){p.hvM=1;console.warn('mont',p.k,e)}}}else if(p.hvM&&n>0){n--;soyun(p)}if(y)yagmurda(p);else if(p.hvY||p.hvS&&!sc_){if(S.rain<.3||k)birak(p),semAl(p,false)}}
     if(sc_)for(const p of L)if(p.walk&&p.fem&&!p.cmd&&!p.hvS&&(p.hvG2??=R()<.35))semAl(p,true);if(!sc_&&!y)for(const p of L)if(p.hvS&&!p.hvY)semAl(p,false);
     if(k&&!CO&&h>9.5&&h<17&&P.car==null)cocukKur();if(CO&&(!k||h<9||h>17.6||H2(CO.c[0],CO.c[1],P.x,P.z)>100)&&(H2(CO.c[0],CO.c[1],P.x,P.z)>60||gorunmez(...CO.c,18))){for(const p of CO.P)p.remove();CO=null}
     if((kuT-=.25)<0){kuT=4;if(k&&h>6.5&&h<18)kureKur()}KU=KU.filter(q=>{const D=H2(q.p.x,q.p.z,P.x,P.z);if(q.bz){q.K.removeFromParent();return false}if(q.p.gone)return false;if((!k||h<6||h>18.6||D>95)&&(D>60||gorunmez(q.p.x,q.p.z,18))){q.p.remove();return false}return true})}
   if((k||S.night>.75&&!sc_&&h<6)&&(nT-=dt)<0){nT=.3;const t=G.time;for(const p of G.peds)if(p.dist<13&&p.hp>0&&p.rig.root.visible&&(p.hvE??0)<t){p.hvE=t+2.4+R()*1.6;nefes(p,p.rig)}if(!P.car&&!P.sw?.on&&(P.hvE??0)<t){P.hvE=t+(P.v>3?1.3:2.8);nefes(P,P.rig)}}
   if(k&&(tzT-=dt)<0){tzT=5;if(!TZ&&!P.sw?.on)tuzKur()}if(TZ){const c=TZ.c;if(!cars.includes(c)||c.mode!='traffic'||!k)tuzSil();else{TZ.l.material.emissiveIntensity=Math.sin(G.time*9)>0?5:.4;if((TZ.t-=dt)<0&&c.v>1&&H2(c.x,c.z,P.x,P.z)<70){TZ.t=.06;const s=Math.sin(c.a),q=Math.cos(c.a);for(let i=0;i<2;i++)G.fx.add(c.x-s*c.s.L*.52+(R()-.5)*1.4,c.y+.5,c.z-q*c.s.L*.52+(R()-.5)*1.4,(R()-.5)*3-s,.4+R()*.5,(R()-.5)*3-q,.6,.05,.03,[1,1,1],.8,5)}}}
+  kaban(dt);
   // Can ve Gökçe'ye öneri: zorlamaz, bir kez söyler
-  if(k&&(oneT-=dt)<0&&G.mode=='play'&&G.ev.hvO!==G.ev.mv&&!P.car){oneT=8;const m=G.look?.[P.id];G.ev.hvO=G.ev.mv;if(!(P.id=='can'?m?.o:m?.b==3))H.toast('Hava buz gibi. İstersen dolaptan '+(P.id=='can'?'ceket':'mont')+' giy',4800)}}
+  if(k&&(oneT-=dt)<0&&G.mode=='play'&&G.ev.hvO!==G.ev.mv&&!P.car){oneT=8;const m=G.look?.[P.id];G.ev.hvO=G.ev.mv;if(P.id!='can'&&m?.b!=3)H.toast('Hava buz gibi. İstersen dolaptan mont giy',4800)}}
 // konuşma: kışa, fırtınaya uygun kategori; yoksa null
 export const lafi=()=>kis()?'kar':G?.firt&&G.sky.rain>.4?'firtina':G?.sicak?'sicak':null;
 export const trafikK=()=>kis()?.66:G?.sky?.rain>.4?.84:1;

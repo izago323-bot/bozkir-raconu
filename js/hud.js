@@ -48,6 +48,7 @@ const SET={foot:[['Vur','hit','p0 m','vur'],['Koş','runT','pl','kos'],['Zıpla'
  boat:[['Gaz','up','p0 g'],['Geri','dn','pl m'],['Hızlan','run','pt','nitro'],['Korna','horn','pf','korna'],['İn','veh','ph yv','inn']],
  heli:[['Yüksel','jump','p0 g','zip'],['Alçal','block','pl','dal'],['Hızlı','run','pt','nitro'],['İn','veh','ph','inn']],
  uzay:[['Gaz','up','p0 g'],['Yavaşla','dn','pl m'],['Turbo','run','pt','nitro'],['Lazer','hit','pd','sil']],
+ uzucus:[['Gaz','up','p0 g'],['Yavaşla','dn','pl m'],['Turbo','run','pt','nitro']],
  esek:[['Koştur','runT','p0 g','kos'],['Anırt','jump','pt','zip'],['İn','veh','ph','inn']],
  swim:[['Hızlı yüz','run','p0 g','swim'],['Dal','block','pl','dal'],['Yüksel','jump','pt','zip']],scene:[['Atla','skip','tx t0']],bos:[],tv:[['Kanal','hit','p0 g y']],alkis:[['Alkışla','hit','p0 g y']],figur:[['Figür','hit','p0 g y']],okey:[['Taş at','hit','p0 g y']],fish:[['Çek','act','p0 g'],['Bırak','stop','pl m']]};
 // Tek pencerede toplanan diğer tuşlar: [ad, tuş, simge, basınca açık kalsın]
