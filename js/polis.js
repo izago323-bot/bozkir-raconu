@@ -1,8 +1,8 @@
 // Polis: ekip aracı durur, memurlar iner, kovalar, yakalar; silah çekilirse siper alıp çatışır, kaçılırsa araca binip sürer
-import {bekle as dokuAc} from './tembel.js';import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import * as KO from './kopma.js';import {bekle as dokuAc} from './tembel.js';import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {vanSus} from './agir.js';import {patch,clamp,lerp,damp,sm,adiff,TAU,canvasTex} from './util.js';import {collide,ray,nearRoad,route,LAKE} from './world.js';import {Car,cars,chase} from './cars.js';import {Ped} from './npc.js';import {lib_} from './people.js';import * as SI from './silah.js';import * as CT from './catisma.js';import * as VO from './voice.js';import * as AU from './audio.js';
 const R=Math.random,pick=a=>a[R()*a.length|0],hyp=Math.hypot,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),kat=SI.kat,bx=SI.bx;let G,C,H;
-export function initPolis(g,ctx){g.uniforma=p=>giydir(p,p.name=='Güvenlik'?3:p.guv||0);G=g;C=ctx;H=ctx.H;G.ekip=ekip}
+export function initPolis(g,ctx){g.uniforma=p=>giydir(p,p.name=='Güvenlik'?3:p.guv||0);G=g;C=ctx;H=ctx.H;G.ekip=ekip;G.ekipSofor=soforOldu}
 const ekip=[],saha=[],havuz=[];let csT=0,dgT=0,pdT=0,ilkA=-9,hitT=0,tesT=0,yak=null,klp=null,lvO=0,gerT=0,sozT=0,kursT=0;
 const lv=()=>Math.ceil(G.wanted-.01);
 // ---------- üniforma ----------
@@ -34,7 +34,7 @@ const nA=V(),nB=V(),nC=V(),cR=(c,l,f)=>[c.x+Math.cos(c.a)*l+Math.sin(c.a)*f,c.z-
 const araba=(o,r=.34)=>{for(const c of cars){const ex=o.x-c.x,ez=o.z-c.z;if(Math.abs(ex)>5||Math.abs(ez)>5)continue;const s=Math.sin(c.a),k=Math.cos(c.a),f=ex*s+ez*k,q=ex*k-ez*s,hw=c.s.W/2+r,hl=c.s.L/2+r;if(Math.abs(f)<hl&&Math.abs(q)<hw){const px=hw-Math.abs(q),pz=hl-Math.abs(f);if(px<pz){const g=Math.sign(q)||1;o.x+=k*g*px;o.z-=s*g*px}else{const g=Math.sign(f)||1;o.x+=s*g*pz;o.z+=k*g*pz}o.cT=(o.cT||0)+1}}};
 class Polis extends Ped{
   constructor(k,x,z,a,ozel){super(k.kadin?'polisK':'polis',x,z,a,{model:k.m,mk:k.m,spk:k.kadin?'f2':k.s,kis:'sakin',polis:1,name:'Polis',kadin:k.kadin,ozel});this.tk=k;this.ozel=ozel;giydir(this,ozel);this.el=new SI.Elde(this.rig);this.cmd=this.beyin}
-  sifirla(u,kol,rol){Object.assign(this,{u,kol,rol,du:'in',tm:0,yo:0,hp:100,fd:0,fly:null,yp:undefined,da:undefined,eg:0,yat:0,stun:0,kx:0,kz:0,foe:G.P,gone:false,egik:0,sp:null,alt:'kos',at:0,cyc:0,mer:0,gor:false,grT:R()*.2,gT:9,cd:1,gazT:3+R()*3,vurt:0,sersem:0,v:0,yol_:null,yT:0,hz:.92+R()*.12,rk:0,ay:0,bek:0,kay:0});this.rig.act=null;this.rig.grip=[.3,.3];this.rig.ik=[null,null];this.rig.root.rotation.x=0;return this}
+  sifirla(u,kol,rol){KO.onar(this);Object.assign(this,{u,kol,rol,du:'in',tm:0,yo:0,hp:100,fd:0,fly:null,yp:undefined,da:undefined,eg:0,yat:0,stun:0,kx:0,kz:0,foe:G.P,gone:false,egik:0,sp:null,alt:'kos',at:0,cyc:0,mer:0,gor:false,grT:R()*.2,gT:9,cd:1,gazT:3+R()*3,vurt:0,sersem:0,v:0,yol_:null,yT:0,hz:.92+R()*.12,rk:0,ay:0,bek:0,kay:0});this.rig.act=null;this.rig.grip=[.3,.3];this.rig.ik=[null,null];this.rig.root.rotation.x=0;return this}
   kizdir(n,c){if(this.hp>0&&c!='carpma')G.crime(.25)}kac(){}saldir(){}seyret(){}duy(){}
   hurt(dm,x,z,by,o){if(this.hp<=0)return;super.hurt(dm*(this.ozel?.62:.85),x,z,'n',o);this.vurt=1;this.rig.ik=[null,null];if(this.hp<=0){this.el.al(null,1);this.egik=0;this.sp=null}if(by=='p')G.crime(this.hp<=0?1:.4);if(by=='p'&&this.hp<=0&&G.time>sozT){sozT=G.time+6;const o=saha.find(q=>q!==this&&q.hp>0&&q.dist<40);o&&G.after(()=>soz(o,pick(['Arkadaşımız vuruldu!','Yaralımız var, destek gönderin!','Siper al, siper al!'])),500)}}
   place(){super.place();if(this.yo)this.rig.root.position.y+=this.yo}
@@ -117,20 +117,20 @@ class Ekip{
   constructor(c,k,n,ozel){this.c=c;this.k=k;this.n=n;this.st='gel';this.t=0;this.adam=[];this.ozel=ozel;this.yan=R()<.5?1:-1;this.surer()}
   surer(){this.c.setDriver(this.n>0?'polis':null);if(this.k!='destek')this.c.setPassenger?.(this.n>1?'polis':null)}
   get canli(){return this.n+this.adam.filter(p=>p.hp>0).length}
-  indir(){const i=this.adam.length,van=this.k=='destek',c=this.c,kol=van?(i%2?1:-1):i%2?-1:1;this.n--;if(!van){if(kol>0){c.setDoor(1);c.setDriver(null)}else c.setPassenger?.(null)}else if(this.n<=0)c.setDriver(null);let p=havuz.findIndex(q=>q.ozel==this.ozel);if(p>=0)p=havuz.splice(p,1)[0];else{const k=TIP[tI++%TIP.length];p=new Polis(k,c.x,c.z,c.a,this.ozel);G.peds.splice(G.peds.indexOf(p),1)}p.sifirla(this,kol,saha.length);G.peds.push(p);C.scene.add(p.rig.root);p.rig.setPose(van?'siper':'surus');p.yo=van?.5:c.rootY||-.45;p.dist=hyp(p.x-G.P.x,p.z-G.P.z);for(let j=0;j<8;j++)p.rig.update(.12,0);this.adam.push(p);saha.push(p);p.inis(0);p.place();if(i==0)AU.fx.kapiA?.(1);return p}
+  indir(){const i=this.adam.length,van=this.k=='destek',c=this.c,kol=van?(i%2?1:-1):c.olu||i%2?-1:1;this.n--;if(!van){if(kol>0){c.setDoor(1);c.setDriver(null)}else c.setPassenger?.(null)}else if(this.n<=0)c.setDriver(null);let p=havuz.findIndex(q=>q.ozel==this.ozel);if(p>=0)p=havuz.splice(p,1)[0];else{const k=TIP[tI++%TIP.length];p=new Polis(k,c.x,c.z,c.a,this.ozel);G.peds.splice(G.peds.indexOf(p),1)}p.sifirla(this,kol,saha.length);G.peds.push(p);C.scene.add(p.rig.root);p.rig.setPose(van?'siper':'surus');p.yo=van?.5:c.rootY||-.45;p.dist=hyp(p.x-G.P.x,p.z-G.P.z);for(let j=0;j<8;j++)p.rig.update(.12,0);this.adam.push(p);saha.push(p);p.inis(0);p.place();if(i==0)AU.fx.kapiA?.(1);return p}
   iceri(p){this.birak(p);this.n++;if(this.k!='destek'){if(p.kol>0){this.c.setDoor(0);this.c.setDriver('polis')}else this.c.setPassenger?.('polis')}else this.c.setDriver('polis');if(p.dist<25)AU.fx.kapiA?.(0)}
   birak(p){p.el.al(null,1);for(const a of[this.adam,saha]){const i=a.indexOf(p);if(i>=0)a.splice(i,1)}p.remove();if(yak===p)yak=null;if(havuz.length<8)havuz.push(p);else p.rig.dispose?.()}
   sil(){for(const p of[...this.adam])this.birak(p);const c=this.c;if(c.mode!='player'&&!this.cal)c.remove();const i=ekip.indexOf(this);if(i>=0)ekip.splice(i,1)}
   // araç: kovala, dur, bekle, git
   kare(dt){const P=G.P,c=this.c,D=hyp(c.x-P.x,c.z-P.z),L=lv(),W=G.wanted>0,sag=this.adam.filter(p=>p.hp>0);this.t+=dt;
-    if(c.mode=='player'&&!this.cal){this.cal=1;c.cop=false;c.siren=false;c.fuel=80;G.crime(.6);H.toast('Ekip aracını aldın')}if(this.cal||c.hp<=0){if(c.hp<=0)c.siren=false;if(this.n>0&&c.hp<=0&&W)this.st='in';else if(!sag.length&&this.n<=0&&D>50||!W&&!this.adam.length){this.sil();return}}
+    if(c.mode=='player'&&!this.cal){this.cal=1;c.cop=false;c.siren=false;c.fuel=80;G.crime(.6);H.toast('Ekip aracını aldın')}if(this.cal||c.hp<=0){if(c.hp<=0)c.siren=false;if(this.n>0&&(c.hp<=0)&&W)this.st='in';else if(!sag.length&&this.n<=0&&D>50||!W&&!this.adam.length){this.sil();return}}
     const dep=P.car&&!P.car.s.boat,hizli=dep&&P.car.speed>5;
     if(this.st=='gel'){c.mode='ai';if(!W){this.st=this.adam.length?'bin':'git';this.t=0;return}if(G.mode=='down'){this.fren(dt);return}
       let tx=P.x+(P.car?.vx||0)*.5,tz=P.z+(P.car?.vz||0)*.5;if(D>48){c.rt=(c.rt||0)-dt;if(c.rt<0||!c.path){c.rt=1.6;c.path=route(c.x,c.z,P.x,P.z);c.pi=1}while(c.pi<c.path.length-1&&hyp(c.path[c.pi][0]-c.x,c.path[c.pi][1]-c.z)<14)c.pi++;[tx,tz]=c.path[c.pi]||[P.x,P.z]}else c.path=null;
       c.tune=(.86+G.wanted*.05)*(this.k=='destek'?1.15:1)*(G.zor>1?1.05:G.zor<1?.92:1);chase(c,dt,tx,tz,{stop:hizli?0:9,fx:G.fx.crash});
       const inD=(L>=3||G.tehdit()?25:13)+c.speed*.55;if(!hizli&&D<inD&&(D<11||ray(c.x,c.y+1.3,c.z,P.x,P.y+1.2,P.z,.1)>.96)){this.st='dur';this.t=0}else if(!hizli&&D<55&&c.speed<1.5){this.dT=(this.dT||0)+dt;if(this.dT>4.5){this.st='dur';this.t=0;this.dT=0}}else this.dT=0;
       if(D>330)this.sil()}
-    else if(this.st=='dur'){this.fren(dt,1);if(hizli&&D>16){this.st='gel';return}if(c.speed<.7||this.t>3){c.vx=c.vz=c.w=0;this.st='in';this.t=0;this.iT=.1}}
+    else if(this.st=='dur'){this.fren(dt,1);if(hizli&&D>16&&!c.olu){this.st='gel';return}if(c.speed<.7||this.t>3){c.vx=c.vz=c.w=0;this.st='in';this.t=0;this.iT=.1}}
     else if(this.st=='in'){c.mode='park';if((this.iT-=dt)<0&&this.n>0&&saha.filter(p=>p.hp>0).length<EN()){this.iT=this.k=='destek'?.55:.35;this.indir()}if(this.n<=0||this.t>4){this.st='saha';this.t=0;if(L>=3&&G.time>sozT){sozT=G.time+9;soz(sag[0],pick(['Siper al, siper al!','Kaçma, etrafın sarıldı!']))}}}
     else if(this.st=='saha'){if(c.mode!='player')c.mode='park';if(!W){this.geri();return}if(!sag.length&&this.n<=0){if(D>60&&!gorunur(c.x,c.y+1,c.z,3)||this.t>90&&D>40)this.sil();return}if(this.n>0&&this.t>2&&!hizli&&D<30&&saha.filter(p=>p.hp>0).length<EN()){this.st='in';this.iT=0;this.t=0;return}
       const uz=sag.length?Math.min(...sag.map(p=>p.dist)):D;if(c.hp>0&&!this.cal&&(hizli&&uz>14||uz>58)){this.uT=(this.uT||0)+dt;if(this.uT>1.1){this.uT=0;this.geri();if(sag[0])soz(sag[0],pick(['Araca, araca!','Kaçıyor, peşinden!']))}}else this.uT=0;if(uz>150)this.sil()}
@@ -139,9 +139,11 @@ class Ekip{
     else if(this.st=='git'){if(W){this.st='gel';this.t=0;return}c.mode='ai';c.siren=false;if(!this.hd){const a=Math.atan2(c.x-P.x,c.z-P.z)+(R()-.5);const q=nearRoad(c.x+Math.sin(a)*160,c.z+Math.cos(a)*160);this.hd=q||{x:c.x+Math.sin(a)*160,z:c.z+Math.cos(a)*160};c.path=route(c.x,c.z,this.hd.x,this.hd.z);c.pi=1}while(c.pi<c.path.length-1&&hyp(c.path[c.pi][0]-c.x,c.path[c.pi][1]-c.z)<11)c.pi++;const q=c.path[c.pi]||[this.hd.x,this.hd.z];c.tune=.6;chase(c,dt,q[0],q[1],{thr:c.speed>10?0:.7,fx:null});if(D>95||this.t>7&&!gorunur(c.x,c.y+1,c.z,3)||this.t>26)this.sil()}
     if(c.tepeM){const f=Math.sin(G.time*14)>0;c.tepeM.forEach((m,q)=>m.emissiveIntensity=c.siren?(q?!f:f)?6:.1:.4)}}
   fren(dt,yan){const c=this.c;c.drive(dt,{thr:c.vf>.8?-1:c.vf<-.8?1:0,st:yan&&c.speed>3?this.yan*.7:0,hb:c.speed<9,nos:false},G.fx.crash);if(c.speed<1){c.vx*=.8;c.vz*=.8}}
-  geri(){this.st='bin';this.t=0;this.hd=null;for(const p of this.adam){p.bek=0;if(p.hp<=0&&!(G.wanted>0)){p.hp=60;p.fd=0;p.kalk();p.yp=undefined;p.stun=1.3;p.rig.setPose(null)}if(p.hp>0)p.du='bin'}}}
+  geri(){if(this.c.olu){if(!(G.wanted>0)&&hyp(this.c.x-G.P.x,this.c.z-G.P.z)>45)this.sil();return}this.st='bin';this.t=0;this.hd=null;for(const p of this.adam){p.bek=0;if(p.hp<=0&&!(G.wanted>0)){p.hp=60;p.fd=0;p.kalk();p.yp=undefined;p.stun=1.3;p.rig.setPose(null)}if(p.hp>0)p.du='bin'}}}
 const EN=()=>G.Q.peds<6?5:G.Q.peds<9?6:8;
 // ---------- dışarıya ----------
+// kovalayan ekibin sürücüsü vuruldu: araç savrulup durur, kalan memur iner
+const soforOldu=c=>{const u=ekip.find(u=>u.c===c);if(!u){c.mode='park';c.loose=4;c.dk=null;return}u.n=Math.max(0,u.n-1);u.st='dur';u.t=0;c.siren=u.n>0;G.crime(1)};
 export function temizle(){for(const u of[...ekip])u.sil();for(const c of[...cars])if(c.cop)c.remove();saha.length=0;yak=null;G.bust=0;ilkA=-9;if(klp)klp.visible=false;AU.siren(0)}
 // sahadakiler ve araçlar her karede (konuşma ve sahne sırasında da)
 export function kare(dt){if(G.room)return;for(const u of[...ekip])u.kare(dt);if(klp?.visible){if(G.mode!='down')klp.visible=false;else{const P=G.P;P.rig.bone('LeftHand',nA);P.rig.bone('RightHand',nB);klp.position.copy(nA).add(nB).multiplyScalar(.5);klp.rotation.y=P.a}}}

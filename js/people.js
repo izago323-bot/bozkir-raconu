@@ -271,7 +271,7 @@ export class Rig{
     if(pn&&this.poseW>.01){const p=Q[pn];if(this.cur!==pn){this.cur=pn;this.cp??={d:p.d.slice(),hy:p.hy}}const pk=dy?7.5:/^down/.test(pn)?7:12;mix(this.cp.d,p.d,1-Math.exp(-pk*dt));this.cp.hy=damp(this.cp.hy,p.hy,pk,dt);const up=/^(aim|guard|nis|tut)/.test(this.poseLast)&&s>.6;mix(this.D,this.cp.d,this.poseW,up?1:0,up?14:22);if(!up)hy=lerp(hy,this.cp.hy,this.poseW)}else this.cp=this.cur=null;
     if(this.talk>0){this.talk-=dt;const w=Math.min(1,this.talk*2)*(.55+.45*Math.sin(this.t*2.3))*.75;mix(this.D,Q.talk.d,w,6,14)}
     const a=this.act;if(a){a.t+=dt;let t=a.t,i=0;while(i<a.seq.length&&t>a.seq[i][1])t-=a.seq[i++][1];if(i>=a.seq.length)this.act=null;else{const p=Q[a.seq[i][0]],u=sm(0,1,t/a.seq[i][1]);a.d??=this.D.slice();const from=i?Q[a.seq[i-1][0]].d:null;const tmp=this.S;tmp.set(from||this.D);if(p)mix(tmp,p.d,Math.min(1,u*1.6));else mix(tmp,this.D,u);const lo=a.up||s>1?1:0,hi=a.up||s>1?14:22;mix(this.D,tmp,1,lo,hi);if(!lo){const h0=i?Q[a.seq[i-1][0]]?.hy??hy:hy;hy=p?lerp(h0,p.hy,u):lerp(h0,hy,u)}}}
-    this.canli(dt);this.apply(hy);this.face(dt);this.elOn?.(dt);
+    this.canli(dt);this.apply(hy);if(this.yerK)this.yukselt(dt);else this.kal=0;this.face(dt);this.elOn?.(dt);
     for(let i=0;i<2;i++){const on=this.ik[i];this.ikw[i]=damp(this.ikw[i],on?1:0,on?9:7,dt);if(on)this.ikt[i].lerp(on,this.ikw[i]<.15?1:1-Math.exp(-16*dt));if(this.ikw[i]>.02)this.reach(i,this.ikt[i],this.ikw[i])}
     for(let i=0;i<2;i++){const g=this.gr[i]=damp(this.gr[i],this.grip[i],9,dt);if(Math.abs(g-(this.gl?.[i]??-1))>.004){(this.gl??=[])[i]=g;for(const[o,r,s,n]of this.fg)if(s==i)o.rotation.x=r+g*(n==1?1.05:1.3);for(const[o,q,x,s,n]of this.bas)if(s==i)o.quaternion.copy(q).premultiply(QBP.setFromAxisAngle(x,Math.max(0,g-.25)*n));if(this.el)this.el.morphTargetInfluences[i]=Math.max(.16,sm(.6,1.1,g))}}this.elSon?.(dt)}
   // Küçük canlılık: nefes, ağırlık değiştirme, etrafa bakınma; ritim varsa sallanma, baş ve ayakla tempo
@@ -296,8 +296,17 @@ export class Rig{
     for(let i=0;i<22;i++){const k=i*4;q1.set(D[k],D[k+1],D[k+2],D[k+3]);
       if(i==5||i==4){if(this.look||this.lookP||this.lookR){q3.setFromEuler(e1.set(this.lookP*(i==5?1:.5),this.look*(i==5?1:.45),(this.lookR||0)*(i==5?1:.4),'YXZ'));q1.premultiply(q3)}}
       if(this.cn){if(i>0&&i<14)q1.premultiply(this.ql);if(i==5)q1.premultiply(this.qk);else if(i==4)q1.premultiply(q3.identity().slerp(this.qk,.45));if(i==20&&this.ay>.004)q1.premultiply(q3.setFromAxisAngle(X,-this.ay))}
+      if(this.agn){const t=this.t,g=this.agn*(i<6?.07:i<14?.3:.2),y=i<6?1:.12;q1.premultiply(q3.setFromEuler(e1.set(Math.sin(t*2.3+i*.9)*g*y,Math.sin(t*1.7+i*1.7)*g,Math.sin(t*1.9+i*2.3)*g*.5*y,'YXZ')))}
+      if(this.im&&i<22){const m=this.im,t=this.t-m.t;if(t>.75)this.im=null;else{const y=i>13?(/Leg/.test(m.u||'')&&(i<18)==(m.u[0]=='L')?-1.1:-.12):i==5?(m.u=='Head'?1.7:.55):i==4?(m.u=='Head'?1:.6):i>5?(/Arm/.test(m.u||'')&&(i<10)==(m.u[0]=='L')?1.9:.9):i==0?.15:i*.3,k=m.g*y*Math.min(1,t*28)*Math.exp(-5.5*t)*Math.cos(t*8.5);q1.premultiply(q3.setFromEuler(e1.set(m.z*k,i<14?m.x*k*.5:0,-m.x*k,'YXZ')))}}
+      if(this.topal){const u=Math.sin(this.ph*6.283);if(i>0&&i<14)q1.premultiply(q3.setFromEuler(e1.set(.1+.07*u,0,.13*u,'YXZ')))}
+      // uzun silah duruşu: sol omuz öne döner, yanak dipçiğe yaslanır
+      if(this.bur&&i>0&&i<14)q1.premultiply(q3.setFromEuler(e1.set(i==5?this.yasla*.1:0,this.bur*(i==5?0:i==4?.35:i==1?.35:i==2?.7:1),i==5?this.yasla*.2:i==4?this.yasla*.1:0,'YXZ')));
       const w=this.cw[i].multiplyQuaternions(q1,this.rw[i]);q2.copy(this.pr[i]<0?this.pw:this.parentQ(i)).invert();this.b[i].quaternion.copy(q2.multiply(w))}
     const H=this.hp;this.b[0].position.set(H.x,this.fl+(H.y-this.fl)*hy,H.z)}
+  // yere batmama: düşerken, diz çökerken ve yatarken en alttaki eklem zeminin üstünde tutulur
+  yukselt(dt){const L=this.altE??=['LeftLeg','RightLeg','LeftFoot','RightFoot','LeftForeArm','RightForeArm','LeftHand','RightHand','Hips','Head'].map((n,i)=>[this.b[IX[n]],[.065,.065,.075,.075,.05,.05,.03,.03,.1,.1][i]]).filter(e=>e[0]);this.root.updateWorldMatrix(true,false);this.b[0].parent.updateWorldMatrix(true,false);this.b[0].updateWorldMatrix(false,true);let k=0;for(const[b,r]of L){if(b.scale.x<.01||b.parent.scale.x<.01)continue;P0.setFromMatrixPosition(b.matrixWorld);this.root.worldToLocal(P0);k=Math.max(k,r-P0.y)}this.kal=Math.max(Math.min(k,.6),damp(this.kal||0,Math.min(k,.6),9,dt));if(this.kal>.001){P1.set(0,this.kal,0).transformDirection(this.root.matrixWorld).multiplyScalar(this.kal);this.b[0].getWorldPosition(P0).add(P1);this.b[0].position.copy(this.b[0].parent.worldToLocal(P0))}}
+  // mermi sarsması: gövde ve vurulan uzuv, kurşunun gittiği yöne savrulup yaylanarak toplanır (x,z dünya yönü, a kişinin açısı)
+  sarsil(x,z,a,g,u){const s=Math.sin(a),c=Math.cos(a);this.im={x:x*c-z*s,z:x*s+z*c,g:Math.min(.75,g),t:this.t,u}}
   parentQ(i){return this.cw[this.pr[i]]}
   dispose(){this.root.removeFromParent()}
 }
