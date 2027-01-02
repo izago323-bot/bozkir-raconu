@@ -10,18 +10,18 @@ export function noise(x,y,per=256){const xi=Math.floor(x),yi=Math.floor(y),xf=x-
 export function fbm(x,y,o=4,per=256){let a=.5,s=0,n=0;for(let i=0;i<o;i++){s+=a*noise(x,y,per);n+=a;a*=.5;x*=2;y*=2;per*=2}return s/n}
 
 // Tüm malzemelerin paylaştığı uniform'lar
-export const U={uTime:{value:0},uSun:{value:new T.Vector3(0,1,0)},uGlow:{value:new T.Color()},uNight:{value:0},uWet:{value:0},uKar:{value:0},uCam:{value:new T.Vector3()},uPl:{value:new T.Vector3()}};
+export const U={uTime:{value:0},uSun:{value:new T.Vector3(0,1,0)},uGlow:{value:new T.Color()},uNight:{value:0},uWet:{value:0},uKar:{value:0},uSis:{value:0},uYer:{value:0},uCam:{value:new T.Vector3()},uPl:{value:new T.Vector3()}};
 // Malzemeyi güneş saçılmalı sis + isteğe bağlı eklerle yamalar
 export function patch(m,o={}){
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,U,o.u||{});
-    s.fragmentShader=s.fragmentShader.replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\nuniform vec3 uSun,uGlow,uCam;uniform float uNight,uTime,uWet,uKar;\nfloat karH(vec2 p){return fract(sin(dot(p,vec2(27.17,91.33)))*4758.545);}float karN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(karH(i),karH(i+vec2(1.,0.)),f.x),mix(karH(i+vec2(0.,1.)),karH(i+1.),f.x),f.y);}\n'+(o.fp||''))
+    s.fragmentShader=s.fragmentShader.replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\nuniform vec3 uSun,uGlow,uCam;uniform float uYer;uniform float uNight,uTime,uWet,uKar,uSis;float gSu=0.;\nfloat karH(vec2 p){return fract(sin(dot(p,vec2(27.17,91.33)))*4758.545);}float karN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(karH(i),karH(i+vec2(1.,0.)),f.x),mix(karH(i+vec2(0.,1.)),karH(i+1.),f.x),f.y);}\n'+(o.fp||''))
       // kış: yukarı bakan yüzeyler kar tutar
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+(o.karsiz||m.karsiz?'':`
 if(uKar>.01){float kn=(vec4(normal,0.)*viewMatrix).y;vec3 kp=(vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition;float k1=karN(kp.xz*.33+kp.y*.4),k2=karN(kp.xz*2.7+kp.y*2.),k3=karN(kp.xz*19.),ky=exp(-length(vViewPosition)*.05);
  ${o.kar=='yaprak'?'float ka=uKar*smoothstep(-.35,.55,max(kn,-kn*.7)+(k2-.5)*.7)*.8;':'float ka=uKar*smoothstep(.45,.8,kn+(k2-.5)*.22);'}${o.kar=='yol'?'ka*=mix(.16,.92,smoothstep(.42,.6,k1*.55+k2*.33+k3*.12));':o.kar=='kaldirim'?'ka*=mix(.55,1.,smoothstep(.3,.5,k1*.5+k2*.5));':''}
  vec3 kr=vec3(.70,.745,.82)*(.86+.18*k1+.1*k2+.14*(k3-.5)*ky);diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.35*uKar),kr,ka);}`))
-      .replace('#include <fog_fragment>',`{float fd=vFogDepth*fogDensity;float ff=1.-exp(-fd*fd);
+      .replace('#include <fog_fragment>',`{float fd=vFogDepth*fogDensity;float ff=1.-exp(-fd*fd);if(uSis>.01){float wy=(vec4(-vViewPosition,0.)*viewMatrix).y+min(cameraPosition.y-uYer,40.);ff=max(ff,uSis*(1.-exp(-vFogDepth*.017))*exp(-max(wy,0.)*.11));}
         vec3 vd=normalize(-vViewPosition);float sa=pow(max(dot(vd,normalize((viewMatrix*vec4(uSun,0.)).xyz)),0.),5.);
         gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uGlow,sa*.75),ff);}`);
     if(o.vp!==undefined)s.vertexShader='uniform float uTime,uNight;uniform vec3 uCam,uPl;\n'+o.vp+'\n'+s.vertexShader;
