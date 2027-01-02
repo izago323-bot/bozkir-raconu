@@ -1,5 +1,5 @@
 // Hava bilinci: kışlık giyim, nefes, saçağa kaçış, şemsiye, kar küreme, çocuklar, tuzlama kamyonu, fırtına, sıcak dalgası
-import * as T from 'three';import {U,clamp,adiff,damp,patch,canvasTex} from './util.js';import {doors,height,collide} from './world.js';import {cars,Traffic} from './cars.js';import {hold} from './people.js';import * as AU from './audio.js';import {bark} from './npc.js';import {topAt} from './yasam.js';
+import {barajda} from './balikci.js';import * as T from 'three';import {U,clamp,adiff,damp,patch,canvasTex} from './util.js';import {doors,height,collide} from './world.js';import {cars,Traffic} from './cars.js';import {hold} from './people.js';import * as AU from './audio.js';import {bark} from './npc.js';import {topAt} from './yasam.js';
 const R=Math.random,PI=Math.PI,TAU=PI*2,pick=a=>a[R()*a.length|0],V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),H2=(a,b,c,d)=>Math.hypot(a-c,b-d);let G,C,H;
 export const kis=()=>(G?.karK||0)>.35;const yagmur=()=>!G.room&&G.sky.rain>.35&&!kis();
 // ---------- mont + atkı + bere: tek kabuk ağ, kıyafetin üstüne giyilir ----------
@@ -65,7 +65,7 @@ let HL=null;function halkaKur(){const n=G.Q.peds>9?110:60,g=new T.InstancedBuffe
     fragmentShader:`uniform float a;uniform vec3 gk;varying vec2 q;varying float f,s,d;void main(){float r=length(q),A;if(s>.5){r+=.13*sin(atan(q.y,q.x)*3.+d*2.)+.06*sin(atan(q.y,q.x)*7.);A=(1.-smoothstep(.62,.8,r))*.34;}else A=(1.-smoothstep(0.,.11,abs(r-f*.85)))*(1.-f)*.5;gl_FragColor=vec4(gk,A*a*d);\n#include <colorspace_fragment>\n}`});HL=new T.Mesh(g,m);HL.frustumCulled=false;HL.visible=false;HL.renderOrder=2;C.scene.add(HL)}
 function halka(){if(!HL)halkaKur();const P=G.P,a=clamp((G.sky.rain-.15)*1.6),v=a>0&&!G.room&&!kis()&&!P.sw?.on&&P.y<4&&Math.abs(height(P.x,P.z)-P.y)<.3;HL.visible=v;if(!v)return;const u=HL.material.uniforms;u.a.value=a;u.gk.value.copy(C.scene.fog?.color||u.gk.value).multiplyScalar(1.7)}
 // Can kışın dışarıda kabanını giyer, içeri girince çıkarır. Dolaptan ceket, deri ya da kaban seçtiyse ona dokunmaz
-let kbT=0;function kaban(dt){if((kbT-=dt)>0)return;kbT=.5;const c=G.cn;if(!c||!G.look?.can||G.mode=='scene'||G.uzayda||G.onluk||G.damatlik||G.yuzK||G.corap)return;const o=G.look.can.o||0,v=kis()&&!c.sw?.on&&!(G.room&&G.P===c)&&(!o||o>5&&o<11)?1:0;if(v==(G.hvK||0))return;G.hvK=v;G.dress('can')}
+let kbT=0;function kaban(dt){if((kbT-=dt)>0)return;kbT=.5;const c=G.cn;if(!c||!G.look?.can||G.mode=='scene'||G.uzayda||G.onluk||G.damatlik||G.yuzK||G.corap)return;const o=G.look.can.o||0,bk=!c.sw?.on&&barajda(c,G)?1:0;if(bk!=(G.balikK||0)){G.balikK=bk;G.hvK=0;G.dress('can');if(G.P===c)G.H?.toast?.(bk?'Balıkçı tulumu ve çizme giyildi':'Kendi kıyafetine döndün')}if(bk)return;const v=kis()&&!c.sw?.on&&!(G.room&&G.P===c)&&(!o||o>5&&o<11)?1:0;if(v==(G.hvK||0))return;G.hvK=v;G.dress('can')}
 // ---------- ana tik ----------
 let tT=0,nT=0,ld=null,oneT=6;
 export const nufus=()=>G?.hvN||1;

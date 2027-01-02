@@ -46,6 +46,7 @@ const SET={foot:[['Vur','hit','p0 m','vur'],['Koş','runT','pl','kos'],['Zıpla'
  car:[['Gaz','up','p0 g'],['Fren','dn','pl m'],['Nitro','run','pt','nitro'],['El freni','jump','pd','el'],['Korna','horn','pf','korna'],['Ateş','atc','pa','sil'],['İn','veh','ph yv','inn']],
  sofor:[['İn','veh','ph yv','inn']],
  boat:[['Gaz','up','p0 g'],['Geri','dn','pl m'],['Hızlan','run','pt','nitro'],['Korna','horn','pf','korna'],['İn','veh','ph yv','inn']],
+ kyG:[['Hızlı','run','pl','kos'],['İn','veh','ph yv','inn']],kyAt:[['At','hit','p0 g','el']],kyCek:[['Çek','hit','p0 g','el'],['Bırak','stop','pl m']],
  heli:[['Yüksel','jump','p0 g','zip'],['Alçal','block','pl','dal'],['Hızlı','run','pt','nitro'],['İn','veh','ph','inn']],
  uzay:[['Gaz','up','p0 g'],['Yavaşla','dn','pl m'],['Turbo','run','pt','nitro'],['Lazer','hit','pd','sil']],
  uzucus:[['Gaz','up','p0 g'],['Yavaşla','dn','pl m'],['Turbo','run','pt','nitro']],
@@ -53,7 +54,7 @@ const SET={foot:[['Vur','hit','p0 m','vur'],['Koş','runT','pl','kos'],['Zıpla'
  swim:[['Hızlı yüz','run','p0 g','swim'],['Dal','block','pl','dal'],['Yüksel','jump','pt','zip']],scene:[['Atla','skip','tx t0']],bos:[],tv:[['Kanal','hit','p0 g y']],alkis:[['Alkışla','hit','p0 g y']],figur:[['Figür','hit','p0 g y']],okey:[['Taş at','hit','p0 g y']],fish:[['Çek','act','p0 g'],['Bırak','stop','pl m']]};
 // Tek pencerede toplanan diğer tuşlar: [ad, tuş, simge, basınca açık kalsın]
 const PB={menu:['Harita, menü','map','menu'],tel:['Telefon','phone','tel'],swap:['','swap','swap'],bag:['Çanta','bag','bag'],drb:['Dürbün','durbun','drb'],sil:['Silah','wheel','sil'],com:['Çömel','crouch','com'],sel:['Selam ver','wave','sel'],kop:['Köpek','dog','kop'],kam:['Kamera','cam','kam',1],rad:['Radyo','radio','rad',1],far:['Farlar','far','far',1],sol:['Sol sinyal','sigL','sol',1],sag:['Sağ sinyal','sigR','sag',1],dort:['Dörtlüler','haz','dort',1],kon:['Kontak','kontak','kon']};
-const YA=['menu','tel','swap','bag','drb','sil','com','sel','kop','kam'],PAN={foot:YA,gun:YA,car:['menu','tel','rad','kam','sol','dort','sag','far','kon'],boat:['menu','tel','rad','kam','far'],sofor:['menu','tel','rad','kam'],swim:['menu','kam'],esek:['menu','tel','kam'],heli:['menu','kam','far']};
+const YA=['menu','tel','swap','bag','drb','sil','com','sel','kop','kam'],PAN={foot:YA,gun:YA,car:['menu','tel','rad','kam','sol','dort','sag','far','kon'],boat:['menu','tel','rad','kam','far'],sofor:['menu','tel','rad','kam'],kyG:['menu','kam'],kyAt:['menu','kam'],kyCek:['menu','kam'],swim:['menu','kam'],esek:['menu','tel','kam'],heli:['menu','kam','far']};
 let cur='',panT;const gor={};
 export function panel(on){const e=$('pan'),b=$('bAll');clearTimeout(panT);on=!!on&&!!PAN[cur];b.setAttribute('aria-expanded',on);e.hidden=!on;if(!on)return;e.replaceChildren(...PAN[cur].map(k=>{const[n,a,i,kal]=PB[k],x=document.createElement('button'),t=document.createElement('span');x.type='button';t.textContent=k=='swap'?$('bSwap').textContent:n;x.append(svg(i),t);bas(x,()=>{vib(8);if(a=='map')openMenu(Gx,'map');else{press(a);setTimeout(()=>rel(a),60)}kal?panel.son():panel(false)});return x}));panel.son()}
 panel.son=()=>{clearTimeout(panT);panT=setTimeout(()=>panel(false),7000)};

@@ -57,7 +57,7 @@ export class Ped{
     this.place();const sk=D>55?4:D>26?2:1;this.fr=(this.fr||0)+1;this.ad=(this.ad||0)+dt;const sk1=this.hp>0&&!this.fly&&!this.foe&&!this.enemy&&!(this.v>.25)&&!(this.fd>0);this.rig.hayat=sk1?1:0;if(sk1&&D<22&&!this.cmd&&!this.talking&&!this.soh&&!(this.tel>0)&&!(this.stun>0)&&!(this.hup>0))this.oyalan(dt);if(rt.visible&&this.fr%sk==0){this.rig.update(this.ad,this.v);this.ad=0}}
   // yerinde duran kişi oyalanır: yanındakiyle konuşur, çayını yudumlar, elini oynatır
   oyalan(dt){if((this.oyT=(this.oyT??1+R()*4)-dt)>0)return;this.oyT=3+R()*6;const r=this.rig,p=r.pose;if(r.act||r.talk>.1)return;const u=R();
-    if(p=='tea')r.play([['sit',1.6+R()*2],['tea',.7]],true);else if(p=='sit'||p=='couch'||p==null&&this.fixed){if(u<.5)r.talk=1.4+R()*2;else if(u<.75)r.play([['talk',1.1+R()],[null,.5]],true);else if(this.sit&&u<.92)r.play([['tea',1.2+R()*.8],[null,.6]],true)}}
+    if(p=='tea'||this.kdh){if(u<.4)r.talk=1.4+R()*2}else if(p=='sit'||p=='couch'||p==null&&this.fixed){if(u<.5)r.talk=1.4+R()*2;else if(u<.75)r.play([['talk',1.1+R()],[null,.5]],true);}}
   // çevreyi algıla: selam, laf, silah, korna, hava
   duy(D){const P=G.P;if(D>16||this.enemy||this.foe||this.flee>0||this.hup>0||G.mode!='play'&&G.mode!='scene')return;const c=P.car;
     if(!c&&G.ates?.()&&D<13&&!this.gorT&&!this.story){this.gorT=1;setTimeout(()=>this.gorT=0,9e3);const la=Math.abs(adiff(P.a,Math.atan2(this.x-P.x,this.z-P.z)));if(P.aim&&la<.35&&D<9){this.hup=3.5;this.up=1;bark(this,'silah_gordu',1)}else if(R()<.75){this.kac(7,'silah_gordu');if(R()<.25){this.flee=2.5;this.tel=0;C.ihbar(this)}}return}
