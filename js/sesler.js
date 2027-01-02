@@ -53,8 +53,8 @@ export class Motor{
     this.ws.curve=kirli(p.dv);p.fm.forEach((f,i)=>{this.fm[i].frequency.value=f[0];this.fm[i].Q.value=f[1];this.fm[i].gain.value=f[2]});this.kb.frequency.value=p.vu[1];this.vi=1;this.rp=p.r[0]}
   // v m/sn, tepe hız mx, gaz 0..1; yk uzaklık çarpanı, dp doppler
   sur(on,v,thr,mx,nos,yk=1,dp=1){const C=this.C,p=this.p,t=C.currentTime,dt=clamp(t-this.t,.001,.2);this.t=t;if(!p)return;const[id,son]=p.r;let h=id;thr=clamp(Math.abs(thr||0));
-    if(on){if(p.su)h=lerp(id,son,clamp(v/mx*.72+thr*.28));else if(p.bc)h=lerp(1500,son,clamp(v/mx*.4+thr*.6));else{const T=p.vt,o=i=>v/(T[i-1]*mx),up=.6+.36*thr;if(t>this.ks+.35){if(this.vi<T.length&&o(this.vi)>up){this.vi++;this.ks=t;this.at=1}else if(this.vi>1&&o(this.vi-1)<up-.22){this.vi--;this.ks=t;this.at=-1}}h=Math.max(id+(son-id)*(v<2.5?thr*.42:thr*.1),son*clamp(o(this.vi),0,1.04))}}
-    const ksT=t-this.ks,kes=!p.su&&ksT<.16&&this.vi>1,ha=clamp(1-Math.exp(-dt*(h>this.rp?9:6)));this.rp+=(h-this.rp)*ha;const x=clamp((this.rp-id)/(son-id)),yuk=on?(kes?.08:thr):0,r=this.rp/this.R0*dp;
+    if(on&&!this.acik)this.tt=t-sonMars<2.6?t:-9;this.acik=on;if(on){if(p.su)h=lerp(id,son,clamp(v/mx*.72+thr*.28));else if(p.bc)h=lerp(1500,son,clamp(v/mx*.4+thr*.6));else{const T=p.vt,o=i=>v/(T[i-1]*mx),up=.6+.36*thr;if(t>this.ks+.35){if(this.vi<T.length&&o(this.vi)>up){this.vi++;this.ks=t;this.at=1}else if(this.vi>1&&o(this.vi-1)<up-.22){this.vi--;this.ks=t;this.at=-1}}h=Math.max(id+(son-id)*(v<2.5?thr*.42:thr*.1),son*clamp(o(this.vi),0,1.04))}}
+    if(on&&!this.hafif&&t-this.tt<2){const u=t-this.tt;h=Math.max(h,id*(1+(p.hv?.45:.8)*Math.min(1,u/.12)*Math.exp(-Math.max(0,u-.12)/.42)));if(u<.05)this.rp=Math.min(this.rp,id*.8)}const ksT=t-this.ks,kes=!p.su&&ksT<.16&&this.vi>1,ha=clamp(1-Math.exp(-dt*(h>this.rp?9:6)));this.rp+=(h-this.rp)*ha;const x=clamp((this.rp-id)/(son-id)),yuk=on?(kes?.08:thr):0,r=this.rp/this.R0*dp;
     if(kes&&!this.kes&&!this.hafif&&this.at>0){if(p.hv)havaKes(C,this.o,.5);if(p.pat&&x>.4)pat(C,this.o)}this.kes=kes;
     S(C,this.src[0].playbackRate,r*(1+(Math.random()-.5)*.02*p.pr),.03);S(C,this.src[1].playbackRate,r,.03);if(this.dz)S(C,this.dz.playbackRate,clamp(.75+x*1.5)*dp+(x>.17?x*.6:0),.05);S(C,this.gi.gain,.55+yuk*.75+x*.35,.05);S(C,this.lp.frequency,lerp(p.lp[0]*1.7,p.lp[1],clamp(x*.62+yuk*.45))*(nos?1.3:1),.06);S(C,this.kg.gain,p.vu[0]*(.5+yuk*.55),.06);
     S(C,this.o.gain,on?p.g*(.075+yuk*.055+x*.05+(nos?.03:0))*lerp(p.dz2[0],p.dz2[1],clamp(x*1.3+yuk*.45))*yk:0,on?.05:.12);if(this.hafif)return;
@@ -104,7 +104,28 @@ export function darbe(C,o,k){const n=C.currentTime,T=(f,t,g,ty='sine',f2)=>{cons
 // çarpma: ezilen sac + kopan parça + büyükse cam
 export function carp(C,o,p=5){const g=clamp(p/16,.12,.95),n=C.currentTime;vur(C,o,520,.09+g*.12,g*1.6,.7,'bandpass');vur(C,o,260,.3*g+.1,g*1.5,.7,'lowpass');for(let i=0;i<3+g*7;i++){const f=380+Math.random()**2*2400,t=n+Math.random()*.09*g,s=C.createOscillator(),a=C.createGain(),L=.08+Math.random()*.3*g;s.type=i%3?'triangle':'square';s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(f*.86,t+L);a.gain.setValueAtTime(g*.13*Math.random()+.01,t);a.gain.exponentialRampToValueAtTime(.0001,t+L);s.connect(a).connect(o);s.start(t);s.stop(t+L+.02)}if(g>.45){for(let i=0;i<5;i++)vur(C,o,1500+Math.random()*2200,.04,g*.4,2.4,'bandpass',.12+Math.random()*.5);cal('cam',g*.5,.9+Math.random()*.25,o)}}
 // marş: benzinli hızlı ve ince, dizel ağır ve kalın; sonunda motor yakalar
-export function mars(C,o,k){const p=profil(k),hz=p.ms,n=C.currentTime,s=C.createOscillator(),a=C.createGain(),f=C.createBiquadFilter(),L=.62,agir=hz<8;s.type='sawtooth';f.type='bandpass';f.frequency.value=p.fm[1][0]*(agir?.75:1.15);f.Q.value=1.3;const F=(agir?105:150)+hz*13;s.frequency.value=F;a.gain.setValueAtTime(0,n);for(let i=0;i<L*hz;i++){const t=n+i/hz;a.gain.linearRampToValueAtTime(.42,t+.25/hz);a.gain.linearRampToValueAtTime(.12,t+.9/hz);s.frequency.setValueAtTime(F*1.1,t);s.frequency.linearRampToValueAtTime(F*.78,t+.8/hz)}a.gain.linearRampToValueAtTime(0,n+L+.08);s.connect(f).connect(a).connect(o);s.start(n);s.stop(n+L+.12);vur(C,o,agir?700:1500,.25,.4,.9,'bandpass',L-.05)}
+// kontak tıkı → dişli her sıkıştırmada zorlanıp boşalır → ilk patlamalar düzensiz → motor tutar, marş dişlisi boşa döner. tutmaz: yakıt yok ya da motor bitik
+export function marsDizi(sr,p,tutmaz,r=Math.random){const agir=p.ms<8,hz=p.ms*(agir?1:.74)*(.95+r()*.1),L=tutmaz?1.35:(agir?1.02:.66)+r()*.12,T_=tutmaz?L+.25:L+(agir?.5:.42),n=T_*sr|0,o=new Float32Array(n),al=f=>1-Math.exp(-TAU*f/sr),ates=p.r[0]/120*p.sl,f0=agir?235:330;
+  let fk=0,f1=0,f2=0,fm=0,b1=0,b2=0,b3=0,q1=0,q2=0,pr=0,son=-1,guc=0,ev=0;const ev0=[];let t0=L*.72;while(!tutmaz&&t0<T_){const u=clamp((t0-L*.72)/(T_-L*.72));ev0.push([t0,(u<.35?.45+r()*.75:.85+r()*.25)*Math.min(1,.55+u)]);t0+=(1/lerp(hz*1.5,ates*1.25,u**.8))*(u<.4?.7+r()*.8:.94+r()*.12)}let ei=0;
+  const a1=al(260),a2=al(1500),a3=al(5200),c1=al(95),c2=al(620);
+  for(let i=0;i<n;i++){const t=i/sr,w=r()*2-1,kal=Math.min(1,t/.09),yor=tutmaz?1-.45*clamp((t-.3)/1.05):1,bos=t>L?Math.exp(-(t-L)/.075):1;fk+=hz*kal*yor*(t>L*.72&&!tutmaz?1+.9*clamp((t-L*.72)/(L*.28)):1)/sr;
+    // sıkıştırma: yavaşlar, üst ölü noktadan sonra fırlar
+    const fz=fk%1,yuk=Math.exp(-((fz-.62)**2)/.032),hiz=(1-.3*yuk+.1*Math.sin(TAU*(fz-.1)))*(.55+.45*kal)*yor*(t>L?.75+.5*Math.exp(-(t-L)/.12):1);
+    f1+=f0*hiz/sr;f2+=f0*2.72*hiz/sr;fm+=f0*7.1*hiz/sr;
+    // dişli: testere + düzensiz diş vuruşu
+    const s1=(f1%1)*2-1,s2=(f2%1)*2-1,dis=Math.max(0,1-((f1*2)%1)*5);b1+=(w-b1)*a1;b2+=(w-b2)*a2;b3+=(w-b3)*a3;
+    let v=1.5*(s1*.2+s2*.13+Math.sin(TAU*fm)*.035+(b3-b2)*(.34+dis*.9)+(b2-b1)*.42)*(.5+.75*yuk)*Math.min(1,t/.02)*(t>L?bos*.8:1)*(tutmaz&&t>L?bos:1);
+    // silindirin havayı sıkma soluğu
+    v+=b1*2.3*yuk*(t<L?1:0);
+    // kontak rölesi
+    if(t<.05)v+=(Math.sin(TAU*1450*t)*.5+Math.sin(TAU*3100*t)*.3+w*.5)*Math.exp(-t*190)+Math.sin(TAU*92*t)*.5*Math.exp(-t*60);
+    // ilk patlamalar: egzozdan tok vuruş
+    while(ei<ev0.length&&t>=ev0[ei][0]){son=ev0[ei][0];guc=ev0[ei][1];ei++}
+    if(son>=0){const x=t-son,e=Math.exp(-x*(agir?34:46))*Math.min(1,x/.0015);q1+=(w-q1)*c2;q2+=(q1-q2)*c1;v+=guc*(Math.sin(TAU*(agir?74:98)*x)*.85+Math.sin(TAU*(agir?170:236)*x)*.55+(q1-q2)*2.6)*e*(agir?1.15:1)}
+    // parlaklık süzgeci ve yumuşak doyum
+    pr+=(v-pr)*al(agir?3400:5200);o[i]=Math.tanh(pr*1.25)*Math.min(1,(n-i)/(.07*sr))}
+  let m=0;for(const v of o)m=Math.max(m,Math.abs(v));for(let i=0;i<n;i++)o[i]*=.9/m;return{o,L:tutmaz?T_:L+(agir?.22:.16)}}
+let sonMars=-9;export function mars(C,o,k,tutmaz){if(!tutmaz)sonMars=C.currentTime;const{o:d,L}=marsDizi(C.sampleRate,profil(k),tutmaz),b=C.createBuffer(1,d.length,C.sampleRate),s=C.createBufferSource(),g=C.createGain();b.getChannelData(0).set(d);s.buffer=b;g.gain.value=.5;s.connect(g).connect(o);s.start();return L}
 // ---------- gerçek kayıtlar ----------
 export const kayit={};let dongu={},yk=null;const sonC={};
 export function kayitYukle(C){return yk??=Promise.all([import('./ses/efekt.js'),import('./ses/doga.js').catch(()=>({DONGU:{},default:{}}))]).then(async([m,dg])=>{m={default:{...m.default,...dg.default}};dongu={...(await import('./ses/efekt.js')).DONGU,...dg.DONGU};for(const k in m.default){const b=atob(m.default[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);try{kayit[k]=await new Promise((r,j)=>{const q=C.decodeAudioData(u.buffer,r,j);q?.then?.(r,j)})}catch(e){console.warn('kayıt açılamadı',k)}}return Object.keys(kayit).length}).catch(e=>{console.warn('ses kayıtları yüklenemedi',e);yk=null;return 0})}
