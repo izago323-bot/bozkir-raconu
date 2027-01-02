@@ -34,7 +34,7 @@ export function tepki(p,o,dm){const q=adiff(p.a,Math.atan2(-o.sx,-o.sz)),ark=Mat
   if(p.hp<=0){if(o.sac&&o.d<9)p.savur(o.sx*(5.5-o.d*.3),o.sz*(5.5-o.d*.3),2.1);else if(o.b=='bas'&&R()<.6)p.savur(o.sx*1.7,o.sz*1.7,.9);else if(p.v>3)p.savur(Math.sin(p.a)*p.v*.7,Math.cos(p.a)*p.v*.7,.8);else p.rig.play(R()<.5?[[ark?'karin':'basG',.14],['diz',.34],['diz',.16],[null,.4]]:[[ark?'karin':q>0?'basR':'basL',.16],['sarA',.3],['diz',.3],[null,.4]]);p.stun=.5;return}
   if(o.b=='bacak'){p.bac=(p.bac||0)+1;if(p.bac>1||ag>1.5){p.bac=0;p.dvd=1;p.savur(o.sx*1.2,o.sz*1.2,.8);return}p.rig.play([['bacV',.12],['bacV',.4],['diz',.3],[null,.35]]);p.stun=1;return}
   if(o.sac&&o.d<7){p.dvd=1;p.savur(o.sx*4,o.sz*4,1.7);return}
-  const a=o.b=='bas'?'basG':ark?'karin':o.b=='kol'?(o.yan>0?'basL':'basR'):R()<.4?'karin':q>0?'basR':'basL';p.rig.play([[a,.08],[a,.14*ag],[null,.3]]);p.stun=.34+.16*ag}
+  const a=o.b=='bas'?'basG':ark?'karin':o.b=='kol'?(o.yan>0?'basL':'basR'):R()<.4?'karin':q>0?'basR':'basL';if(R()<.5&&!ark&&o.b!='kol'&&p.rig.klip(o.b=='bas'?'vurBas':'vurGogus',{gec:.05,kol:p.v>.6}))p.rig.act=null;else p.rig.play([[a,.08],[a,.14*ag],[null,.3]]);p.stun=.34+.16*ag}
 let yvT=-99;export function sonVurus(b){if(G.time<yvT||G.peds.some(p=>p!==b&&p.hp>0&&(p.enemy&&p.agro||p.polis&&p.foe===G.P)))return;if(!b.enemy)return;yvT=G.time+15;G.yavT=.7;KV.darbeKam(0,0,0,1)}
 // ---------- çete baskını ----------
 let B=null,bT=150;const YER=[['Sanayi çarşısı'],['Kuzey yolu'],['Göl yolu'],['Tuz yolu']];

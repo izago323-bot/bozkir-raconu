@@ -1,5 +1,5 @@
 // Gerçek hayat: sahneler, ihtiyaçlar, iç mekânlar, alışveriş, yakıt, berber, gardırop
-import {birak as mobBirak,odaAc} from './mobilya.js';import * as T from 'three';import {sehirBosalt} from './tembel.js';import {AYAR} from './util.js';import {U,clamp,lerp,damp,sm,adiff,TAU} from './util.js';import {height,collide,ray,doors,taps,pumps,seats,BS,PL,LAKE} from './world.js';import {room} from './rooms.js';import {prop,Rope} from './props.js';import {Ped,bark,speak} from './npc.js';import * as L from './look.js';import * as AU from './audio.js';
+import {birak as mobBirak,odaAc} from './mobilya.js';import * as BZ from './bez.js';import * as T from 'three';import {sehirBosalt} from './tembel.js';import {AYAR} from './util.js';import {U,clamp,lerp,damp,sm,adiff,TAU} from './util.js';import {height,collide,ray,doors,taps,pumps,seats,BS,PL,LAKE} from './world.js';import {room} from './rooms.js';import {prop,Rope} from './props.js';import {Ped,bark,speak} from './npc.js';import * as L from './look.js';import * as AU from './audio.js';
 let G,C,P,H,sc=null,carr=[],toF=[null,null];const R=Math.random,pick=a=>a[R()*a.length|0],V=(x,y,z)=>new T.Vector3(x,y,z),fx=()=>AU.fx,snd=(k,...a)=>G.hizli?0:AU.fx[k]?.(...a);
 export const scene=()=>sc;
 export function initLife(g,ctx){G=g;C=ctx;H=ctx.H;AU.A.hizli=()=>G.hizli;G.act=act;G.use=use;G.oturYe=k=>act(yerindeYe(k));G.shopKey=shopKey;G.openLook=openLook;G.enterRoom=k=>{const d=doors.find(d=>d.k==k);d&&act(gir(d))};G.exitRoom=()=>act(cik());G.bag=bag;G.carry=carry;G.drop=drop;G.fuelScene=c=>act(yakit(c));G.applyLook=applyLook}
@@ -8,7 +8,7 @@ export function act(gen,o={}){P=G.P;if(sc)return false;sc={it:gen,o,loop:o.loop}
 export function sceneTick(dt){if(!sc)return;P=G.P;if(H.tap('skip'))H.I.once.jump=1;if(!P.fishing&&H.tap('stop'))H.I.once.esc=1;if(!sc.loop&&!sc.o.noskip&&!sc.fast&&(H.tap('act')||H.tap('jump')||H.tap('esc'))){sc.fast=1;sc.kt=.22;sc.top=G.mode}
   let n=1,d=dt;if(sc.fast&&!sc.loop&&!sc.o.noskip){C.fade(1);if((sc.kt-=dt)<0){n=2600;d=.08;G.hizli=1;C.fade(1,1)}}
   while(n--&&sc){let r;try{r=sc.it.next(d);if(sc.loop)n=0}catch(e){console.error(e);r={done:true};G.hint=null;AU.fx.pompa?.(0)}if(r.done)bitti()}if(G.hizli){G.hizli=0;document.getElementById('sub')?.classList.remove('show')}
-  const s=P.rig.root;if(!P.car){s.position.set(P.x,P.y+(P.ry||0),P.z);s.rotation.y=P.a}P.rig.update(dt,P.v);for(const c of carr)c.up()}
+  if(P.rig.kok)BZ.kok(P);const s=P.rig.root;if(!P.car){s.position.set(P.x,P.y+(P.ry||0),P.z);s.rotation.y=P.a}P.rig.update(dt,P.v);for(const c of carr)c.up()}
 export const atla=()=>!!sc&&!sc.loop&&!sc.o.noskip;
 // sıkışık yerde kalmasın: çevresi açık en yakın noktaya geç
 const bosluk=(x,z)=>{if(collide(x,z,.3,P.y).hit)return 0;let n=0;for(let i=0;i<8;i++){const a=i*Math.PI/4;if([.3,.6,.95].every(d=>!collide(x+Math.sin(a)*d,z+Math.cos(a)*d,.3,P.y).hit))n++}return n};
@@ -141,9 +141,9 @@ export function* yakit(c,o={}){const isIn=P.car===c,me=sc,u=G.npc.pompaci,tip=o.
 // ---------- araca binme, inme ----------
 export function* binis(c){const p=c.doorPos?.();P.rig.setPose(null);if(p&&!collide(p.x,p.z,.28,P.y+.4).hit){const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<9&&!p.swim)yield*go(p.x,p.z,c.s.boat?p.a:c.a-Math.PI/2,d>3?4.4:2.4);
     if(!c.s.bike&&!c.s.boat){hand(0,.1,1,.4);yield*w(.18);c.setDoor?.(1);snd('kapiA',1);yield*w(.28);hand(0)}
-    const s=c.s,x0=P.x,z0=P.z,q=V(s.seat[0],0,s.seat[1]);c.body.updateWorldMatrix(true,false);const e=c.body.localToWorld(q.clone()),a0=P.a;P.rig.setPose(c.pose||'drive');yield*tw(.42,u=>{const k=sm(0,1,u);P.x=lerp(x0,e.x,k);P.z=lerp(z0,e.z,k);P.a=a0+adiff(a0,c.a)*k;P.ry=lerp(0,e.y-c.y*0-P.y+(c.rootY??s.seatY??0),k)})}
+    const s=c.s,x0=P.x,z0=P.z,q=V(s.seat[0],0,s.seat[1]);c.body.updateWorldMatrix(true,false);const e=c.body.localToWorld(q.clone()),a0=P.a;const kb=!c.s.bike&&!c.s.boat&&!c.s.moto&&!c.s.atv&&P.rig.klip('otGir',{hiz:2.3,bas:.25,son:.95,gecC:.25});if(!kb)P.rig.setPose(c.pose||'drive');yield*tw(kb||.42,u=>{const k=sm(0,1,u);P.x=lerp(x0,e.x,k);P.z=lerp(z0,e.z,k);P.a=a0+adiff(a0,c.a)*k;P.ry=lerp(0,e.y-c.y*0-P.y+(c.rootY??s.seatY??0),k)})}
   C.enterCar(c,true);P.ry=0;c.setDoor?.(0);snd('kapiA',0);if(!c.s.boat)yield*w(.16)}
-export function* inis(c){c.setDoor?.(1);if(!c.s.boat&&!c.s.bike){snd('kapiA',1);yield*w(.28)}const ok=C.exitCar(true);P=G.P;yield*w(.22);c.setDoor?.(0);snd('kapiA',0)}
+export function* inis(c){c.setDoor?.(1);if(!c.s.boat&&!c.s.bike){snd('kapiA',1);yield*w(.28)}const ot=!c.s.boat&&!c.s.bike&&!c.s.moto&&!c.s.atv,ok=C.exitCar(true);P=G.P;if(ot){const t=P.rig.klip('otCik',{hiz:1.7,bas:.1,son:.95,gec:.03});yield*w(t*.7)}else yield*w(.22);c.setDoor?.(0);snd('kapiA',0)}
 // ---------- görünüm: gardırop, mağaza, berber ----------
 const CC={top:'t',alt:'p',ayak:'s',dis:'o',sapka:'k',gozluk:'g',sac:'h',sakal:'b',renk:'hc'},LST={t:L.TOPS,p:L.PANTS,s:L.SHOES,o:L.OUTER,k:L.HATS,g:L.GLASS,h:L.HAIR,b:L.BEARD,hc:L.HAIRC,body:L.GBODY,gh:L.GHAIR};
 export const own=(id,k)=>((G.own[id]??={})[k]??=[0]);

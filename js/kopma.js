@@ -1,6 +1,6 @@
 // Ağır yaralanma: kan, yerde leke, kopan baş/kol/bacak, araçtaki sürücünün vurulması.
 // Çocuklar, hikâye kişileri ve dokunulmaz kişiler hiçbir zaman etkilenmez. Ayarlardan kapatılabilir.
-import * as T from 'three';import {canvasTex,patch,clamp,sm} from './util.js';import {collide} from './world.js';import {cars} from './cars.js';import * as AU from './audio.js';import {makePerson} from './people.js';import {grunt} from './voice.js';import {don} from './kavga.js';
+import {MC} from './people.js';import * as T from 'three';import {canvasTex,patch,clamp,sm} from './util.js';import {collide} from './world.js';import {cars} from './cars.js';import * as AU from './audio.js';import {makePerson} from './people.js';import {grunt} from './voice.js';import {don} from './kavga.js';
 let G,C;const R=Math.random,hyp=Math.hypot,V=()=>new T.Vector3(),v1=V(),v2=V(),v3=V(),n3=new T.Matrix3(),qi=new T.Quaternion();
 const COCUK=/umay|ogrenci|cocuk|eymen|ogul|cinar|bebek/,acik=()=>G.kan!==false;
 export const uygun=p=>!!p?.rig&&p!==G.P&&!p.story&&!p.dokunma&&!p.uyur&&!COCUK.test(p.k||'')&&!COCUK.test(p.rig.kind||'')&&(p.enemy||p.polis||p.walk&&!p.yol&&!p.sohbet);
@@ -29,7 +29,7 @@ export function kopar(p,n,d,k=1){if(!acik()||!uygun(p))return false;let b=kemik(
   const o=b.getWorldPosition(V()),bas=n=='Head',r=bas?.062:/Leg/.test(n)?.062:.042;let g;try{g=parca(p,b,o)}catch(e){console.warn('parça çıkarılamadı',e);return false}if(!g.children.length)return false;
   const c1=kes(r),c2=kes(r);g.add(c1);at(g,o.x,o.y,o.z,d.x*(1.2+R()*1.6)*k+(R()-.5),(bas?3.2:2)+R()*1.5*k,d.z*(1.2+R()*1.6)*k+(R()-.5),bas?.1:.05);c2.position.copy(o);p.rig.root.parent?.add(c2);b.parent.attach(c2);(p.kopuk??=[]).push({b,n,s:b.scale.clone(),c:c2});b.scale.setScalar(.0008);p.kalici=1;
   for(let i=0;i<14;i++)G.fx.add(o.x,o.y,o.z,d.x*R()*3+(R()-.5)*2.6,1+R()*2.6,d.z*R()*3+(R()-.5)*2.6,.6+R()*.4,.05,.025,R()<.5?KR:KK,.95,9);FS.push({c:c2,p,t:2.6,f:0});if(p.dist<30)don(.085);AU.fx.punch?.();return true}
-export function onar(p){p.kalici=0;p.gol_=0;p.topal=0;p.agoni=0;p.rig.topal=p.rig.agn=0;if(p.yr)tut(p,0);p.yr=null;for(const e of p.kopuk||[]){e.b.scale.copy(e.s);e.c.removeFromParent()}p.kopuk=null}
+export function onar(p){if(p.rig.yr==='yTopal')p.rig.yr=p.yr0;p.kalici=0;p.gol_=0;p.topal=0;p.agoni=0;p.rig.topal=p.rig.agn=0;if(p.yr)tut(p,0);p.yr=null;for(const e of p.kopuk||[]){e.b.scale.copy(e.s);e.c.removeFromParent()}p.kopuk=null}
 // ---------- yaralanma: isabetler uzuv uzuv sayılır, aynı yere üst üste gelince kopar ----------
 const UZ={Head:['Head'],LeftArm:['LeftForeArm','LeftHand'],RightArm:['RightForeArm','RightHand'],LeftLeg:['LeftLeg','LeftFoot'],RightLeg:['RightLeg','RightFoot'],Govde:['Spine2','Spine','Hips','LeftUpLeg','RightUpLeg']},SINIR=3;
 const KES={Head:'Head',LeftArm:'LeftForeArm',RightArm:'RightForeArm',LeftLeg:'LeftLeg',RightLeg:'RightLeg'};
@@ -47,7 +47,7 @@ export function olum(p,o){if(p.hp>0||!uygun(p))return;p.kalici=1;p.olT=0;p.gol_=
 // yaralının hâli: eli yarada, topallar, yerde kıvranır, kan kaybeder
 const TUT={LeftArm:[1,'LeftForeArm'],RightArm:[0,'RightForeArm'],LeftLeg:[0,'LeftUpLeg'],RightLeg:[1,'RightUpLeg'],Govde:[1,'Spine1']};
 function tut(p,on){const q=TUT[p.yr?.son],r=p.rig;if(!q)return;const i=q[0];if(!on){if(r.ik[i]===p.elT)r.ik[i]=null;return}if(p.kopuk?.some(e=>e.n.startsWith(i?'RightFore':'LeftFore')))return;const k=kemik(p,q[1]);if(!k)return;const e=p.elT??=V();k.getWorldPosition(v1);r.root.worldToLocal(v1);v2.set(i?-.03:.03,0,q[1][0]=='S'?.16:.09);e.copy(v1).add(v2);r.ik[i]=e}
-function yarali(p,dt){const y=p.yr,r=p.rig;if(p.hp>0){if(p.dist>100||p.gone){onar(p);return}r.topal=p.topal&&p.v>.3?1:0;const bos=!p.polis&&!p.el&&!p.foe&&!(p.fd>0)&&!p.fly&&!p.enemy&&p.v<6;if(bos)tut(p,1);else if(p.elT)tut(p,0);
+function yarali(p,dt){const y=p.yr,r=p.rig;if(p.hp>0){if(p.dist>100||p.gone){onar(p);return}const ak=p.topal&&MC.yTopal;if(ak){if(r.yr!=='yTopal'){p.yr0=r.yr;r.yr='yTopal'}}else if(r.yr==='yTopal')r.yr=p.yr0;r.topal=p.topal&&!ak&&p.v>.3?1:0;const bos=!p.polis&&!p.el&&!p.foe&&!(p.fd>0)&&!p.fly&&!p.enemy&&p.v<6;if(bos)tut(p,1);else if(p.elT)tut(p,0);
     if(y.kan>0){p.hp-=y.kan*dt*(y.top>1?1:.35);y.kan=Math.max(0,y.kan-dt*.025);if((y.iz-=dt*(.5+p.v*.5))<0&&acik()){y.iz=1;leke(p.x+(R()-.5)*.25,p.z+(R()-.5)*.25,p.y,.05+R()*.07);const k=kemik(p,TUT[y.son]?.[1]||'Neck');if(k){k.getWorldPosition(v1);G.fx.add(v1.x,v1.y,v1.z,(R()-.5)*.4,-.2,(R()-.5)*.4,.6,.035,.02,KR,.95,8)}}
       if(p.hp<=0){p.hp=0;r.play([['diz',.5],[null,.4]]);p.down();p.kalici=1;p.olT=0;p.gol_=1;p.agoni=6+R()*6}}return}
   if(p.agoni>0&&!p.fly){p.agoni-=dt;r.agn=Math.min(1,p.agoni/2.5)*(.7+.3*Math.sin(p.agoni*1.3));tut(p,p.agoni>.8);if((p.agT=(p.agT??1.2)-dt)<0){p.agT=1.8+R()*2.2;if(p.dist<26)grunt(p.spk,R()<.5?'ah':'uf')}}else{if(r.agn){r.agn=0;tut(p,0)}}}
