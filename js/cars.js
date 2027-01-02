@@ -1,6 +1,6 @@
 // Araçlar: prosedürel kasa, sürüş fiziği, trafik
 import {altKat,hali} from './taban.js';import {yay,yuzey,kasisHiz} from './suspansiyon.js';
-import {KIRG,kirU} from './kir.js';import {KOL} from './ic.js';
+import {KIRG,kirU} from './kir.js';import {KOL,arkaSig} from './ic.js';
 import {kaldirim} from './kocmerkez.js';import {MOTOR,kurMotor} from './motorlar.js';import * as T from 'three';import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {kasa} from './kasa.js';import {agirKasa,teker} from './agir.js';import {patch,canvasTex,clamp,lerp,damp,sm,rng,adiff,TAU,U} from './util.js';import {bakePerson,addPose} from './people.js';import * as AU from './audio.js';import {height,collide,nodes,edges,onRoad,nearRoad,SALT,LAKE} from './world.js';
 const col=(g,c)=>{const C=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([C.r,C.g,C.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
@@ -65,7 +65,7 @@ const build=k=>cache[k]?.alt||cache[k]&&(SPEC[k].moto||SPEC[k].tractor)?cache[k]
   // koltuklar
   const seat=(x,z,y,w=.46)=>{KOL.push([x,z,y,w,IC]);T0.push(rbx(w,.12,.5,x,y-.05,z+.12,IC[1],-.08,.035),rbx(w*.5,.02,.44,x,y+.012,z+.12,IC[2],-.08,.008),rbx(w,.6,.13,x,y+.3,z-.21,IC[1],-.2,.045),rbx(w*.5,.5,.02,x,y+.3,z-.142,IC[2],-.2,.008),rbx(w*.55,.15,.09,x,y+.69,z-.32,IC[1],-.12,.035));for(const q of[-.05,.05])T0.push(rod3([x+q,y+.56,z-.27],[x+q,y+.66,z-.31],.006,'#b9bcc0',5))};
   const hip=by-.45,sy=hip-.1;for(const q of[-1,1]){const z=s.seat[1]-.1;seat(q*sx,z,sy);T0.push(bx(.4,Math.max(.02,sy-.1-(inA(z)?yt:fl)),.4,q*sx,(sy-.1+(inA(z)?yt:fl))/2,z+.12,'#1a1a1c'))}
-  if(k=='dolmus'){for(const z of[-.1,-.95,-1.8])for(const q of[-1,1])seat(q*.6,z,(inA(z)?yt:fl)+.42,.6);T0.push(rod3([-.2,fl,.45],[-.2,2.2,.45],.02,'#d8b23c'))}else if(k!='poyraz'){const y=yt+(s.lux?.02:.09),z=zr+(s.wag?.56:s.lux?.98:.6);KOL.push([0,z-.1,y+.03,W-.26,IC,'arka']);T0.push(rbx(W-.26,.13,.5,0,y-.02,z,IC[1],-.05,.04),rbx(W-.3,.4,.13,0,y+.2,z-.28,IC[1],-.2,.045),bx(W-.24,.02,z-zr-.3,0,s.belt-.03,(z-.3+zr)/2,IC[0]),rbx(W*.62,.02,.42,0,y+.05,z,IC[2],-.05,.008))}
+  if(k=='dolmus'){for(const z of[-.1,-.95,-1.8])for(const q of[-1,1])seat(q*.6,z,(inA(z)?yt:fl)+.42,.6);T0.push(rod3([-.2,fl,.45],[-.2,2.2,.45],.02,'#d8b23c'))}else if(k!='poyraz'){const y=yt+(s.lux?.02:.09),z=zr+(s.wag?.56:s.lux?.98:.6);const sg=arkaSig(s,z-.1,y+.03);KOL.push([0,z-.1,y+.03,W-.26,IC,'arka',sg]);T0.push(rbx(W-.26,.13,.5,0,y-.02,z,IC[1],-.05,.04),rbx(W-.34,sg.bh-.04,.1,0,y+.03+sg.bh/2-.02,z-.1+sg.bz,IC[1],sg.r,.04),bx(W-.24,.02,z-zr-.3,0,s.belt-.03,(z-.3+zr)/2,IC[0]),rbx(W*.62,.02,.42,0,y+.05,z,IC[2],-.05,.008))}
   // zemin halısı: kabin tabanı ve kademeler boyalı kalmasın
   for(let i=0;i<mid.length-1;i++){const[p,q]=[mid[i],mid[i+1]];if(Math.abs(p[1]-q[1])<.01&&p[0]-q[0]>.03)T0.push(bx(W-.24,.012,p[0]-q[0],0,p[1]+.007,(p[0]+q[0])/2,hali(IC[1])));else if(Math.abs(p[1]-q[1])>.01)T0.push(bx(W-.24,Math.abs(p[1]-q[1]),.012,0,(p[1]+q[1])/2,p[0]+(p[1]<q[1]?.007:-.007),hali(IC[1])))}
   // vites, el freni, pedallar, paspas

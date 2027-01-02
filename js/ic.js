@@ -12,14 +12,19 @@ function yast(w,h,d,nx,ny,nz,r,f){let g=new T.BoxGeometry(w,h,d,nx,ny,nz);g.dele
 const tc=new T.Color;
 // dikiş kanalları: yarık koyu ve içeride
 const kanal=(u,n)=>{const q=Math.abs(((u*n/2+.5)%1+1)%1-.5)*2;return 1-sm(0,.34,1-q)*1};
-function koltuk(o,[x,z,y,w,IC,tip]){const A=C(IC[1]),B=C(IC[2]),k2=A.clone().multiplyScalar(.45),arka=tip=='arka',n=arka?15:6,nx=arka?60:30,ren=(u,g,yan)=>yan?tc.copy(A).multiplyScalar(.96):tc.copy(arka?A:B).multiplyScalar(1-.5*g);
+// arka koltuk arka camın içinde kalsın: sırtın eğimi, boyu ve başlık yeri cam çizgisine göre seçilir
+export function arkaSig(s,z,y){const A=s.cab[2],B=s.cab[3],cam=h=>h>=A[1]?A[0]:A[0]+(B[0]-A[0])*(A[1]-h)/(A[1]-B[1]),P=.055,f={cam,W:s.W,belt:s.belt,r:-.2,bh:.43,bz:-.26,bas:null};
+  for(const[r,bh,bz]of[[-.2,.43,-.26],[-.14,.41,-.24],[-.1,.39,-.22],[-.07,.37,-.2],[-.05,.34,-.18],[-.04,.3,-.16],[-.03,.27,-.15]]){Object.assign(f,{r,bh,bz});const t=y+bh/2+.005+bh/2;if(z+bz+bh/2*r-.09>=cam(t)+P)break}
+  const t=f.bh,u=f.bz+f.bh/2*f.r;for(const k of[0,.03,.06,.09]){const h=t+.07-k*.5,q=u-.03+k;if(z+q-.06>=cam(y+h+.085)+P){f.bas=[h,q,u];break}}return f}
+function koltuk(o,[x,z,y,w,IC,tip,sg]){const o0=o.length;const A=C(IC[1]),B=C(IC[2]),k2=A.clone().multiplyScalar(.45),arka=tip=='arka',n=arka?15:6,nx=arka?60:30,ren=(u,g,yan)=>yan?tc.copy(A).multiplyScalar(.96):tc.copy(arka?A:B).multiplyScalar(1-.5*g);
   const orta=arka?.94:.6;
   // oturak
   o.push(yast(w+.02,.15,arka?.53:.54,nx,3,12,.05,(p,u,v,t)=>{const a=Math.abs(u),yan=a>orta,g=!yan&&v>.3?Math.max(0,1-kanal(u/orta,n)):0;if(v>.3){const b=sm(orta-.03,orta+.16,a)*(1-sm(.86,1,a)*.55);p.y+=(arka?.01:.034)*b-.008*g+.008*(1-t*t)*(yan?0:1);p.y-=sm(.55,1,t)*.02}const c=ren(u,g,yan);if(!yan&&a>orta-.035&&v>.3)c.copy(k2);return c}).rotateX(-.08).translate(x,y-.042,z+.12));
   // sırtlık
-  const bh=arka?.43:.62,by=arka?.215:.31,bz=arka?-.26:-.205;o.push(yast(w+.02,bh,.16,nx,14,3,.05,(p,u,v,t)=>{const a=Math.abs(u),yan=a>orta,g=!yan&&t>.3?Math.max(0,1-kanal(u/orta,n)):0;if(!arka)p.x*=1-.13*sm(.1,1,v);if(t>.3){const b=sm(orta-.03,orta+.16,a)*(1-sm(.86,1,a)*.55)*(1-sm(.55,1,v)*.6);p.z+=(arka?.008:.036)*b-.008*g+.014*Math.exp(-((v+.45)**2)*5)*(yan?0:1)}const c=ren(u,g,yan);if(!yan&&(a>orta-.035||!arka&&v>.74&&v<.79)&&t>.3)c.copy(k2);return c}).rotateX(-.2).translate(x,y+by,z+bz));
-  const bas=(X,W)=>{o.push(yast(W,.17,.105,10,6,4,.045,(p,u,v,t)=>{if(t>.3)p.z+=.01*(1-u*u);return tc.copy(A).multiplyScalar(t>.3&&Math.abs(u)<.7&&Math.abs(v)<.6?.84:.96)}).rotateX(-.12).translate(X,y+(arka?.5:.7),z-(arka?.36:.32)));for(const q of[-.055,.055])o.push(rod([X+q,y+(arka?.36:.55),z-(arka?.31:.27)],[X+q,y+(arka?.48:.66),z-(arka?.35:.31)],.006,'#b9bcc0',6))};
-  if(arka){if(w>1)for(const q of[-1,1])bas(q*w*.3,.25);return}bas(x,w*.58);
+  const bh=arka?sg.bh:.62,by=arka?sg.bh/2:.31,bz=arka?sg.bz:-.205;o.push(yast(w+.02,bh,.16,nx,14,3,.05,(p,u,v,t)=>{const a=Math.abs(u),yan=a>orta,g=!yan&&t>.3?Math.max(0,1-kanal(u/orta,n)):0;if(!arka)p.x*=1-.13*sm(.1,1,v);if(t>.3){const b=sm(orta-.03,orta+.16,a)*(1-sm(.86,1,a)*.55)*(1-sm(.55,1,v)*.6);p.z+=(arka?.008:.036)*b-.008*g+.014*Math.exp(-((v+.45)**2)*5)*(yan?0:1)}const c=ren(u,g,yan);if(!yan&&(a>orta-.035||!arka&&v>.74&&v<.79)&&t>.3)c.copy(k2);return c}).rotateX(arka?sg.r:-.2).translate(x,y+by,z+bz));
+  const bas=(X,W)=>{o.push(yast(W,.17,.105,10,6,4,.045,(p,u,v,t)=>{if(t>.3)p.z+=.01*(1-u*u);return tc.copy(A).multiplyScalar(t>.3&&Math.abs(u)<.7&&Math.abs(v)<.6?.84:.96)}).rotateX(-.12).translate(X,y+(arka?sg.bas[0]:.7),z+(arka?sg.bas[1]:-.32)));for(const q of[-.055,.055])o.push(rod([X+q,y+(arka?sg.bh-.06:.55),z+(arka?sg.bas[2]:-.27)],[X+q,y+(arka?sg.bas[0]-.03:.66),z+(arka?sg.bas[1]:-.31)],.006,'#b9bcc0',6))};
+  if(arka){if(w>1&&sg.bas)for(const q of[-1,1])bas(q*w*.3,.25);
+    for(let i=o0;i<o.length;i++){const a=o[i].attributes.position;for(let k=0;k<a.count;k++){const h=a.getY(k),m=sg.cam(h)+.03;if(a.getZ(k)<m)a.setZ(k,m);if(h>sg.belt){const X=sg.W/2-.1-(h-sg.belt)*.26;if(Math.abs(a.getX(k))>X)a.setX(k,Math.sign(a.getX(k))*X)}}}return}bas(x,w*.58);
   // plastik etek, yatırma kolu, ray, kemer tokası
   const d=x<0?-1:1;o.push(yast(w+.035,.075,.5,4,2,4,.02,()=>tc.set('#18181a')).translate(x,y-.125,z+.1),ni(new T.CylinderGeometry(.032,.032,.02,16).rotateZ(PI/2).translate(x+d*(w/2+.022),y-.085,z-.13),'#101012'),bx(.012,.022,.11,x+d*(w/2+.024),y-.1,z+.18,'#101012'),rod([x-d*(w/2+.02),y-.16,z-.1],[x-d*(w/2+.015),y+.03,z-.06],.009,'#141416'),bx(.03,.06,.022,x-d*(w/2+.014),y+.045,z-.055,'#161618'),bx(.018,.006,.012,x-d*(w/2+.014),y+.077,z-.055,'#b3201a'))}
 // havuzlu kauçuk paspas: kenar dudağı, balıksırtı oluk, topuk pedi

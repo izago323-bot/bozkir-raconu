@@ -51,7 +51,7 @@
 <div id="photo" hidden><div class="fr"><i></i><i></i><i></i><i></i></div><div class="ctl"><label>Yakınlık<input id="phZ" type="range" min="20" max="75" value="50"></label><div id="phM"></div><div id="phF"></div><div class="b"><button id="phX" type="button">Kapat</button><button id="phS" type="button" aria-label="Fotoğraf çek"></button><img id="phL" alt="Son fotoğraf" hidden></div></div></div>
 <div id="shop" class="pane" hidden><div class="card"><h2 id="shN"></h2><p id="shP"></p><div id="shL"></div><button id="shX" type="button">Kapat</button></div></div>
 <div id="menu" class="pane" hidden><div class="card wide">
-  <header><h2>Bozkır Raconu</h2><nav><button type="button" data-t="map">Harita</button><button type="button" data-t="job">Görevler</button><button type="button" data-t="set">Ayarlar</button><button type="button" data-t="key">Kontroller</button></nav><button id="mX" type="button">Oyuna dön</button></header>
+  <header><h2>Bozkır Raconu</h2><nav><button type="button" data-t="map">Harita</button><button type="button" data-t="job">Görevler</button><button type="button" data-t="set">Ayarlar</button><button type="button" data-t="key">Kontroller</button></nav><button id="mX" type="button">Oyuna dön</button><button id="mQ" type="button" hidden>Kaydet ve çık</button></header>
   <section data-s="map"><canvas id="map"></canvas><p class="tip">Haritaya dokun, yol çizilsin. Sürükle, yakınlaştır. <button id="wpX" type="button">İşareti sil</button></p></section>
   <section data-s="job" hidden><div id="jobs"></div></section>
   <section data-s="set" hidden>
@@ -69,7 +69,7 @@
 <div id="title">
   <div id="tt"><h1><span>Bozkır</span><span>Raconu</span></h1><p>Can Arslan, füme Uno'suyla Şereflikoçhisar'a dönüyor.</p><div id="plk" aria-hidden="true"><i>TR</i>06 CAN 70</div>
     <div id="load"><i></i></div><span id="lt">Bozkır hazırlanıyor</span>
-    <div id="go" hidden><button id="play" type="button">Yola çık</button><button id="fresh" type="button" hidden>Baştan başla</button></div><small id="kyt" hidden></small><small id="tip" hidden>Ses için telefonunun sessiz anahtarını kapat.</small></div>
+    <div id="go" hidden><button id="play" type="button">Yola çık</button><button id="fresh" type="button" hidden>Baştan başla</button><button id="tQ" type="button" hidden>Oyundan çık</button></div><small id="kyt" hidden></small><small id="tip" hidden>Ses için telefonunun sessiz anahtarını kapat.</small></div>
   <svg id="kilim" viewBox="0 0 480 24" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="k" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#a3261b"/><path d="M0 12 12 0 24 12 12 24zM24 12 36 0 48 12 36 24z" fill="#f0e4cf"/><path d="M5 12 12 5 19 12 12 19z" fill="#17605a"/><path d="M29 12 36 5 43 12 36 19z" fill="#d6952b"/><path d="M9.500 12 12 9.500 14.500 12 12 14.500zM33.500 12 36 9.500 38.500 12 36 14.500z" fill="#f0e4cf"/></pattern></defs><rect width="480" height="24" fill="url(#k)"/></svg>
 </div>
 <div id="err" hidden></div>

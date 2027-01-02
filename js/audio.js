@@ -3,7 +3,7 @@ import {clamp,lerp,rng} from './util.js';import * as SE from './sesler.js';
 let C=null,M,mus,sfx,vox,wet,sfl,mfl,E=null,amb,nb,spc='acik';export const A={vol:.8,music:.55,cvol:1,on:true};export const bus=()=>C?{C,vox,mus,sfx,dis,dvox,nav}:null;let dis,dfl,dvox,dvf,nav,kab=0; // dis, dvox: araç kabininde boğuklaşan dış sesler; nav: hep net
 // iPhone: sessiz anahtarı ve askıya alınan ses için kilit açma
 let el=null;function ac(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{if(!el){const n=4000,b=new Uint8Array(44+n),d=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);b.fill(128,44);el=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));el.loop=true;el.setAttribute('playsinline','')}if(el.paused)el.play().catch(()=>{})}catch{}}
-for(const e of['pointerdown','touchend','keydown'])addEventListener(e,()=>{if(!C)return;if(C.state!='running')C.resume?.();if(el?.paused)ac()},true);
+for(const e of['pointerdown','touchend','keydown'])addEventListener(e,()=>{if(!C||mola)return;if(C.state!='running')C.resume?.();if(el?.paused)ac()},true);
 export function initAudio(){ac();rkur();if(C){C.resume?.();return}try{C=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
   M=C.createGain();const cp=C.createDynamicsCompressor();M.connect(cp).connect(C.destination);sfl=C.createBiquadFilter();sfl.type='lowpass';sfl.frequency.value=19000;mfl=C.createBiquadFilter();mfl.type='lowpass';mfl.frequency.value=12000;sfx=C.createGain();sfx.connect(sfl).connect(M);mus=C.createGain();mus.gain.value=0;mus.connect(mfl).connect(M);vox=C.createGain();vox.gain.value=A.cvol;vox.connect(M);dis=C.createGain();dfl=C.createBiquadFilter();dfl.type='lowpass';dfl.frequency.value=19000;dis.connect(dfl).connect(sfx);dvox=C.createGain();dvf=C.createBiquadFilter();dvf.type='lowpass';dvf.frequency.value=19000;dvox.connect(dvf).connect(vox);nav=C.createGain();nav.gain.value=A.cvol*1.15;nav.connect(M);kab=0;
   // yankı: oda, salon, cami
@@ -21,7 +21,10 @@ export const voiceVol=()=>{if(vox){S(vox.gain,A.cvol*1.15,.05);S(nav.gain,A.cvol
 // araç kabini: 0 açık hava, 1 camı kapalı otomobil. Dışarısı kısılır ve boğuklaşır, içerisi net kalır
 export function kabin(v){if(!C||Math.abs(v-kab)<.01)return;kab=v;const t=v?.22:.12;S(dis.gain,1-.64*v,t);S(dfl.frequency,19000*Math.pow(850/19000,v),t);S(dvox.gain,1-.5*v,t);S(dvf.frequency,19000*Math.pow(1150/19000,v),t)}
 export const kabinde=()=>({v:kab,dis:dis?.gain.value,f:dfl?.frequency.value,ses:dvox?.gain.value});
-export function suspend(b){if(C)b?C.suspend():C.resume()}
+export function suspend(b){if(C)b||mola?C.suspend():C.resume()}
+// menü açıkken bütün sesler durur; ses ayarı oynatılınca kısa süre duyulur
+let mola=0,molL=[],dinT=0;export function duraklat(b){b=b&&performance.now()>dinT?1:0;if(b==mola)return;mola=b;const k=window.speechSynthesis;if(b){C?.suspend();clearTimeout(rz);molL=[rd,mel_].filter(e=>e&&!e.paused);for(const e of molL)e.pause();k?.pause?.()}else{C?.resume();k?.resume?.();if(rc>=0){rac();molL=molL.filter(e=>e===mel_)}for(const e of molL)if(e!==rd||sy)e.play().catch(()=>{});molL=[]}}
+export const dinlet=()=>{dinT=performance.now()+3000;duraklat(0)};
 const S=(p,v,t=.06)=>p.setTargetAtTime(v,C.currentTime,t);
 let mot=null,trs=null;
 // k: araç türü, mx: son hız (her aracın motoru ayrı: sesler.js PROFIL)
@@ -79,7 +82,7 @@ function rses(){if(!rd)return;const v=clamp(clamp(A.vol*1.25)*A.music*.5)*rk;if(
 // iPhone sesi yalnız dokunuşla açılan oynatıcıya izin verir: ilk dokunuşta sessiz bir parça çalıp hazırlanır
 function rkur(){if(rd||!el)return;rd=new Audio();rd.setAttribute('playsinline','');rd.preload='none';rd.volume=.5;rsk=Math.abs(rd.volume-.5)<.01;rd.muted=true;rd.src=el.src;rd.play().then(()=>{if(rc<0)rd.pause()}).catch(()=>{});rp=rd;
   if(!rsk){rw=new Audio();rw.crossOrigin='anonymous';rw.setAttribute('playsinline','');rw.preload='none';rw.muted=true;rw.src=el.src;rw.play().then(()=>{if(rd!==rw||rc<0)rw.pause()}).catch(()=>{});rw.onplaying=()=>{if(rc>=0&&rd===rw){radyoDurum='yayın';clearTimeout(rz);rwBak(rc)}};rw.onerror=()=>{if(rc>=0&&rd===rw)rwDus(rc)}}
-  rd.onplaying=()=>{if(rc>=0&&rd===rp){radyoDurum='yayın';clearTimeout(rz)}};rd.onerror=()=>{if(rc>=0&&rd===rp)rhata()};document.addEventListener('visibilitychange',()=>{if(rc<0){if(sy){if(document.hidden)rd.pause();else{rd.src=SEYMEN.u;rd.play().catch(()=>{})}}return}if(document.hidden)rd.pause();else rac()})}
+  rd.onplaying=()=>{if(rc>=0&&rd===rp){radyoDurum='yayın';clearTimeout(rz)}};rd.onerror=()=>{if(rc>=0&&rd===rp)rhata()};document.addEventListener('visibilitychange',()=>{if(mola)return;if(rc<0){if(sy){if(document.hidden)rd.pause();else{rd.src=SEYMEN.u;rd.play().catch(()=>{})}}return}if(document.hidden)rd.pause();else rac()})}
 function rhata(){clearTimeout(rz);const s=stations[rc];rc=-1;radyoDurum='';rd.pause();onRad?.(s)}
 function rac(){const k=rc,o=rd;rd=rw&&!rwKotu[k]?rw:rp;if(o&&o!==rd)o.pause();if(rd===rw)try{rwAc()}catch{rwKotu[k]=1;rd=rp}radyoDurum='bağlanıyor';rd.src=stations[k].u;rses();{const q=rd;q.play().catch(e=>{if(rc==k&&rd===q&&e?.name!='AbortError')q===rw?rwDus(k):rhata()})}clearTimeout(rz);rz=setTimeout(()=>{if(rc==k&&radyoDurum!='yayın')rd===rw?rwDus(k):rhata()},rd===rw?8000:15000)}
 export function radio(i){if(cur>=0&&!pav)sentez(-1);if(i>=0&&i<stations.length){rkur();if(!rd)return null;rc=i;rk=1;rac();return stations[i]}if(rc>=0){rc=-1;radyoDurum='';clearTimeout(rz);rd.pause();rd.removeAttribute('src');rd.load()}return null}
