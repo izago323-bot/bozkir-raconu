@@ -60,6 +60,8 @@ export function buttons(k){if(k==cur||!I.touch||!SET[k])return;cur=k;I.down={};p
   $('bAll').hidden=!PAN[k];document.body.dataset.set=k;gor[k]=(gor[k]||0)+1;const L=$('btns').classList;L.toggle('etk',gor[k]<3);setTimeout(()=>{if(cur==k)L.remove('etk')},7000)}
 // durum: kavga, silah, araç yavaş mı; görev kutusu bir süre sonra tek satıra iner
 let kvT=0,tk='',tkT;export function durum(kv,sl,yv,ms,gorev){if(!I.touch)return;const n=performance.now();if(kv)kvT=n+5000;const C=document.body.classList;C.toggle('kavga',n<kvT);C.toggle('silahli',!!sl);C.toggle('yavas',!!yv);$('bAll').classList.toggle('yeni',!!ms);if(gorev!=tk){tk=gorev;const t=$('task').classList;t.remove('az');clearTimeout(tkT);tkT=setTimeout(()=>t.add('az'),7000)}}
+// darbe gelirken Koru tuşu parlar
+let dkK=-1;export function durumKavga(v){v=v?1:0;if(v==dkK)return;dkK=v;document.body.classList.toggle('darbe',!!v)}
 // Araca binince araca özel tuşlar ve araç adı
 export function setDrive(c){const on=!!c;if(I.car!=on){I.car=on;I.down={};I.once={}}if(c&&c.s?.n)popup(c.s.n,c.boat?'Hirfanlı':c.s.plate||'')}
 // --- etkileşim ipuçları: [[tuş, etiket], ...] ---

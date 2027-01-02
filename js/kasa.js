@@ -78,14 +78,16 @@ export function kasa(k,s,o){
   const up=[0,1,0],hS=(at,x,v)=>[at(x,v),up];
   for(const sd of[-1,1]){const L=sd>0?dT:T0,tp=z=>topOf(stS(z,sd))-r*.6;
     if(sd<0){T0.push(vert(dz0,sd,sill,tp(dz0)),vert(dz1,sd,sill,tp(dz1)),hor(sill,dz1,dz0,sd))}
-    {const z2=s.wb[1]+ar+.05;if(z2<dz1-.2)T0.push(vert(z2,sd,Math.max(sill,yb(stS(z2,sd))+.01),tp(z2)),hor(sill,z2,dz1,sd))}
+    {const z2=s.wb[1]+ar+.05;if(k=='uno'){// arka kapı: alt kenarı çamurluk ağzını dolanır
+      const ro=ar+.045,zd=-1.13,w=s.wb[1],a0=Math.asin(clamp((sill-s.wr)/ro,-1,1)),a1=Math.acos(clamp((zd-w)/ro,-1,1)),L=[];for(let i=0;i<=8;i++){const a=lerp(a0,a1,i/8);L.push(wS(stS(w+Math.cos(a)*ro,sd),s.wr+Math.sin(a)*ro))}const y1=L[8][0][1];for(let i=1;i<=6;i++)L.push(wS(stS(zd,sd),lerp(y1,tp(zd),i/6)));T0.push(seam(L),hor(sill,w+Math.cos(a0)*ro,dz1,sd))}
+      else if(z2<dz1-.2)T0.push(vert(z2,sd,Math.max(sill,yb(stS(z2,sd))+.01),tp(z2)),hor(sill,z2,dz1,sd))}
     // kaput kenarı ve ön çamurluk birleşimi
     T0.push(seam([0,.2,.4,.6,.8,.93].map(v=>hS(hood,sd*wm*.84,v))));
     if(k!='uno'&&!s.wag)T0.push(seam([0,.25,.5,.75,.97].map(v=>hS(boot,sd*wm*.85,v))));
     // kabin içi yan döşeme (dış sac tek yüzlü)
     {const z0=dz1+.06,z1=A4[0]-.02;T0.push(col(grid(6,2,(i,j)=>[sd*(wm-.072),j?s.belt+.012:gl+.05,lerp(z0,z1,i/5)],[sd*9,.6,-.5]).pick(),o.IC[3]))}
     // kapı kolu: çukur + çubuk; kilit göbeği
-    const hy=s.belt-.115,dh=(z,A)=>{const q=stS(z,sd),p=wP(q,hy);A.push(rnd(.15,.045,.012,'#0a0a0b',.015,.003).rotateY(sd*Math.PI/2).translate(p[0],hy,z),rnd(.125,.022,.018,trimC,.01,.005).rotateY(sd*Math.PI/2).translate(p[0]+sd*.016,hy+.006,z),disc(.009,.008,CH,10).rotateY(Math.PI/2).translate(p[0]+sd*.004,hy-.036,z-.035))};dh(dz1+.13,L);if(s.pil.length>2){const z2=s.wb[1]+ar+.05;dh(z2+.12,T0)}
+    const hy=s.belt-.115,dh=(z,A)=>{const q=stS(z,sd),p=wP(q,hy);A.push(rnd(.15,.045,.012,'#0a0a0b',.015,.003).rotateY(sd*Math.PI/2).translate(p[0],hy,z),rnd(.125,.022,.018,trimC,.01,.005).rotateY(sd*Math.PI/2).translate(p[0]+sd*.016,hy+.006,z),disc(.009,.008,CH,10).rotateY(Math.PI/2).translate(p[0]+sd*.004,hy-.036,z-.035))};dh(dz1+.13,L);if(s.pil.length>2){const z2=k=='uno'?-1.13:s.wb[1]+ar+.05;dh(z2+.12,T0)}
     // yan çıta + marşpiyel
     const[mh,mw]=m.mould,run=(z0,z1,A,y,h,d,c)=>{const n=6,sec=[[0,-h/2],[d*.8,-h/2],[d,-h*.3],[d,h*.3],[d*.8,h/2],[0,h/2]];A.push(col(ni(toCreasedNormals(grid(n+1,6,(i,j)=>wP(stS(lerp(z0,z1,i/n),sd),y+sec[j][1],sec[j][0]-.001),[sd*(wm-.1),y,0]).pick(),.6)),c))},my=gl+mh-.02,fa=s.wb[0]-ar-.035,ra=s.wb[1]+ar+.035;
     run(dz0+.006,fa,T0,my,mw,.014,m.krom?CH:BK);run(dz1+.006,dz0-.006,L,my,mw,.014,m.krom?CH:BK);run(ra,dz1-.006,T0,my,mw,.014,m.krom?CH:BK);run(ra+.02,fa-.02,T0,gl+.02,.055,.012,BK);
@@ -118,6 +120,7 @@ export function kasa(k,s,o){
       if(m.krom){const oc=round(inset(O,-.008),.056);A.push(col(strip(flat(oc,sd,.004),flat(o1,sd,.005),out),CH))}
       const n=o3.length,ce=o3.reduce((a,p)=>[a[0]+p[0]/n,a[1]+p[1]/n],[0,0]);(D?dG:glass).push(grid(n+1,4,(a,j)=>{const p=o3[a%n],t=j/3,y=lerp(p[1],ce[1],t);return[sd*sx(y,-.008),y,lerp(p[0],ce[0],t)]},out).pick())});
     // cam kelebeği dikmesi
+    if(k=='uno'){const O=ops[1],zk=-.98;T0.push(rod([sd*sx(O[0][1],-.004),O[0][1],zk],[sd*sx(O[1][1],-.004),O[1][1],zk+.03],.011,BK,6));/* kapı çerçevesi: B ve C direğinde aralık */for(const[z0,z1]of[[-.235,-.25],[-1.3,-1.16]])T0.push(rod([sd*sx(s.belt+.02,-.001),s.belt+.02,z0],[sd*sx(A2[1]-.05,-.001),A2[1]-.05,z1],.0045,RB,5))}
     if(nW>1&&k!='uno'){const O=ops[nW-1],z0=lerp(O[0][0],O[3][0],.72),z1=lerp(O[1][0],O[2][0],.72);if(s.wag)T0.push(rod([sd*sx(O[0][1],-.004),O[0][1],z0],[sd*sx(O[1][1],-.004),O[1][1],z1],.009,BK,6))}}
   // ön ve arka cam yüzeyi
   const scr=(A,B,d,bow)=>{const y0=A[1]-.012,y1=B[1],ny=Math.abs(A[0]-B[0]),nz=y1-y0,l=Math.hypot(ny,nz);return(u,v,o=0)=>{const y=lerp(y0,y1,v);return[u*(sx(y)+.0),y+o*ny/l,lerp(A[0],B[0],v)+d*(bow*(1-u*u)+o*nz/l)]}};
