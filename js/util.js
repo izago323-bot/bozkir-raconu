@@ -23,7 +23,8 @@ if(uKar>.01){float kn=(vec4(normal,0.)*viewMatrix).y;vec3 kp=(vec4(-vViewPositio
  vec3 kr=vec3(.70,.745,.82)*(.86+.18*k1+.1*k2+.14*(k3-.5)*ky);diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.35*uKar),kr,ka);}`))
       .replace('#include <fog_fragment>',`{float fd=vFogDepth*fogDensity;float ff=1.-exp(-fd*fd);if(uSis>.01){float wy=(vec4(-vViewPosition,0.)*viewMatrix).y+min(cameraPosition.y-uYer,40.);ff=max(ff,uSis*(1.-exp(-vFogDepth*.017))*exp(-max(wy,0.)*.11));}
         vec3 vd=normalize(-vViewPosition);float sa=pow(max(dot(vd,normalize((viewMatrix*vec4(uSun,0.)).xyz)),0.),5.);
-        gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uGlow,sa*.75),ff);}`);
+        float sb=max(dot(vd,normalize((viewMatrix*vec4(uSun,0.)).xyz)),0.);float yp=exp(-max((vec4(-vViewPosition,0.)*viewMatrix).y+cameraPosition.y-uYer,0.)*.045)*(1.-exp(-vFogDepth*.0021))*.11*(1.-uNight*.6);ff=max(ff,ff*.8+yp);
+        gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uGlow,clamp(sa*.75+sb*sb*.16*(1.-uNight),0.,.9)),ff);}`);
     if(o.vp!==undefined)s.vertexShader='uniform float uTime,uNight;uniform vec3 uCam,uPl;\n'+o.vp+'\n'+s.vertexShader;
     for(const [k,v] of Object.entries(o.v||{}))s.vertexShader=s.vertexShader.replace(k,v);
     for(const [k,v] of Object.entries(o.f||{}))s.fragmentShader=s.fragmentShader.replace(k,v);

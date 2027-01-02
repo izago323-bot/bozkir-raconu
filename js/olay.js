@@ -1,5 +1,5 @@
 // Dünya olayları: suya giren araç, yanan araç, harita sınırı, nezaret, iş seviyeleri, ilk adımlar, gece ışıkları ve kalabalık
-import * as T from 'three';import {U,clamp,patch,canvasTex,rng,damp} from './util.js';import {height,LAKE,ISL,SALT,lamps,solid,shoreX} from './world.js';import {cars} from './cars.js';import {EKODA,Room} from './rooms.js';import {EVX,act,iceri,disari} from './life.js';import * as AU from './audio.js';import * as VO from './voice.js';
+import {suGir} from './efekt.js';import * as T from 'three';import {U,clamp,patch,canvasTex,rng,damp} from './util.js';import {height,LAKE,ISL,SALT,lamps,solid,shoreX} from './world.js';import {cars} from './cars.js';import {EKODA,Room} from './rooms.js';import {EVX,act,iceri,disari} from './life.js';import * as AU from './audio.js';import * as VO from './voice.js';
 const {w,snd,need,sitAt}=EVX,R=Math.random,pick=a=>a[R()*a.length|0],PI=Math.PI;let G,C,H;
 // ---------- nezaret odası ----------
 EKODA.nezaret=()=>{const Q=new Room(),H0=2.9,ow={h:H0,t:.22,c:0xc9cfc8,cu:0x5a7a6a};Q.name='karakol';Q.floor('tile',-4,-3,4,3,0xb9bdb6,.6);Q.ceil(-4,-3,4,3,H0);
@@ -25,7 +25,7 @@ export const seviyeAd=id=>{const n=G.jobs.done['n_'+id]||0,s=seviye(id);return L
 // ---------- araç: suya batma ve yangın ----------
 function kabarcik(x,z,n=5){for(let i=0;i<n;i++)G.fx.add(x+(R()-.5)*1.6,LAKE.y+.05,z+(R()-.5)*2.4,0,.4,0,.7,.08,.22,[.85,.95,1],.5,0)}
 function aracTick(dt){const P=G.P;for(const c of cars){if(c.s.boat)continue;
-  if(c.x<2000&&height(c.x,c.z)<LAKE.y-.75&&Math.hypot(c.x-LAKE.x,c.z-LAKE.z)<LAKE.r+40){c.batT=(c.batT||0)+dt;if(!c.batik){c.batik=1;c.on=false;c.hp=0;c.deadS=1;AU.fx.splash?.();if(P.car===c){H.toast('Araba su alıyor, çık!');G.shake=.3}}
+  if(c.x<2000&&height(c.x,c.z)<LAKE.y-.75&&Math.hypot(c.x-LAKE.x,c.z-LAKE.z)<LAKE.r+40){c.batT=(c.batT||0)+dt;if(!c.batik){c.batik=1;c.on=false;c.hp=0;c.deadS=1;AU.fx.splash?.();if(Math.hypot(c.x-P.x,c.z-P.z)<90)suGir(G,c,1.5);if(P.car===c){H.toast('Araba su alıyor, çık!');G.shake=.3}}
     c.vx*=Math.exp(-1.1*dt);c.vz*=Math.exp(-1.1*dt);const e=1.2,gx=height(c.x+e,c.z)-height(c.x-e,c.z),gz=height(c.x,c.z+e)-height(c.x,c.z-e),d=LAKE.y-height(c.x,c.z);if(d<4){c.x-=clamp(gx*1.4,-1,1)*dt;c.z-=clamp(gz*1.4,-1,1)*dt;c.place(0)}
     if(c.batT<14&&R()<dt*9)kabarcik(c.x,c.z);if(P.car===c&&c.batT>2.6&&G.mode=='play')C.exitCar(true)}
   else if(c.batik&&c.hp>0){c.batik=0;c.batT=0}

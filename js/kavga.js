@@ -63,7 +63,7 @@ export const zaman=dt=>{if(G.durT>0){G.durT-=dt;return dt*.05}return dt};
 export function kamSon(cam,dt){if(!K.on)return;dt=Math.min(dt,.034);let e=0;for(const[a,v,w,z]of[['p','vp',17,.52],['y','vy',17,.5],['r','vr',15,.45],['z','vz',15,.7]]){for(let i=0;i<2;i++){K[v]+=(-w*w*K[a]-2*z*w*K[v])*dt/2;K[a]+=K[v]*dt/2}e+=Math.abs(K[a])+Math.abs(K[v])*.05}
   cam.rotateX(K.p);cam.rotateY(K.y);cam.rotateZ(K.r);const zz=1+clamp(K.z,-.1,.2);if(Math.abs(cam.zoom-zz)>.0008){cam.zoom=zz;cam.updateProjectionMatrix()}if(e<.0006){K.on=K.p=K.y=K.r=K.z=K.vp=K.vy=K.vr=K.vz=0;if(cam.zoom!=1){cam.zoom=1;cam.updateProjectionMatrix()}}}
 const ses=(k,x,z)=>{const P=G.P,d=x==null?0:hyp(x-P.x,z-P.z);if(d<18)AU.fx.punch(k,1/(1+(d/5)**2))};
-const ter=(x,y,z,dx,dz,n=5,v=2)=>{for(let i=0;i<n;i++)G.fx.add(x,y,z,dx*v+(R()-.5)*1.6,.5+R()*1.5,dz*v+(R()-.5)*1.6,.28+R()*.16,.014,.01,[.95,.97,1],.5,9);G.fx.add(x,y,z,dx*.5,.15,dz*.5,.16,.1,.34,[.9,.88,.84],.16)};
+const ter=(x,y,z,dx,dz,n=5,v=2)=>{G.fx.add(x,y,z,0,0,0,.085,.06,.3+n*.035,[2.6,2.3,1.9],.55);for(let i=0;i<n;i++){const a=i/n*6.283;G.fx.add(x,y,z,dz*Math.cos(a)*3+dx,Math.sin(a)*3,-dx*Math.cos(a)*3+dz,.13,.035,.01,[1.15,1.05,.92],.5,2)}for(let i=0;i<n;i++)G.fx.add(x,y,z,dx*v+(R()-.5)*1.6,.5+R()*1.5,dz*v+(R()-.5)*1.6,.28+R()*.16,.014,.01,[.95,.97,1],.5,9);G.fx.add(x,y,z,dx*.5,.15,dz*.5,.16,.1,.34,[.9,.88,.84],.16)};
 const toz=(x,y,z,n=5)=>{if(G.room)n=2;for(let i=0;i<n;i++){const a=R()*6.28;G.fx.add(x+Math.cos(a)*.3,y+.06,z+Math.sin(a)*.3,Math.cos(a)*.9,.25+R()*.3,Math.sin(a)*.9,.7+R()*.4,.12,.6,[.72,.64,.52],.24,-.04)}};
 // ---------- oyuncu ----------
 let hdf=null,hT=0,wx=0,wz=0,bas=0,blk=0,hz=null,buf=null,bufT=0,ogr=0,son=0;

@@ -1,5 +1,5 @@
 // Silahlar: ayrıntılı modeller, iki elle gerçek tutuş, nişan, atış, kovan, şarjör değiştirme, sis/ses bombası
-import {satis as drbSatis} from './durbun.js';import * as T from 'three';import * as CT from './catisma.js';import * as AS from './agirsilah.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {parla} from './efekt.js';import {satis as drbSatis} from './durbun.js';import * as T from 'three';import * as CT from './catisma.js';import * as AS from './agirsilah.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {patch,clamp,lerp,damp,sm,adiff,canvasTex,U} from './util.js';import {silahAt,parca,kovanSes,silahHazir,cal} from './sesler.js';import {ray,collide} from './world.js';import {addPose} from './people.js';import {bus} from './audio.js';import {cars} from './cars.js';import {startle} from './animals.js';
 const R=Math.random,TAU=Math.PI*2,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion,EU=new T.Euler,eq=(o,x,y=0,z=0)=>o.setFromEuler(EU.set(x,y,z,'YXZ'));let G,C,H;
 // f fiyat, mag şarjör, ara atış aralığı, dm hasar, mz menzil, sp saçılma, kick kamera tepmesi, sac saçma sayısı, pk/pf mermi paketi
@@ -171,7 +171,9 @@ export function tik(k,d=0,w){if(d>26)return;const q=cik(d);if(q&&TK[k])parca(q[0
 // ---------- kovan ve mermi izi havuzları ----------
 let KV=null,kvi=0,KL=[],IZ=null,izi=0;const mT=new T.Matrix4,vT=V(),qT=Q(),sT=V(),KN=28,IN=14;
 function kovanAt(p,d,v,c){if(!KV){KV=new T.InstancedMesh(new T.CylinderGeometry(.0052,.0052,.021,7),patch(new T.MeshStandardMaterial({color:'#fff',roughness:.3,metalness:.7})),KN);KV.frustumCulled=false;KV.count=KN;mT.makeScale(0,0,0);const w=new T.Color(1,1,1);for(let i=0;i<KN;i++){KV.setMatrixAt(i,mT);KV.setColorAt(i,w)}C.scene.add(KV)}const i=kvi=(kvi+1)%KN,e=KL[i]??={};Object.assign(e,{x:p.x,y:p.y,z:p.z,vx:d.x*v,vy:d.y*v+.6,vz:d.z*v,t:4.5,a:R()*6,b:R()*6,w:18+R()*16,s:c?1.9:1,g:C.ground(p.x,p.z,p.y)+.008,i});KV.setColorAt(i,new T.Color(c||'#d9a441'));KV.instanceColor.needsUpdate=true}
-export function iz(a,b){if(!IZ){const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(IN*6),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(IN*6),3));IZ=new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false}));IZ.frustumCulled=false;IZ.t=Array(IN).fill(0);C.scene.add(IZ)}const i=izi=(izi+1)%IN,p=IZ.geometry.attributes.position;p.setXYZ(i*2,a.x,a.y,a.z);p.setXYZ(i*2+1,b.x,b.y,b.z);p.needsUpdate=true;IZ.t[i]=.09;IZ.visible=true}
+const iA=V(),iB=V(),iC=V();
+// mermi izi: kameraya dönük, kuyruğu sönen ince şerit
+export function iz(a,b){if(!IZ){const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(IN*12),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(IN*12),3));const ix=[];for(let i=0;i<IN;i++){const q=i*4;ix.push(q,q+1,q+2,q+1,q+3,q+2)}g.setIndex(ix);IZ=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide}));IZ.frustumCulled=false;IZ.t=Array(IN).fill(0);C.scene.add(IZ)}const i=izi=(izi+1)%IN,p=IZ.geometry.attributes.position;iA.subVectors(b,a);const L=iA.length()||1,c=C.cam.position;const ko=(q,o)=>{iB.subVectors(q,c);const w=clamp(iB.length()*.0011,.004,.03);iC.crossVectors(iA,iB).normalize().multiplyScalar(w);p.setXYZ(o,q.x+iC.x,q.y+iC.y,q.z+iC.z);p.setXYZ(o+1,q.x-iC.x,q.y-iC.y,q.z-iC.z)};ko(a,i*4);ko(b,i*4+2);p.needsUpdate=true;IZ.t[i]=.11;IZ.visible=true}
 // ---------- oyuncu ----------
 const el=P=>P.el?.rig===P.rig?P.el:P.el=new Elde(P.rig);let kil=null,kilT=0,atT=0,rfT=0,crT=0,yay=0,nK=0,nB=0,nO=0,hz=9,dO=null;export const sisler=[];const atl=[];
 const patSes=(x,z,D)=>{const q=cik(D*.5,4200);if(!q)return;cal('patlama',1,.8,q[1]);hs(q[0],q[1],160,1.3,2.2,.5,'lowpass');hs(q[0],q[1],700,.5,1.2,.5,'bandpass');tn(q[0],q[1],70,28,.9,.9)};
@@ -200,7 +202,7 @@ export function tick(dt){const P=G.P;if(!P)return;const e=P.el;if(e){if(P.armed&
   if(hv>0&&(hv-=dt)<=0)x?.classList.remove('vur');
   // kovanlar
   if(KV){let on=0;for(const e of KL)if(e?.t>0){on=1;e.t-=dt;if(e.vy!==null){e.vy-=9.8*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;e.a+=e.w*dt;if(e.y<e.g){e.y=e.g;if(e.vy<-1){e.vy*=-.35;e.vx*=.5;e.vz*=.5}else{e.vy=null;e.a=Math.PI/2}}}const s=e.t<=0?0:e.s;mT.compose(vT.set(e.x,e.y,e.z),qT.setFromEuler(EU.set(e.a,e.b,0)),sT.set(s,s,s));KV.setMatrixAt(e.i,mT)}KV.visible=!!on;if(on)KV.instanceMatrix.needsUpdate=true}
-  if(IZ?.visible){let on=0;const c=IZ.geometry.attributes.color;for(let i=0;i<IN;i++){const t=IZ.t[i]=Math.max(0,IZ.t[i]-dt);if(t>0)on=1;const k=t/.09;c.setXYZ(i*2,.2*k,.12*k,.04*k);c.setXYZ(i*2+1,1.6*k,1.1*k,.5*k)}c.needsUpdate=true;IZ.visible=!!on}
+  if(IZ?.visible){let on=0;const c=IZ.geometry.attributes.color;for(let i=0;i<IN;i++){const t=IZ.t[i]=Math.max(0,IZ.t[i]-dt);if(t>0)on=1;const k=(t/.11)**1.5;for(const e of[0,1]){c.setXYZ(i*4+e,.25*k,.14*k,.05*k);c.setXYZ(i*4+2+e,3.4*k,2.1*k,.8*k)}}c.needsUpdate=true;IZ.visible=!!on}
   atilan(dt)}
 let hv=0;const o_=V(),d_=V(),D0=V(),a_=V(),h_=V();
 export function at(){const P=G.P,k=P.armed,g=GUNS[k],e=el(P);if(atT>0||e.cek<.8||P.air&&P.vy<-6)return;if(e.rl){if(e.rl.k=='fisek'&&G.mg[k]>0&&e.rl.i>0)e.rlBit();else return}if(e.mesgul)return;if(!(G.mg[k]>0)){doldur(k);return}
@@ -219,7 +221,7 @@ export function at(){const P=G.P,k=P.armed,g=GUNS[k],e=el(P);if(atT>0||e.cek<.8|
   if(any)G.crime(any);else if((G.room||C.inTown?.())&&G.time>crT){crT=G.time+1.6;G.crime(G.wanted<1.6?.3:.05)}duyur(P.x,P.z,g.oto||k=='tabanca'?30:42)}
 const hp2=Math.hypot,vurdu=(ol,bs)=>{const x=H.$('cross');hv=ol?.26:.13;const q=cik(0,400);if(q){tn(q[0],q[1],ol?740:bs?1500:1100,ol?420:900,ol?.12:.045,ol?.16:.1,'triangle');if(ol)hs(q[0],q[1],700,.09,.3,1,'bandpass')}x?.classList.toggle('kafa',!!bs);x?.classList.add('vur');x?.classList.toggle('ol',ol)};
 // namlu alevi çevreyi bir an aydınlatır (ışık eklemeden)
-export const alevIsik=(a,d,g)=>{const n=U.uNight?.value||0,k=(g?.sac||g?.durbun?1.5:1);if(n>.25&&!G.room){const y=C.ground(a.x,a.z,a.y)+.12;G.fx.add(a.x+d.x*.5,y,a.z+d.z*.5,0,0,0,.1,2.6*k,3*k,[5,3,1.3],.26*n)}G.fx.add(a.x+d.x*.1,a.y,a.z+d.z*.1,0,0,0,.085,.5*k,.8*k,[7,4.2,1.6],.85)};
+export const alevIsik=(a,d,g)=>{const n=U.uNight?.value||0,k=(g?.sac||g?.durbun?1.5:1);parla(a.x+d.x*.35,a.y+.12,a.z+d.z*.35,(G.room?16:9+n*34)*k,.075,'#ffb46a');for(let i=1;i<4;i++)G.fx.add(a.x+d.x*i*.13,a.y+(R()-.5)*.03,a.z+d.z*i*.13,d.x*3,0,d.z*3,.06,(.3-i*.06)*k,.1*k,[9,5,1.6],.8);G.fx.add(a.x+d.x*.1,a.y,a.z+d.z*.1,0,0,0,.07,.3*k,.5*k,[7,4.2,1.6],.7)};
 // silah sesini duyan halk ve sürücüler
 export function duyur(x,z,r){for(const p of[...G.peds])if(!p.enemy&&!p.story&&!p.polis&&p.hp>0&&!p.foe&&Math.hypot(p.x-x,p.z-z)<r)p.kac(7+R()*4,'silah_gordu');for(const c of cars)if(c.mode=='traffic'&&Math.hypot(c.x-x,c.z-z)<r)c.panic=Math.max(c.panic||0,4)}
 // ---------- dürbün ----------
