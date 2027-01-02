@@ -1,5 +1,9 @@
 // Gülhüyük'teki ev, ahırı, asma kemerli kapısı ve karşıdaki petrol (fotoğraflara bakılarak elle çizildi)
 import * as T from 'three';import {rampaSet} from './world.js';
+let kapiYap,kapiSol,kapiZ,kapiG,kapiA=0;
+// demir dış kapı: araba ya da oyuncu yaklaşınca sol duvar arkasına yana doğru kayarak açılır
+export function gulevKapiDunya(world,scene){if(!kapiYap)return;const g=new T.Group(),B=world.kit.B;kapiYap();B.flush(g,world.mats);g.traverse(o=>{o.matrixAutoUpdate=true});scene.add(g);kapiG=g}
+export function gulevKapiTick(dt,P,cars){if(!kapiG)return;const X=158,Z=kapiZ,yak=Math.hypot(P.x-X,P.z-Z)<7.5||cars.some(c=>c.hp>0&&Math.hypot(c.x-X,c.z-Z)<10);kapiA+=((yak?1:0)-kapiA)*Math.min(1,dt*2.4);kapiG.position.x=-kapiA*4.75;kapiSol.off=kapiA>.35;kapiG.visible=Math.hypot(P.x-X,P.z-Z)<260}
 export function gulevKur({B,at,mul,cyl,rod,hip,solar,solid,tree,doors,pumps,parking,lamps,sb,suv,G,flag,binada,onRoad}){
   const V=(x,y,z)=>new T.Vector3(x,y,z),BY=0xf4f3ef,GR=0x5a6067,TB=0x858b91,BO=0x7a1f22,W=10,D=14,H=5.1,ro=-.05,cx=166.1,cz=705.6,M=at(cx,cz,ro);
   const loc=(x,z)=>{const p=V(x,0,z).applyMatrix4(M);return[p.x,p.z]},kat=(x,z,hw,hd,h,o)=>{const p=loc(x,z);solid(p[0],p[1],hw,hd,ro,h,o)};
@@ -28,14 +32,14 @@ export function gulevKur({B,at,mul,cyl,rod,hip,solar,solid,tree,doors,pumps,park
   for(let i=0;i<7;i++)B.box('plain',at(152,698.8+i*1.05),0,.06,0,7.8,.13,.5,0x5c4229);
   for(let i=0;i<7;i++){const x=156.3,z=700.4+i*1.1,Q=at(x,z);cyl('stone',Q,0,.16,0,.19,.32,0xb5603c);cyl('leafy',Q,0,.46,0,.24,.36,i%2?0x4f8a3a:0x3f7a34,'sph');if(i%2)for(let k=0;k<4;k++){sb(1);cyl('plain',Q,Math.cos(k*1.7)*.16,.58,Math.sin(k*1.7)*.16,.05,.09,[0xd8432f,0xf2efe8,0xe9a0b8][i%3],'sph')}}
   // paslı çardak, üstünde asma
-  for(const x of[156.8,158.4])for(const z of[707,709.2])cyl('metal',I,x,1.25,z,.04,2.5,0x5e3528);for(const z of[707,708.1,709.2])rod('metal',V(156.8,2.5,z),V(158.4,2.5,z),.035,0x5e3528);for(const x of[156.8,157.6,158.4])rod('metal',V(x,2.5,707),V(x,2.5,709.2),.035,0x5e3528);
-  for(let i=0;i<11;i++)B.geo('leafy',G.sp,at(157+(i*.618%1)*1.4,707+(i*.38%1)*1.9,i,2.62).multiply(new T.Matrix4().makeScale(.55,.2,.55)),0x5a8a3c);
+  for(const x of[156.6,159.4])for(const z of[705.75,709.2])cyl('metal',I,x,1.25,z,.04,2.5,0x5e3528);for(const z of[705.75,707.5,709.2])rod('metal',V(156.6,2.5,z),V(159.4,2.5,z),.035,0x5e3528);for(const x of[156.6,158,159.4])rod('metal',V(x,2.5,705.75),V(x,2.5,709.2),.035,0x5e3528);
+  for(let i=0;i<14;i++)B.geo('leafy',G.sp,at(156.8+(i*.618%1)*2.4,705.8+(i*.38%1)*3.3,i,2.62).multiply(new T.Matrix4().makeScale(.55,.2,.55)),0x5a8a3c);
   // bahçe duvarı, beyaz kalpli kapı: sağ kanat aralık durur ki içeri girilsin
   const Z=713.1,KW=(x0,x1,h,c)=>{B.box('plaster',at((x0+x1)/2,Z),0,h/2,0,x1-x0,h,.28,c,{ao:1});B.box('conc',at((x0+x1)/2,Z),0,h+.04,0,x1-x0+.04,.08,.36,0xc9c2b4);solid((x0+x1)/2,Z,(x1-x0)/2,.15,0,h)};KW(147,155.6,1.75,0xe2d9c8);B.box('plain',at(160.65,Z),0,.95,0,.5,1.9,.4,BY);B.box('plain',at(160.65,Z),0,.55,0,.54,1.1,.44,TB);solid(160.65,Z,.26,.2,0,1.9);
   B.box('plaster',at(147.1,702),0,.7,0,.24,1.4,9.4,0xe2d9c8);solid(147.1,702,.14,4.7,0,1.4);B.box('plaster',at(154,697.4),0,.7,0,14,1.4,.24,0xe2d9c8);solid(154,697.4,7,.14,0,1.4);
   const pir=new T.ConeGeometry(.7071,1,4).rotateY(Math.PI/4).toNonIndexed();pir.computeVertexNormals();const BZ=0xf6f6f4,kanat=(K,w)=>{B.box('metal',K,w/2,.72,0,w,1.12,.05,BZ);for(const y of[.14,1.3,1.62,1.98])B.box('plain',K,w/2,y,0,w,.05,.06,BZ);for(const x of[0,w])B.box('plain',K,x,1.05,0,.07,1.95,.07,BZ);const n=Math.round(w/.24);for(let i=0;i<n;i++)for(let j=0;j<5;j++)for(const s of[1])B.geo('plain',pir,mul(K,w/n*(i+.5),.27+j*.22,.025).multiply(new T.Matrix4().makeRotationX(Math.PI/2)).multiply(new T.Matrix4().makeScale(w/n*.92,.045,.2)),BZ);
     const m=Math.max(1,Math.round(w/.62));for(let i=0;i<m;i++){const X=w/m*(i+.5);let p=null;for(let k=0;k<=12;k++){const t=k/12*Math.PI*2,a=V(X+.0085*16*Math.sin(t)**3,1.47+.0085*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)),0).applyMatrix4(K);if(p)rod('plain',p,a,.012,BZ);p=a}}for(let i=1;i<Math.round(w/.3);i++)B.box('plain',K,w/Math.round(w/.3)*i,1.8,0,.025,.36,.025,BZ)};
-  kanat(at(155.7,Z),3.05);solid(157.22,Z,1.52,.08,0,2);kanat(at(160.35,Z,Math.PI-1.75),1.5);
+  kapiYap=()=>kanat(at(155.65,Z-.22),4.7);kapiSol=solid(158,Z-.22,2.35,.08,0,2);kapiZ=Z;
   // asma kemeri: siyah boru, burma gövde, dallar
   {const cxx=158,N=22,yay=t=>V(cxx-Math.cos(t*Math.PI)*2.55,1.5+Math.sin(t*Math.PI)*2.1,Z);rod('metal',V(cxx-2.55,0,Z),yay(0),.04,0x1d1f22);rod('metal',V(cxx+2.55,0,Z),yay(1),.04,0x1d1f22);let p=yay(0),g=V(cxx-2.5,0,Z+.15);for(let i=1;i<=N;i++){const q=yay(i/N);rod('metal',p,q,.035,0x1d1f22);p=q;const h=i<4?V(cxx-2.55+Math.sin(i)*.08,i*.45,Z+.12):yay((i-3)/N).add(V(0,.05+Math.sin(i*2.1)*.07,Math.cos(i*1.7)*.09));rod('wood',g,h,.095-i*.0028,0x7a5c40);g=h;
       if(i>3)for(let k=0;k<3;k++){const a=i*2.4+k*2.1,e=h.clone().add(V(Math.cos(a)*.8,.55+.35*Math.sin(a*1.7),Math.sin(a)*.7));rod('wood',h,e,.016,0x9a7550);if(k<2){const f=e.clone().add(V(Math.cos(a)*.35,.45,Math.sin(a*2)*.3));rod('wood',e,f,.009,0xb08a60)}}if(i>3&&i%2)B.geo('leafy',G.sp,at(h.x,h.z,i,h.y+.35).multiply(new T.Matrix4().makeScale(.52,.36,.5)),0x5f9040)}}
