@@ -1,4 +1,5 @@
 // Kiralık ve satılık evler: ilan, kira günü, dış kabuklar, içleri. İki katlı villada merdiven gerçekten çıkılır
+import {atistir} from './sofra.js';
 import {villaDis} from './villa.js';import * as T from 'three';import * as AU from './audio.js';import {clamp,lerp,sm,patch,canvasTex} from './util.js';import {height,solid,boxes,doors,BOS,lamps,rampaF} from './world.js';import {EKODA,fire,home,villa,Room,sedir} from './rooms.js';import {EVX,act,gir} from './life.js';
 const {w,need,snd,otur,SP}=EVX,PI=Math.PI,R0=Math.random;let G,C,H,grp=[],kit;
 export const EVLER=[
@@ -43,7 +44,7 @@ export function banyo(R,dx,dz,ay=1,ters=0){const A=ters?PI:0,X=x=>(ters?-.2-x:x)
   {const M=R.at(X(-.95),0,Z(K),PI/2+A);R.rb(M,'gloss',0,.2,.06,.36,.4,.5,0xffffff,.1);R.rb(M,'gloss',0,.42,.08,.38,.05,.46,0xfafafa,.02);R.rb(M,'gloss',0,.68,-.22,.4,.36,.18,0xffffff,.04);R.sol(X(-.98),Z(K),.3,.2,0,.6);R.spot(X(-.35),Z(K),.45,'Tuvaleti kullan','wc',{})}
   {const M=R.at(X(-.1),0,Z(-3.95),A);R.rb(M,'gloss',0,.08,0,2.3,.16,.95,0xffffff,.04);R.bx(M,'plain',0,.165,0,2.1,.01,.78,0xdfe6e8);R.cyl(M,'chrome',.95,1.3,-.4,.012,1.7,0xffffff);R.cyl(M,'chrome',.95,2.1,-.24,.09,.03,0xffffff);kit.B.quad('pane',M,[[-1.15,.16,.47],[.3,.16,.47],[.3,2.05,.47],[-1.15,2.05,.47]],0xffffff);R.bx(M,'chrome',-.42,2.06,.47,1.5,.03,.03,0xffffff);R.spot(X(.3),Z(-3.1),.7,'Duş al','',{p:[X(.6),Z(-3.95),A,.16],fn:dus})}}
 function* dus(s){const P=G.P;C.fade(1);snd('dus');yield*w(3);need({temiz:1,uyku:.05,hp:10});C.fade(0);for(let i=0;i<14;i++)G.fx.add(P.x+(R0()-.5),P.y+.8+R0(),P.z+(R0()-.5),0,.25,0,2,.4,1.2,[.95,.96,1],.16,-.05);yield*w(.7);H.toast('Mis gibi oldun')}
-export function* yeS(){const m=G.room.R.masa;G.ye=null;yield*EVX.fadeRun(()=>{},.2);G.ye=['kuru','kofte','makarna','menemen','corba'][R0()*5|0];yield*G.yemek()}
+export function* yeS(){const m=G.room.R.masa;G.ye=null;yield*EVX.fadeRun(()=>{},.2);G.ye=atistir();yield*G.yemek()}
 export function meyve(R,x,y,z){const M=R.at(x,y,z);R.cyl(M,'plain',0,.03,0,.13,.05,0xf4efe6);for(let i=0;i<4;i++)R.cyl(M,'plain',Math.cos(i*1.6)*.06,.08,Math.sin(i*1.6)*.06,.045,.09,i%2?0xd9a24a:0xc8542a,'sph')}
 export function masaKoy(R,x,z,w0,d,seats,f=.46){R.masa={y:.757,k:seats.map(([sx,sz,a])=>{const[X,Z]=R.w(sx,sz);return{x:X,z:Z,a:a+R.rot,f}})}}
 // ---------- 1+1 daire ----------

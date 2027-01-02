@@ -1,5 +1,5 @@
 // Misafirlik: Can'ın ailesi arar, Can villaya geçince kendi arabalarıyla gelir; yemek, çay, televizyon, sonra uğurlama
-import * as T from 'three';import {sm,lerp,adiff} from './util.js';import {height} from './world.js';import {Car,cars} from './cars.js';import {EVX,act,iceri,disari} from './life.js';import {Yiyen,tabak,bardak,orta,caydanlik,de} from './sofra.js';import {Kadeh} from './yoldas.js';import {gelen,sms} from './phone.js';import * as AU from './audio.js';
+import * as T from 'three';import {sm,lerp,adiff} from './util.js';import {height} from './world.js';import {Car,cars} from './cars.js';import {EVX,act,iceri,disari} from './life.js';import {YEMEK,Yiyen,tabak,bardak,orta,caydanlik,de} from './sofra.js';import {Kadeh} from './yoldas.js';import {gelen,sms} from './phone.js';import * as AU from './audio.js';
 const {w,fadeRun,snd,need,sitAt}=EVX,PI=Math.PI,R=Math.random,pick=a=>a[R()*a.length|0],V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);let G,C,H,AR=null;
 const S=()=>G.ev.msf??={d:0,son:(G.ev.gun||0)-1,n:0},gun=()=>G.ev.gun||0,EV='ev4',kapi=()=>G.yuva.kapi(EV);
 export const var_=()=>!!S().surer,bekle=()=>S().d==1;
@@ -48,8 +48,8 @@ function* icerisi(){const P=G.P,esya=[],Y=[],K=[],kisi={},r=G.room.R,W=(x,z)=>r.
     // sofra
     const OT=[['Alev',1],['Umay',2],['Sevda',3],['Leyla',4],['Kemal',5],['Ramazan',6],['cocuk',7]];for(const[n,i]of OT)if(kisi[n])yerles(kisi[n],...SAN[i],.54,'sit');const[mx,mz,my]=MASA,c0=W(mx,mz);
     {const[x,z]=W(4.55,1.75);P.x=x;P.z=z;P.y=0;P.a=0+r.rot;P.ry=.47-.89;P.rig.setPose('sit')}
-    const koy=(o,x,z,ry=0)=>{const q=W(x,z);C.scene.add(o);o.position.set(q[0],my,q[1]);o.rotation.y=r.rot+ry;esya.push(o)};const tur=sec('yem',['dolma','karni','kofte','kuru']);
-    koy(orta({sepet:[-.42,0],salata:[-.12,0],tencere:[.14,0],surahi:[.42,0],tuz:[0,.05],renk:{kuru:'#c8602a',kofte:'#e8b84a',dolma:'#d8582c',karni:'#5a3040'}[tur]}),mx,mz);const cd=caydanlik();cd.scale.setScalar(.8);koy(cd,mx+.68,mz);
+    const koy=(o,x,z,ry=0)=>{const q=W(x,z);C.scene.add(o);o.position.set(q[0],my,q[1]);o.rotation.y=r.rot+ry;esya.push(o)};const tur=sec('yem',['dolma','karni','kofte','kuru','tavuk','sarma','mantı','turlu']);
+    koy(orta({sepet:[-.42,0],salata:[-.12,0],tencere:[.14,0],surahi:[.42,0],tuz:[0,.05],renk:YEMEK[tur].l}),mx,mz);const cd=caydanlik();cd.scale.setScalar(.8);koy(cd,mx+.68,mz);
     const ye=(rig,x,z,a,ben)=>{const s=Math.sin(a+r.rot),q=Math.cos(a+r.rot),[X,Z]=W(x,z),f=.47,t=tabak(tur),b=bardak('su'),yer=V(X+s*f,my,Z+q*f),by=V(X+s*(f+.1)+q*.19,my,Z+q*(f+.1)-s*.19);const y=new Yiyen(rig,{tabak:t,yer,bardak:b,by,ekmek:1,ses:ben,n:9,hiz:ben?1:.8+R()*.3,gec:ben?.4:R()*1.6});Y.push(y);esya.push(t.g,b);return y};
     const be=ye(P.rig,4.55,1.75,0,1);for(const[n,i]of OT)if(kisi[n]&&n!='cocuk')ye(kisi[n].rig,...SAN[i]);
     let ct=0,ci=0;const L=[[3.05,1.95,.55,58],[7.6,1.9,4.7,58],[3.2,1.75,4.6,56],[5.4,2.3,.1,60]];const kamS=(L,hx,hz,hy)=>{ct=0;ci=0;G.sCam=(dt,cam)=>{ct+=dt;if(ct>8.5){ct=0;ci=(ci+1)%L.length}const l=L[ci],q=W(l[0],l[2]),h=W(hx,hz);cam(q[0]+Math.sin(ct*.3)*.08,l[1],q[1],h[0],hy,h[1],l[3],ct<.05?99:3,dt)}};kamS(L,mx,mz,.88);

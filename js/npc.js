@@ -75,7 +75,7 @@ export class Ped{
 }
 // kavga çıkınca çevredekiler: kimi seyreder, kimi kaçar, biri polisi arar
 const GKT=['Can! Ne yapıyorsun, bırak!','Can dur artık, yeter!','Aklını mı kaçırdın sen?','Bunu haber yaparım, adını da yazarım!','Böyle yapacaksan ben yokum.'];
-function gkTepki(o){const g=G.npc?.gokce;if(!g||G.P.id!='can'||g===o||g.hp<=0||g.gone||g.talking||(g.siT||0)>G.time||d2(g,G.P)>16)return;g.siT=G.time+14;if(!g.cmd&&!g.sit)g.a=Math.atan2(G.P.x-g.x,G.P.z-g.z);g.surat=4;speak(g,GKT[R()*GKT.length|0],1)}
+function gkTepki(o){const g=G.npc?.gokce;if(!g||G.P.id!='can'||g===o||g.hp<=0||g.gone||g.talking||(g.siT||0)>G.time||d2(g,G.P)>16)return;g.siT=G.time+14;if(!g.cmd&&!g.sit)g.a=Math.atan2(G.P.x-g.x,G.P.z-g.z);g.surat=4;G.after(()=>{if(g.gone||g.hp<=0||G.room)return;speak(g,GKT[R()*GKT.length|0],1)},2000)}
 export function crowd(o){gkTepki(o);if(G.time<(crowd.t||0))return;crowd.t=G.time+6;let tel=0;for(const p of G.peds){if(p===o||p.enemy||p.story||p.hp<=0||p.foe||d2(p,o)>18)continue;const r=R();if(p.kis=='korkak'||r<.3)p.kac(5+R()*4);else if(r<.45&&!tel){tel=1;ihbar(p)}else if(!p.sit)p.seyret(o,7+R()*5)}}
 export function ihbar(p){if(p.story||p.enemy)return;G.after(()=>{if(p.hp<=0||p.gone)return;p.flee=0;p.watch=null;p.tel=4;p.ihbar=1;bark(p,'polis_ara',1)},1200)}
 // rastgele olay: iki yayan ağız dalaşı
